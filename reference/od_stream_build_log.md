@@ -1,7 +1,12 @@
 # Stream build log output with callback processing
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+Downloads the build log with `GET /streaming/build-logs/{buildId}` and
+calls a callback function for each parsed line, in order. Despite the
+name, the log is not processed while it downloads: the whole response is
+held in memory and parsed into lines first (see
+[`od_get_build_log()`](https://alexseymer.github.io/onedevR/reference/od_get_build_log.md)),
+so this does not reduce memory use for very large logs. It saves writing
+the loop over the lines.
 
 ## Usage
 
@@ -53,14 +58,6 @@ od_stream_build_log(
 ## Value
 
 invisible(NULL) Returns invisibly; operates via callback side effects.
-
-## Details
-
-Downloads the binary build log stream from OneDev and calls a callback
-function for each parsed line. This allows processing large build logs
-without loading the entire output into memory. Log lines are extracted
-from the streaming binary protocol (see
-[`od_get_build_log()`](https://alexseymer.github.io/onedevR/reference/od_get_build_log.md)).
 
 ## See also
 

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -300,10 +300,15 @@ instance is at <code>https://&lt;host&gt;/~help/api</code>.</p>
 <div class="section level2">
 <h2 id="experimental-areas">8. Experimental areas<a class="anchor" aria-label="anchor" href="#experimental-areas"></a>
 </h2>
-<p>Batch, parallel, streaming, caching, webhook and SSH-key functions
-are marked <strong>Experimental</strong> in their help pages: they are
-tested offline only and their interface may change. Prefer the core
-functions above in automation until they are verified.</p>
+<p>Batch linking, webhook, SSH-key and group-membership functions are
+marked <strong>Experimental</strong> in their help pages: they are not
+verified against a live server or have no endpoint on the instance used
+for verification, and their interface may change. Batch
+create/update/transition, caching, paging and build-log helpers are
+verified live. <code><a href="../reference/od_map_parallel.html">od_map_parallel()</a></code>,
+<code><a href="../reference/od_parallel_query.html">od_parallel_query()</a></code> and <code><a href="../reference/od_concurrent_stream.html">od_concurrent_stream()</a></code>
+are deprecated: they never ran in parallel, so use
+<code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply()</a></code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -158,7 +158,7 @@
 </tr></tbody></table></div>
 <div class="section level4">
 <h4 id="stand-der-umsetzung">Stand der Umsetzung<a class="anchor" aria-label="anchor" href="#stand-der-umsetzung"></a></h4>
-<p>Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb mit <code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code> auf stdout und nutzt jetzt <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code>. Bekannte Abweichungen, die bleiben, bis sie live verifiziert sind: Batch, Parallel, Streaming und Cache bündeln mehrere Schritte in einer Funktion (Regel „eine Sache“) und sind deshalb als experimentell markiert. Entscheidung (2026-11-20): Sie bleiben im Kern, ohne eigenes Repository. Vier Funktionen haben einen bestandenen Live-Test (<code>od_batch_create_issues</code>, <code>od_stream_query_results</code>, <code>od_chunked_foreach</code>, <code>od_enable_cache</code>); die Markierung bleibt, bis die Schnittstellen stabil sind.</p>
+<p>Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb mit <code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code> auf stdout und nutzt jetzt <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code>. Entscheidung (2026-11-20): Batch, Parallel, Streaming und Cache bleiben im Kern, ohne eigenes Repository. Stand 2026-11-29 (0.7.7): Batch anlegen/ändern/Status ändern, Cache, Streaming von Abfragen und Build-Logs sind live geprüft und nicht mehr experimentell; sie sind dünne Schleifen und Zusätze über geprüften Funktionen. Die „parallelen“ Helfer liefen nie parallel (<code><a href="https://future.futureverse.org/reference/sequential.html" class="external-link">future::sequential</a></code>, <code>max_workers</code> ohne Wirkung) und sind veraltet; <code>future</code> ist keine Abhängigkeit mehr, <code>is_future_installed()</code> entfällt. Experimentell bleiben Batch-Verknüpfen (Endpunkt fehlt auf der Instanz), Webhooks, SSH-Schlüssel und Gruppen-Schreiben.</p>
 <p><strong>Kernidee:</strong> Zwei Ebenen wie bei gitlabr:</p>
 <ul><li>
 <strong>Low-level:</strong> <code><a href="reference/od_request.html">od_request()</a></code> — beliebiger REST-Aufruf gegen <code>https://&lt;host&gt;/~api/...</code>
@@ -346,6 +346,8 @@
 </td>
 </tr><tr><td>0.7.6</td>
 <td>PR-Kommentare senden den Autor (<code>userId</code>), sonst HTTP 500; Issue/PR-Verknüpfung live mit Daten geprüft; Doku zum Projektbezug der Abfragen</td>
+</tr><tr><td>0.7.7</td>
+<td>Titel und Beschreibung ohne wörtliche Anführungszeichen; Batch-Status-Zählung; Batch, Cache und Streaming live geprüft und aus dem Experimentell-Status; „parallele“ Helfer veraltet</td>
 </tr></tbody></table><p>Zusätzlich vorhanden: Batch-Operationen, Parallel/Concurrent-Helfer, Streaming (Build-Logs, Query-Resultate) und optionaler Response-Cache (<code>R/batch.R</code>, <code>R/concurrent.R</code>, <code>R/streaming.R</code>, <code>R/cache.R</code>).</p>
 </div>
 <div class="section level3">

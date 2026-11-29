@@ -1,7 +1,11 @@
-# Process a stream of items with concurrent workers
+# Process a list of items
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+**Deprecated.** Despite the name this never used workers: the items are
+processed one after the other, and `max_workers` had no effect (one and
+four workers took the same time when checked live). It will be removed;
+use [`lapply()`](https://rdrr.io/r/base/lapply.html) and add
+[`Sys.sleep()`](https://rdrr.io/r/base/Sys.sleep.html) if the server
+needs a pause between requests.
 
 ## Usage
 
@@ -17,13 +21,12 @@ od_concurrent_stream(items, FUN, max_workers = 4L, ..., conn = NULL)
 
 - FUN:
 
-  function Function to apply to each item. Called as
-  `FUN(item, ..., conn = conn)`.
+  function Function to apply to each item.
 
 - max_workers:
 
-  integer Maximum number of concurrent workers (default `4`). Set lower
-  for rate-limited APIs. Default: `4`.
+  integer Ignored; kept so that existing calls keep working. Must be at
+  least 1. Default: `4`.
 
 - ...:
 
@@ -39,16 +42,14 @@ od_concurrent_stream(items, FUN, max_workers = 4L, ..., conn = NULL)
 
 ## Value
 
-list Combined results from all items, in the same order. Failed items
-are `od_error` objects with a `message` field.
+list Results in the same order as `items`; failed items are `od_error`
+objects.
 
 ## Details
 
-Apply a function across a potentially large list of items using a
-configurable number of concurrent workers. Useful for bulk operations
-with built-in rate limiting and worker pool management.
-
-If `future` is not installed, falls back to sequential execution.
+Applies `FUN` to every item. Called as `FUN(item, ..., conn = conn)`; a
+failing item becomes an `od_error` object and the others are still
+processed.
 
 ## See also
 
@@ -60,16 +61,9 @@ Other concurrent:
 
 ``` r
 if (FALSE) { # \dontrun{
-# Bulk update many issues with 2 workers to avoid rate limiting
 results <- od_concurrent_stream(
-  items = 1:100,
-  FUN = function(issue_num) {
-    od_issue_set_fields(
-      issue_number = issue_num,
-      fields = list(Status = "In Progress")
-    )
-  },
-  max_workers = 2,
+  items = 1:10,
+  FUN = function(issue_num, conn) od_get_issue(issue_num, conn = conn),
   conn = conn
 )
 } # }

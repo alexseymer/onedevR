@@ -1,7 +1,7 @@
 # Update multiple issues
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+Updates multiple issues with selective field updates. Supports updating
+`title`, `description`, `fields`, and `state` individually.
 
 ## Usage
 
@@ -55,11 +55,6 @@ list Named list with:
 - `errors`: List of errors encountered
 
 - `summary`: Character vector with status message
-
-## Details
-
-Updates multiple issues with selective field updates. Supports updating
-`title`, `description`, `fields`, and `state` individually.
 
 ## See also
 

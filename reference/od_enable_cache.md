@@ -1,7 +1,9 @@
 # Enable caching globally for all API requests
 
-**Experimental:** a live test against a real OneDev server passes; the
-interface and behaviour may still change.
+Configures global cache settings for the onedevR package. Cache stores
+GET requests (idempotent operations) and automatically expires entries
+based on TTL. Cache is per-connection (different hosts have separate
+caches).
 
 ## Usage
 
@@ -24,13 +26,6 @@ od_enable_cache(ttl_seconds = 3600, max_size = 1000)
 ## Value
 
 invisible(`TRUE`) to allow use in piping contexts.
-
-## Details
-
-Configures global cache settings for the onedevR package. Cache stores
-GET requests (idempotent operations) and automatically expires entries
-based on TTL. Cache is per-connection (different hosts have separate
-caches).
 
 ## See also
 

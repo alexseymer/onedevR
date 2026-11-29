@@ -1,7 +1,10 @@
 # Create multiple issues efficiently
 
-**Experimental:** a live test against a real OneDev server passes; the
-interface and behaviour may still change.
+Creates multiple issues in batch, optionally reporting progress. Each
+issue spec should be a list with `title` (required), and optional
+`description`, `fields`, and `iteration_ids`. Uses
+[`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
+internally.
 
 ## Usage
 
@@ -42,14 +45,6 @@ list Named list with:
 - `errors`: List of errors encountered (empty if all succeeded)
 
 - `summary`: Character vector with status message
-
-## Details
-
-Creates multiple issues in batch, optionally reporting progress. Each
-issue spec should be a list with `title` (required), and optional
-`description`, `fields`, and `iteration_ids`. Uses
-[`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
-internally.
 
 ## See also
 

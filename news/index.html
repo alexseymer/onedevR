@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,26 @@
       <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.7" id="onedevr-077">onedevr 0.7.7<a class="anchor" aria-label="anchor" href="#onedevr-077"></a></h2>
+<p>Review of the experimental areas against a live OneDev instance (2026-11-29).</p>
+<div class="section level3">
+<h3 id="bug-fixes-0-7-7">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-7-7"></a></h3>
+<ul><li>
+<code><a href="../reference/od_issue_set_title.html">od_issue_set_title()</a></code> and <code><a href="../reference/od_issue_set_description.html">od_issue_set_description()</a></code> stored the text with literal quotes around it: the title <code>Fix login</code> came back as <code>"Fix login"</code>. <code><a href="../reference/od_request.html">od_request()</a></code> encodes every body as JSON, so the text travelled as a JSON string, and the endpoints store the body as it arrives (checked live: the plain text with <code>Content-Type: application/json</code> is stored cleanly, a JSON string with quotes is not). The plain text is now sent first; the earlier forms remain as fallbacks for servers that parse the body. <code><a href="../reference/od_batch_update_issues.html">od_batch_update_issues()</a></code> is fixed with them. <strong>Issues you changed with these functions on an affected server have quotes around the title or description; set the text again to repair them.</strong> A live test round-trips quotes, a backslash, an umlaut and line breaks.</li>
+<li>
+<code><a href="../reference/od_batch_transition_issues.html">od_batch_transition_issues()</a></code> counted no successes (<code>count = 0</code>, “Transitioned 0 of 3 issues”) because OneDev answers with an empty body and <code>NULL</code> adds nothing to a list. It now records <code>issue_number</code> and <code>state</code> for each issue. The help no longer says “atomically”: the issues are changed one after the other, an unknown number is reported in <code>errors</code>, and the others are still changed (checked live).</li>
+<li>The live test for the build log read the <code>NULL</code> that <code><a href="../reference/od_stream_build_log.html">od_stream_build_log()</a></code> returns on success as “not available” and always skipped. It now compares the lines with <code><a href="../reference/od_get_build_log.html">od_get_build_log()</a></code> and <code><a href="../reference/od_write_log_file.html">od_write_log_file()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-7-7">Changes<a class="anchor" aria-label="anchor" href="#changes-0-7-7"></a></h3>
+<ul><li>Verified live and no longer marked experimental: <code><a href="../reference/od_batch_create_issues.html">od_batch_create_issues()</a></code>, <code><a href="../reference/od_batch_update_issues.html">od_batch_update_issues()</a></code>, <code><a href="../reference/od_batch_transition_issues.html">od_batch_transition_issues()</a></code>, the cache (<code><a href="../reference/od_enable_cache.html">od_enable_cache()</a></code> and the four related functions), <code><a href="../reference/od_stream_query_results.html">od_stream_query_results()</a></code>, <code><a href="../reference/od_chunked_foreach.html">od_chunked_foreach()</a></code>, <code><a href="../reference/od_stream_build_log.html">od_stream_build_log()</a></code> and <code><a href="../reference/od_write_log_file.html">od_write_log_file()</a></code>. Still experimental: <code><a href="../reference/od_batch_link_issues_prs.html">od_batch_link_issues_prs()</a></code> (the endpoint does not exist on the instance), webhooks, SSH keys, and adding or removing group members.</li>
+<li>
+<code><a href="../reference/od_stream_build_log.html">od_stream_build_log()</a></code> does not stream: it downloads the whole log, parses it into lines and then calls the callback for each. The help said it avoids loading the log into memory; it now says what it does.</li>
+<li>
+<strong>Deprecated:</strong> <code><a href="../reference/od_parallel_query.html">od_parallel_query()</a></code>, <code><a href="../reference/od_map_parallel.html">od_map_parallel()</a></code> and <code><a href="../reference/od_concurrent_stream.html">od_concurrent_stream()</a></code>. They never ran in parallel: the code evaluated every item with <code><a href="https://future.futureverse.org/reference/sequential.html" class="external-link">future::sequential</a></code>, and <code>max_workers</code> had no effect (one and four workers took the same time). They still work, now without <code>future</code>, and warn once per call; use <code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply()</a></code>. <code>future</code> is no longer a suggested package, and <code>is_future_installed()</code>, which only served the unused <code>future</code> code path, is removed.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.6" id="onedevr-076">onedevr 0.7.6<a class="anchor" aria-label="anchor" href="#onedevr-076"></a></h2>
 <p>Found by an end-to-end run against a live instance (a probe pull request in a test project, discarded afterwards).</p>

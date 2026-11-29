@@ -1,5 +1,78 @@
 # Changelog
 
+## onedevr 0.7.7
+
+Review of the experimental areas against a live OneDev instance
+(2026-11-29).
+
+### Bug fixes
+
+- [`od_issue_set_title()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_title.md)
+  and
+  [`od_issue_set_description()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_description.md)
+  stored the text with literal quotes around it: the title `Fix login`
+  came back as `"Fix login"`.
+  [`od_request()`](https://alexseymer.github.io/onedevR/reference/od_request.md)
+  encodes every body as JSON, so the text travelled as a JSON string,
+  and the endpoints store the body as it arrives (checked live: the
+  plain text with `Content-Type: application/json` is stored cleanly, a
+  JSON string with quotes is not). The plain text is now sent first; the
+  earlier forms remain as fallbacks for servers that parse the body.
+  [`od_batch_update_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_update_issues.md)
+  is fixed with them. **Issues you changed with these functions on an
+  affected server have quotes around the title or description; set the
+  text again to repair them.** A live test round-trips quotes, a
+  backslash, an umlaut and line breaks.
+- [`od_batch_transition_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_transition_issues.md)
+  counted no successes (`count = 0`, “Transitioned 0 of 3 issues”)
+  because OneDev answers with an empty body and `NULL` adds nothing to a
+  list. It now records `issue_number` and `state` for each issue. The
+  help no longer says “atomically”: the issues are changed one after the
+  other, an unknown number is reported in `errors`, and the others are
+  still changed (checked live).
+- The live test for the build log read the `NULL` that
+  [`od_stream_build_log()`](https://alexseymer.github.io/onedevR/reference/od_stream_build_log.md)
+  returns on success as “not available” and always skipped. It now
+  compares the lines with
+  [`od_get_build_log()`](https://alexseymer.github.io/onedevR/reference/od_get_build_log.md)
+  and
+  [`od_write_log_file()`](https://alexseymer.github.io/onedevR/reference/od_write_log_file.md).
+
+### Changes
+
+- Verified live and no longer marked experimental:
+  [`od_batch_create_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_create_issues.md),
+  [`od_batch_update_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_update_issues.md),
+  [`od_batch_transition_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_transition_issues.md),
+  the cache
+  ([`od_enable_cache()`](https://alexseymer.github.io/onedevR/reference/od_enable_cache.md)
+  and the four related functions),
+  [`od_stream_query_results()`](https://alexseymer.github.io/onedevR/reference/od_stream_query_results.md),
+  [`od_chunked_foreach()`](https://alexseymer.github.io/onedevR/reference/od_chunked_foreach.md),
+  [`od_stream_build_log()`](https://alexseymer.github.io/onedevR/reference/od_stream_build_log.md)
+  and
+  [`od_write_log_file()`](https://alexseymer.github.io/onedevR/reference/od_write_log_file.md).
+  Still experimental:
+  [`od_batch_link_issues_prs()`](https://alexseymer.github.io/onedevR/reference/od_batch_link_issues_prs.md)
+  (the endpoint does not exist on the instance), webhooks, SSH keys, and
+  adding or removing group members.
+- [`od_stream_build_log()`](https://alexseymer.github.io/onedevR/reference/od_stream_build_log.md)
+  does not stream: it downloads the whole log, parses it into lines and
+  then calls the callback for each. The help said it avoids loading the
+  log into memory; it now says what it does.
+- **Deprecated:**
+  [`od_parallel_query()`](https://alexseymer.github.io/onedevR/reference/od_parallel_query.md),
+  [`od_map_parallel()`](https://alexseymer.github.io/onedevR/reference/od_map_parallel.md)
+  and
+  [`od_concurrent_stream()`](https://alexseymer.github.io/onedevR/reference/od_concurrent_stream.md).
+  They never ran in parallel: the code evaluated every item with
+  [`future::sequential`](https://future.futureverse.org/reference/sequential.html),
+  and `max_workers` had no effect (one and four workers took the same
+  time). They still work, now without `future`, and warn once per call;
+  use [`lapply()`](https://rdrr.io/r/base/lapply.html). `future` is no
+  longer a suggested package, and `is_future_installed()`, which only
+  served the unused `future` code path, is removed.
+
 ## onedevr 0.7.6
 
 Found by an end-to-end run against a live instance (a probe pull request

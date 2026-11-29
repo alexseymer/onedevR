@@ -1,7 +1,11 @@
 # Transition multiple issues to a new state
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+Changes the state of the issues one after the other with
+[`od_issue_transition_state()`](https://alexseymer.github.io/onedevR/reference/od_issue_transition_state.md).
+There is no rollback: an issue that fails (for example an unknown number
+or a state the workflow does not allow) is reported in `errors` and the
+others are still changed. Useful for bulk state transitions (e.g.,
+closing related issues, reopening a batch).
 
 ## Usage
 
@@ -40,19 +44,15 @@ od_batch_transition_issues(
 
 list Named list with:
 
-- `transitioned`: List of transitioned issue lists
+- `transitioned`: List with one element per transitioned issue
+  (`issue_number`, `state`)
 
 - `count`: Number of successfully transitioned issues
 
 - `errors`: List of errors encountered (e.g., invalid state, issue not
-  found)
+  found), each with `issue_number`, `target_state` and `error`
 
 - `summary`: Character vector with status message
-
-## Details
-
-Changes the state of multiple issues atomically. Useful for bulk state
-transitions (e.g., closing related issues, reopening a batch).
 
 ## See also
 

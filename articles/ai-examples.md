@@ -259,7 +259,15 @@ od_request("POST", "/issues/283/title", body = "New title")
 
 ## 8. Experimental areas
 
-Batch, parallel, streaming, caching, webhook and SSH-key functions are
-marked **Experimental** in their help pages: they are tested offline
-only and their interface may change. Prefer the core functions above in
-automation until they are verified.
+Batch linking, webhook, SSH-key and group-membership functions are
+marked **Experimental** in their help pages: they are not verified
+against a live server or have no endpoint on the instance used for
+verification, and their interface may change. Batch
+create/update/transition, caching, paging and build-log helpers are
+verified live.
+[`od_map_parallel()`](https://alexseymer.github.io/onedevR/reference/od_map_parallel.md),
+[`od_parallel_query()`](https://alexseymer.github.io/onedevR/reference/od_parallel_query.md)
+and
+[`od_concurrent_stream()`](https://alexseymer.github.io/onedevR/reference/od_concurrent_stream.md)
+are deprecated: they never ran in parallel, so use
+[`lapply()`](https://rdrr.io/r/base/lapply.html).

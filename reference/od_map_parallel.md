@@ -1,7 +1,10 @@
-# Apply a function to items in parallel
+# Apply a function to items
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+**Deprecated.** Despite the name this never ran in parallel: the items
+are processed one after the other. It will be removed; use
+[`lapply()`](https://rdrr.io/r/base/lapply.html) with
+[`tryCatch()`](https://rdrr.io/r/base/conditions.html) if you need to
+keep going after a failure.
 
 ## Usage
 
@@ -41,15 +44,11 @@ items are `od_error` objects with a `message` field.
 
 ## Details
 
-Execute a function across multiple items concurrently. The function is
-called once per item in the list/vector with that item and any
-additional arguments passed via `...`. Results maintain the same order
-as input items.
-
-If a single item fails, that position in the result list contains an
-`od_error` object (a list with `message`), while other items continue
-processing. If `future` is not installed, falls back to sequential
-execution.
+The function is called once per item in the list/vector with that item
+and any additional arguments passed via `...`. Results maintain the same
+order as input items. If a single item fails, that position in the
+result list contains an `od_error` object (a list with `message`), while
+the other items are still processed.
 
 ## See also
 
@@ -61,18 +60,10 @@ Other concurrent:
 
 ``` r
 if (FALSE) { # \dontrun{
-# Fetch multiple issues in parallel
+# Fetch multiple issues
 issues <- od_map_parallel(
   FUN = od_get_issue,
   items = c(1, 2, 3, 4, 5),
-  conn = conn
-)
-
-# Transition multiple issues to "Closed" in parallel
-od_map_parallel(
-  FUN = od_issue_transition_state,
-  items = c(1, 2, 3),
-  state = "Closed",
   conn = conn
 )
 } # }

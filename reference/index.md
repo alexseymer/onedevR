@@ -238,6 +238,9 @@ may change.
 
 ## Commit statuses, build promotion, and issue/PR links
 
+The instance used for verification has no endpoint for these; a failure
+carries a hint.
+
 - [`od_get_commit_statuses()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_statuses.md)
   : Get commit statuses
 - [`od_set_commit_status()`](https://alexseymer.github.io/onedevR/reference/od_set_commit_status.md)
@@ -248,11 +251,13 @@ may change.
   : Link an issue to a pull request
 - [`od_unlink_issue_from_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_unlink_issue_from_pull_request.md)
   : Remove a link between an issue and a pull request
+- [`od_batch_link_issues_prs()`](https://alexseymer.github.io/onedevR/reference/od_batch_link_issues_prs.md)
+  : Link multiple issue-PR pairs
 
-## Experimental: batch, parallel, and streaming
+## Batch operations and streaming
 
-Bulk issue operations, concurrent helpers, and streaming of long results
-or logs. Not yet verified against a live OneDev server.
+Bulk issue operations (one after the other, no rollback), and paging or
+build logs with a callback. Verified against a live OneDev server.
 
 - [`od_batch_create_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_create_issues.md)
   : Create multiple issues efficiently
@@ -260,28 +265,31 @@ or logs. Not yet verified against a live OneDev server.
   : Update multiple issues
 - [`od_batch_transition_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_transition_issues.md)
   : Transition multiple issues to a new state
-- [`od_batch_link_issues_prs()`](https://alexseymer.github.io/onedevR/reference/od_batch_link_issues_prs.md)
-  : Link multiple issue-PR pairs
-- [`od_map_parallel()`](https://alexseymer.github.io/onedevR/reference/od_map_parallel.md)
-  : Apply a function to items in parallel
-- [`od_parallel_query()`](https://alexseymer.github.io/onedevR/reference/od_parallel_query.md)
-  : Run multiple queries concurrently
 - [`od_chunked_foreach()`](https://alexseymer.github.io/onedevR/reference/od_chunked_foreach.md)
   : Process results in fixed-size chunks
-- [`od_concurrent_stream()`](https://alexseymer.github.io/onedevR/reference/od_concurrent_stream.md)
-  : Process a stream of items with concurrent workers
 - [`od_stream_query_results()`](https://alexseymer.github.io/onedevR/reference/od_stream_query_results.md)
   : Stream large query results with chunking
 - [`od_stream_build_log()`](https://alexseymer.github.io/onedevR/reference/od_stream_build_log.md)
   : Stream build log output with callback processing
 - [`od_write_log_file()`](https://alexseymer.github.io/onedevR/reference/od_write_log_file.md)
   : Write build log to a file
-- [`is_future_installed()`](https://alexseymer.github.io/onedevR/reference/is_future_installed.md)
-  : Check if future package is available
 
-## Experimental: caching
+## Deprecated: parallel helpers
 
-Opt-in response cache. Not yet verified against a live OneDev server.
+These never ran in parallel (every item was processed one after the
+other). Use lapply().
+
+- [`od_map_parallel()`](https://alexseymer.github.io/onedevR/reference/od_map_parallel.md)
+  : Apply a function to items
+- [`od_parallel_query()`](https://alexseymer.github.io/onedevR/reference/od_parallel_query.md)
+  : Run multiple queries
+- [`od_concurrent_stream()`](https://alexseymer.github.io/onedevR/reference/od_concurrent_stream.md)
+  : Process a list of items
+
+## Caching
+
+Opt-in response cache, partitioned by credentials. Verified against a
+live OneDev server.
 
 - [`od_enable_cache()`](https://alexseymer.github.io/onedevR/reference/od_enable_cache.md)
   : Enable caching globally for all API requests

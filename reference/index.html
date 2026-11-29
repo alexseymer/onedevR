@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -760,7 +760,7 @@
       </dl></div><div class="section level2">
       <h2 id="commit-statuses-build-promotion-and-issue-pr-links">Commit statuses, build promotion, and issue/PR links<a class="anchor" aria-label="anchor" href="#commit-statuses-build-promotion-and-issue-pr-links"></a></h2>
 
-
+      <div class="section-desc"><p>The instance used for verification has no endpoint for these; a failure carries a hint.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -801,10 +801,17 @@
 
         </dt>
         <dd>Remove a link between an issue and a pull request</dd>
-      </dl></div><div class="section level2">
-      <h2 id="experimental-batch-parallel-and-streaming">Experimental: batch, parallel, and streaming<a class="anchor" aria-label="anchor" href="#experimental-batch-parallel-and-streaming"></a></h2>
 
-      <div class="section-desc"><p>Bulk issue operations, concurrent helpers, and streaming of long results or logs. Not yet verified against a live OneDev server.</p></div>
+        <dt>
+
+          <code><a href="od_batch_link_issues_prs.html">od_batch_link_issues_prs()</a></code>
+
+        </dt>
+        <dd>Link multiple issue-PR pairs</dd>
+      </dl></div><div class="section level2">
+      <h2 id="batch-operations-and-streaming">Batch operations and streaming<a class="anchor" aria-label="anchor" href="#batch-operations-and-streaming"></a></h2>
+
+      <div class="section-desc"><p>Bulk issue operations (one after the other, no rollback), and paging or build logs with a callback. Verified against a live OneDev server.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -834,38 +841,10 @@
 
         <dt>
 
-          <code><a href="od_batch_link_issues_prs.html">od_batch_link_issues_prs()</a></code>
-
-        </dt>
-        <dd>Link multiple issue-PR pairs</dd>
-
-        <dt>
-
-          <code><a href="od_map_parallel.html">od_map_parallel()</a></code>
-
-        </dt>
-        <dd>Apply a function to items in parallel</dd>
-
-        <dt>
-
-          <code><a href="od_parallel_query.html">od_parallel_query()</a></code>
-
-        </dt>
-        <dd>Run multiple queries concurrently</dd>
-
-        <dt>
-
           <code><a href="od_chunked_foreach.html">od_chunked_foreach()</a></code>
 
         </dt>
         <dd>Process results in fixed-size chunks</dd>
-
-        <dt>
-
-          <code><a href="od_concurrent_stream.html">od_concurrent_stream()</a></code>
-
-        </dt>
-        <dd>Process a stream of items with concurrent workers</dd>
 
         <dt>
 
@@ -887,17 +866,40 @@
 
         </dt>
         <dd>Write build log to a file</dd>
+      </dl></div><div class="section level2">
+      <h2 id="deprecated-parallel-helpers">Deprecated: parallel helpers<a class="anchor" aria-label="anchor" href="#deprecated-parallel-helpers"></a></h2>
+
+      <div class="section-desc"><p>These never ran in parallel (every item was processed one after the other). Use lapply().</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="od_map_parallel.html">od_map_parallel()</a></code>
+
+        </dt>
+        <dd>Apply a function to items</dd>
 
         <dt>
 
-          <code><a href="is_future_installed.html">is_future_installed()</a></code>
+          <code><a href="od_parallel_query.html">od_parallel_query()</a></code>
 
         </dt>
-        <dd>Check if future package is available</dd>
-      </dl></div><div class="section level2">
-      <h2 id="experimental-caching">Experimental: caching<a class="anchor" aria-label="anchor" href="#experimental-caching"></a></h2>
+        <dd>Run multiple queries</dd>
 
-      <div class="section-desc"><p>Opt-in response cache. Not yet verified against a live OneDev server.</p></div>
+        <dt>
+
+          <code><a href="od_concurrent_stream.html">od_concurrent_stream()</a></code>
+
+        </dt>
+        <dd>Process a list of items</dd>
+      </dl></div><div class="section level2">
+      <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a></h2>
+
+      <div class="section-desc"><p>Opt-in response cache, partitioned by credentials. Verified against a live OneDev server.</p></div>
 
       <dl></dl></div><div class="section level2">
 

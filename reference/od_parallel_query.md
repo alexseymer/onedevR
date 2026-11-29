@@ -1,7 +1,9 @@
-# Run multiple queries concurrently
+# Run multiple queries
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+**Deprecated.** Despite the name this never ran in parallel: the queries
+are executed one after the other. It will be removed; call the query
+functions directly, for example with
+[`lapply()`](https://rdrr.io/r/base/lapply.html).
 
 ## Usage
 
@@ -36,13 +38,8 @@ position.
 
 ## Details
 
-Execute a list of query specifications in parallel using futures. Each
-query spec is a list containing a function name and its arguments.
-Useful for batch retrieving data from multiple endpoints without
-blocking.
-
-If `future` is not installed, falls back to sequential execution with a
-warning.
+Each query spec is a list containing a function name and its arguments.
+A query that fails does not stop the others.
 
 ## See also
 

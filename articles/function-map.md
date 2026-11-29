@@ -30,9 +30,11 @@ examples:
 and
 [`vignette("builds-workflow")`](https://alexseymer.github.io/onedevR/articles/builds-workflow.md).
 
-Functions marked **Experimental** in their help page (batch, parallel,
-streaming, caching, webhooks, SSH keys) are not yet verified against a
-live server.
+Functions marked **Experimental** in their help page (batch linking,
+webhooks, SSH keys, adding and removing group members) are not verified
+against a live server, or have no endpoint on the instance used for
+verification. The “parallel” helpers are deprecated: they never ran in
+parallel.
 
 ------------------------------------------------------------------------
 

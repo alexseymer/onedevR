@@ -151,6 +151,12 @@ Live verification of comment posting (2026-11-22, v0.7.2): all five
 probes of `scripts/diagnose-comments.R` succeed once the author is sent;
 all 18 live tests pass locally against the target instance
 
+Experimental areas reviewed (v0.7.7, 2026-11-29): batch
+create/update/transition, caching, paging and build-log helpers verified
+live and no longer experimental; the “parallel” helpers never ran in
+parallel and are deprecated; issue titles and descriptions were stored
+with literal quotes and are fixed
+
 Probe pull request in a test project (v0.7.6, 2026-11-25): found the
 missing author on pull request comments; issue/PR links verified with
 data
