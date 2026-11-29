@@ -172,6 +172,36 @@
   )
 }
 
+#' Wrap text that must be sent as the request body unchanged
+#'
+#' `od_request()` encodes every body as JSON, so a string would travel as
+#' `"text"` with the quotes. The endpoints `POST /issues/{id}/title` and
+#' `.../description` store the body as it arrives (verified live: a JSON string
+#' came back with literal quotes around the title), so they need the plain text
+#' with `Content-Type: application/json`.
+#'
+#' @param x {character} Text to send as is.
+#' @noRd
+.od_raw_text <- function(x) {
+  structure(as.character(x)[1], class = "od_raw_text")
+}
+
+#' Encode a request body
+#'
+#' Text wrapped by `.od_raw_text()` is sent unchanged; everything else is
+#' JSON-encoded.
+#'
+#' @param body Request body.
+#' @return {raw} The bytes to send.
+#' @noRd
+.od_encode_body <- function(body) {
+  if (inherits(body, "od_raw_text")) {
+    return(charToRaw(enc2utf8(as.character(unclass(body)))))
+  }
+  json_body <- jsonlite::toJSON(body, auto_unbox = TRUE, null = "null")
+  charToRaw(enc2utf8(as.character(json_body)))
+}
+
 # OneDev rejects `count` values above 100 with HTTP 406.
 .od_max_count <- 100L
 
@@ -262,9 +292,8 @@ od_request <- function(method = "GET", endpoint, query = NULL, body = NULL, conn
   }
 
   if (!is.null(body)) {
-    json_body <- jsonlite::toJSON(body, auto_unbox = TRUE, null = "null")
     req <- httr2::req_headers(req, "Content-Type" = "application/json")
-    req <- httr2::req_body_raw(req, charToRaw(enc2utf8(as.character(json_body))))
+    req <- httr2::req_body_raw(req, .od_encode_body(body))
   }
 
   # Cache only GET requests, and only when od_enable_cache() is on. The key
@@ -326,9 +355,8 @@ od_request <- function(method = "GET", endpoint, query = NULL, body = NULL, conn
   }
 
   if (!is.null(body)) {
-    json_body <- jsonlite::toJSON(body, auto_unbox = TRUE, null = "null")
     req <- httr2::req_headers(req, "Content-Type" = "application/json")
-    req <- httr2::req_body_raw(req, charToRaw(enc2utf8(as.character(json_body))))
+    req <- httr2::req_body_raw(req, .od_encode_body(body))
   }
 
   response <- httr2::req_perform(req)

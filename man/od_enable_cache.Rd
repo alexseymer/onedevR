@@ -17,10 +17,6 @@ recently used items when exceeded. Default: \code{1000}.}
 invisible(\code{TRUE}) to allow use in piping contexts.
 }
 \description{
-\strong{Experimental:} a live test against a real OneDev server passes; the
-interface and behaviour may still change.
-}
-\details{
 Configures global cache settings for the onedevR package. Cache stores
 GET requests (idempotent operations) and automatically expires entries
 based on TTL. Cache is per-connection (different hosts have separate caches).

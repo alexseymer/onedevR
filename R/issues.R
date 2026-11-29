@@ -222,7 +222,11 @@ od_issue_set_title <- function(issue_number, title, conn = NULL) {
   .od_request_with_variants(
     method = "POST",
     endpoint = paste0("/issues/", issue_id, "/title"),
+    # The endpoint stores the body as it arrives, so the first variant is the
+    # plain text. A JSON string would be stored with literal quotes (verified
+    # live); the other two are fallbacks for servers that parse the body.
     body_variants = list(
+      .od_raw_text(title),
       as.character(title)[1],
       list(title = as.character(title)[1])
     ),
@@ -253,7 +257,9 @@ od_issue_set_description <- function(issue_number, description, conn = NULL) {
   .od_request_with_variants(
     method = "POST",
     endpoint = paste0("/issues/", issue_id, "/description"),
+    # Plain text first, as for the title (a JSON string is stored with literal quotes).
     body_variants = list(
+      .od_raw_text(description),
       as.character(description)[1],
       list(description = as.character(description)[1])
     ),

@@ -23,18 +23,19 @@ od_batch_transition_issues(
 \value{
 {list} Named list with:
 \itemize{
-\item \code{transitioned}: List of transitioned issue lists
+\item \code{transitioned}: List with one element per transitioned issue
+(\code{issue_number}, \code{state})
 \item \code{count}: Number of successfully transitioned issues
-\item \code{errors}: List of errors encountered (e.g., invalid state, issue not found)
+\item \code{errors}: List of errors encountered (e.g., invalid state, issue not found),
+each with \code{issue_number}, \code{target_state} and \code{error}
 \item \code{summary}: Character vector with status message
 }
 }
 \description{
-\strong{Experimental:} not yet verified against a live OneDev server; the
-interface and behaviour may change.
-}
-\details{
-Changes the state of multiple issues atomically. Useful for bulk state
+Changes the state of the issues one after the other with
+\code{\link[=od_issue_transition_state]{od_issue_transition_state()}}. There is no rollback: an issue that fails (for
+example an unknown number or a state the workflow does not allow) is reported
+in \code{errors} and the others are still changed. Useful for bulk state
 transitions (e.g., closing related issues, reopening a batch).
 }
 \examples{

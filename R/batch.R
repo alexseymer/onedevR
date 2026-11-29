@@ -1,8 +1,5 @@
 #' Create multiple issues efficiently
 #'
-#' **Experimental:** a live test against a real OneDev server passes; the
-#' interface and behaviour may still change.
-#'
 #' Creates multiple issues in batch, optionally reporting progress. Each issue
 #' spec should be a list with `title` (required), and optional `description`,
 #' `fields`, and `iteration_ids`. Uses [od_create_issue()] internally.
@@ -133,9 +130,6 @@ od_batch_create_issues <- function(
 }
 
 #' Update multiple issues
-#'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
 #'
 #' Updates multiple issues with selective field updates. Supports updating
 #' `title`, `description`, `fields`, and `state` individually.
@@ -392,10 +386,10 @@ od_batch_link_issues_prs <- function(
 
 #' Transition multiple issues to a new state
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
-#'
-#' Changes the state of multiple issues atomically. Useful for bulk state
+#' Changes the state of the issues one after the other with
+#' [od_issue_transition_state()]. There is no rollback: an issue that fails (for
+#' example an unknown number or a state the workflow does not allow) is reported
+#' in `errors` and the others are still changed. Useful for bulk state
 #' transitions (e.g., closing related issues, reopening a batch).
 #'
 #' @param issue_numbers {numeric|character} Vector of UI issue numbers.
@@ -404,9 +398,11 @@ od_batch_link_issues_prs <- function(
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
 #'
 #' @return {list} Named list with:
-#'   - `transitioned`: List of transitioned issue lists
+#'   - `transitioned`: List with one element per transitioned issue
+#'     (`issue_number`, `state`)
 #'   - `count`: Number of successfully transitioned issues
-#'   - `errors`: List of errors encountered (e.g., invalid state, issue not found)
+#'   - `errors`: List of errors encountered (e.g., invalid state, issue not found),
+#'     each with `issue_number`, `target_state` and `error`
 #'   - `summary`: Character vector with status message
 #'
 #' @endpoint POST /issues/{issueId}/state-transitions
@@ -468,8 +464,13 @@ od_batch_transition_issues <- function(
 
     tryCatch(
       {
-        result <- od_issue_transition_state(issue_number, target_state, conn = conn)
-        transitioned[[length(transitioned) + 1]] <- result
+        # The state-transitions endpoint answers with an empty body, so record the
+        # issue itself; assigning the NULL result would add nothing.
+        od_issue_transition_state(issue_number, target_state, conn = conn)
+        transitioned[[length(transitioned) + 1]] <- list(
+          issue_number = issue_number,
+          state = target_state
+        )
       },
       error = function(e) {
         errors[[length(errors) + 1]] <<- list(

@@ -61,7 +61,6 @@ RUN install2.r --error --skipinstalled --ncpus -1 \
       rmarkdown \
       pkgload \
       pkgdown \
-      future \
  && rm -rf /tmp/downloaded_packages \
  && (strip /usr/local/lib/R/site-library/*/libs/*.so 2>/dev/null || true)
 

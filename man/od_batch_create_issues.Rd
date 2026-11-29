@@ -26,10 +26,6 @@ Each row/element should be a list with at least \code{title}.}
 }
 }
 \description{
-\strong{Experimental:} a live test against a real OneDev server passes; the
-interface and behaviour may still change.
-}
-\details{
 Creates multiple issues in batch, optionally reporting progress. Each issue
 spec should be a list with \code{title} (required), and optional \code{description},
 \code{fields}, and \code{iteration_ids}. Uses \code{\link[=od_create_issue]{od_create_issue()}} internally.

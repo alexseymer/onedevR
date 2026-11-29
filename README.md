@@ -39,7 +39,7 @@ If your constraint is "I have R, I have Git, I need OneDev", `onedevr` is for yo
 
 ## Status
 
-**v0.7.6** — current release. Issue/build/PR workflows, boards, jobs, packages,
+**v0.7.7** — current release. Issue/build/PR workflows, boards, jobs, packages,
 repository helpers, tibbles by default, and Bearer + Basic Auth. 0.7.0 added
 iteration names wherever iteration ids are accepted, credential-safe caching,
 query-string escaping, masked secrets when printing a connection, and
@@ -55,7 +55,8 @@ verifies query escaping and the iteration body against a live instance and
 sends iteration ids as a plain array. 0.7.5 fixes eight read functions (files,
 groups, issue and pull request links, boards) that called endpoints the server
 does not have, and marks the ones that OneDev does not offer. 0.7.6 sends the author with
-pull request comments, which OneDev otherwise rejects. See
+pull request comments, which OneDev otherwise rejects. 0.7.7 fixes issue titles
+and descriptions that were stored with literal quotes. See
 [`NEWS.md`](NEWS.md) for the full changelog.
 
 ## Install
@@ -130,9 +131,14 @@ Functions differ in how well they are proven:
 - **Core** (issues, comments, iterations, boards, pull requests, projects,
   connection): used in daily work against a real instance; bugs found there
   are fixed and covered by regression tests.
-- **Experimental** (batch, parallel, streaming, caching, webhooks, SSH keys):
-  tested offline only, marked "Experimental" on their help pages; the
-  interface may change.
+- **Verified live** (also batch create/update/transition, caching, paging and
+  build-log helpers): run against a real instance by the live tests.
+- **Experimental** (batch linking, webhooks, SSH keys, adding and removing
+  group members): not verified live, or the endpoint does not exist on the
+  verified instance; marked "Experimental" or "Availability" on their help
+  pages, and the interface may change.
+- **Deprecated**: the "parallel" helpers (`od_map_parallel()` and friends),
+  which never ran in parallel; use `lapply()`.
 - Everything else (builds, jobs, packages, repository, users, groups) is
   tested offline and partly read-verified.
 
