@@ -1,12 +1,10 @@
 #' Stream build log output with callback processing
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
-#'
-#' Downloads the binary build log stream from OneDev and calls a callback function
-#' for each parsed line. This allows processing large build logs without loading
-#' the entire output into memory. Log lines are extracted from the streaming binary
-#' protocol (see [od_get_build_log()]).
+#' Downloads the build log with `GET /streaming/build-logs/{buildId}` and calls a
+#' callback function for each parsed line, in order. Despite the name, the log is
+#' not processed while it downloads: the whole response is held in memory and
+#' parsed into lines first (see [od_get_build_log()]), so this does not reduce
+#' memory use for very large logs. It saves writing the loop over the lines.
 #'
 #' @param build_number {character|numeric} UI build number (`100` or `"#100"`).
 #' @param callback {function} Function called for each parsed line. Signature:
@@ -81,9 +79,6 @@ od_stream_build_log <- function(
 }
 
 #' Stream large query results with chunking
-#'
-#' **Experimental:** a live test against a real OneDev server passes; the
-#' interface and behaviour may still change.
 #'
 #' Repeatedly calls a fetcher function (e.g., [od_query_issues()]) to retrieve
 #' paginated results, calling a callback for each page/chunk. This is useful for
@@ -234,9 +229,6 @@ od_stream_query_results <- function(
 
 #' Process results in fixed-size chunks
 #'
-#' **Experimental:** a live test against a real OneDev server passes; the
-#' interface and behaviour may still change.
-#'
 #' A convenience wrapper around [od_stream_query_results()] for batch processing.
 #' If no callback is provided, yields results as a list of chunks (useful with
 #' `lapply()` or for saving to disk). If a callback is provided, it is called
@@ -315,9 +307,6 @@ od_chunked_foreach <- function(
 }
 
 #' Write build log to a file
-#'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
 #'
 #' Convenience wrapper around [od_stream_build_log()] that writes the build log
 #' to a file line-by-line. Returns metadata about the operation.

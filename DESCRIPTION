@@ -1,6 +1,6 @@
 Package: onedevr
 Title: Access to the OneDev REST API
-Version: 0.7.6
+Version: 0.7.7
 Authors@R: c(
     person("Alex", "Seymer", email = "alex@seymer.at", role = c("aut", "cre"))
   )
@@ -29,8 +29,7 @@ Suggests:
     withr,
     knitr,
     rmarkdown,
-    pkgdown,
-    future
+    pkgdown
 VignetteBuilder: knitr
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

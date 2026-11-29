@@ -128,16 +128,11 @@ test_that("od_get_file_text returns an empty string when content is missing", {
   expect_equal(od_get_file_text("main", "empty.txt", conn = list()), "")
 })
 
-test_that("od_parallel_query runs queries through future and reports errors per item", {
-  skip_if_not_installed("future")
-  withr::local_options(future.globals.maxSize = Inf)
-  future::plan(future::sequential)
-  withr::defer(future::plan(future::sequential))
-
-  result <- od_parallel_query(
+test_that("od_parallel_query reports errors per item (deprecated helper)", {
+  result <- suppressWarnings(od_parallel_query(
     queries = list(list(fn = "od_no_such_function")),
     conn = list()
-  )
+  ))
   expect_length(result, 1)
   expect_true(isTRUE(result[[1]]$error))
   expect_match(result[[1]]$message, "od_no_such_function")

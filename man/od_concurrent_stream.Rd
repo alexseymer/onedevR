@@ -2,18 +2,17 @@
 % Please edit documentation in R/concurrent.R
 \name{od_concurrent_stream}
 \alias{od_concurrent_stream}
-\title{Process a stream of items with concurrent workers}
+\title{Process a list of items}
 \usage{
 od_concurrent_stream(items, FUN, max_workers = 4L, ..., conn = NULL)
 }
 \arguments{
 \item{items}{{list|vector} Items to process.}
 
-\item{FUN}{{function} Function to apply to each item.
-Called as \code{FUN(item, ..., conn = conn)}.}
+\item{FUN}{{function} Function to apply to each item.}
 
-\item{max_workers}{{integer} Maximum number of concurrent workers (default \code{4}).
-Set lower for rate-limited APIs. Default: \code{4}.}
+\item{max_workers}{{integer} Ignored; kept so that existing calls keep working.
+Must be at least 1. Default: \code{4}.}
 
 \item{...}{Additional arguments passed to \code{FUN} for every item.}
 
@@ -21,32 +20,24 @@ Set lower for rate-limited APIs. Default: \code{4}.}
 Default: \code{NULL}.}
 }
 \value{
-{list} Combined results from all items, in the same order.
-Failed items are \code{od_error} objects with a \code{message} field.
+{list} Results in the same order as \code{items}; failed items are
+\code{od_error} objects.
 }
 \description{
-\strong{Experimental:} not yet verified against a live OneDev server; the
-interface and behaviour may change.
+\strong{Deprecated.} Despite the name this never used workers: the items are
+processed one after the other, and \code{max_workers} had no effect (one and four
+workers took the same time when checked live). It will be removed; use
+\code{\link[=lapply]{lapply()}} and add \code{\link[=Sys.sleep]{Sys.sleep()}} if the server needs a pause between requests.
 }
 \details{
-Apply a function across a potentially large list of items using a
-configurable number of concurrent workers. Useful for bulk operations
-with built-in rate limiting and worker pool management.
-
-If \code{future} is not installed, falls back to sequential execution.
+Applies \code{FUN} to every item. Called as \code{FUN(item, ..., conn = conn)}; a
+failing item becomes an \code{od_error} object and the others are still processed.
 }
 \examples{
 \dontrun{
-# Bulk update many issues with 2 workers to avoid rate limiting
 results <- od_concurrent_stream(
-  items = 1:100,
-  FUN = function(issue_num) {
-    od_issue_set_fields(
-      issue_number = issue_num,
-      fields = list(Status = "In Progress")
-    )
-  },
-  max_workers = 2,
+  items = 1:10,
+  FUN = function(issue_num, conn) od_get_issue(issue_num, conn = conn),
   conn = conn
 )
 }

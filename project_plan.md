@@ -78,7 +78,7 @@ Es ist eine Haltung, keine starre Methode: Einfachheit, Modularität, Transparen
 
 #### Stand der Umsetzung
 
-Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb mit `cat()` auf stdout und nutzt jetzt `message()`. Bekannte Abweichungen, die bleiben, bis sie live verifiziert sind: Batch, Parallel, Streaming und Cache bündeln mehrere Schritte in einer Funktion (Regel „eine Sache“) und sind deshalb als experimentell markiert. Entscheidung (2026-11-20): Sie bleiben im Kern, ohne eigenes Repository. Vier Funktionen haben einen bestandenen Live-Test (`od_batch_create_issues`, `od_stream_query_results`, `od_chunked_foreach`, `od_enable_cache`); die Markierung bleibt, bis die Schnittstellen stabil sind.
+Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb mit `cat()` auf stdout und nutzt jetzt `message()`. Entscheidung (2026-11-20): Batch, Parallel, Streaming und Cache bleiben im Kern, ohne eigenes Repository. Stand 2026-11-29 (0.7.7): Batch anlegen/ändern/Status ändern, Cache, Streaming von Abfragen und Build-Logs sind live geprüft und nicht mehr experimentell; sie sind dünne Schleifen und Zusätze über geprüften Funktionen. Die „parallelen“ Helfer liefen nie parallel (`future::sequential`, `max_workers` ohne Wirkung) und sind veraltet; `future` ist keine Abhängigkeit mehr, `is_future_installed()` entfällt. Experimentell bleiben Batch-Verknüpfen (Endpunkt fehlt auf der Instanz), Webhooks, SSH-Schlüssel und Gruppen-Schreiben.
 
 **Kernidee:** Zwei Ebenen wie bei gitlabr:
 
@@ -173,6 +173,7 @@ Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb m
 | 0.7.4 | Live verifiziert: Query-Escaping und Iterations-Body (nur Array); `od_add_issue_iterations()` ohne tote Variante; Live-Tests für beides |
 | 0.7.5 | Endpunkt-Abgleich mit `/~api/help`: Dateien, Gruppen, Issue-/PR-Verknüpfung, SSH-Löschen und Boards korrigiert; nicht angebotene Endpunkte gekennzeichnet; `scripts/check-api-endpoints.R` |
 | 0.7.6 | PR-Kommentare senden den Autor (`userId`), sonst HTTP 500; Issue/PR-Verknüpfung live mit Daten geprüft; Doku zum Projektbezug der Abfragen |
+| 0.7.7 | Titel und Beschreibung ohne wörtliche Anführungszeichen; Batch-Status-Zählung; Batch, Cache und Streaming live geprüft und aus dem Experimentell-Status; „parallele“ Helfer veraltet |
 
 Zusätzlich vorhanden: Batch-Operationen, Parallel/Concurrent-Helfer, Streaming (Build-Logs, Query-Resultate) und optionaler Response-Cache (`R/batch.R`, `R/concurrent.R`, `R/streaming.R`, `R/cache.R`).
 

@@ -128,29 +128,32 @@ reference:
       - od_add_user_ssh_key
       - od_delete_user_ssh_key
   - title: Commit statuses, build promotion, and issue/PR links
+    desc: The instance used for verification has no endpoint for these; a failure carries a hint.
     contents:
       - od_get_commit_statuses
       - od_set_commit_status
       - od_promote_build
       - od_link_issue_to_pull_request
       - od_unlink_issue_from_pull_request
-  - title: "Experimental: batch, parallel, and streaming"
-    desc: Bulk issue operations, concurrent helpers, and streaming of long results or logs. Not yet verified against a live OneDev server.
+      - od_batch_link_issues_prs
+  - title: Batch operations and streaming
+    desc: Bulk issue operations (one after the other, no rollback), and paging or build logs with a callback. Verified against a live OneDev server.
     contents:
       - od_batch_create_issues
       - od_batch_update_issues
       - od_batch_transition_issues
-      - od_batch_link_issues_prs
-      - od_map_parallel
-      - od_parallel_query
       - od_chunked_foreach
-      - od_concurrent_stream
       - od_stream_query_results
       - od_stream_build_log
       - od_write_log_file
-      - is_future_installed
-  - title: "Experimental: caching"
-    desc: Opt-in response cache. Not yet verified against a live OneDev server.
+  - title: "Deprecated: parallel helpers"
+    desc: These never ran in parallel (every item was processed one after the other). Use lapply().
+    contents:
+      - od_map_parallel
+      - od_parallel_query
+      - od_concurrent_stream
+  - title: Caching
+    desc: Opt-in response cache, partitioned by credentials. Verified against a live OneDev server.
     contents:
       - od_enable_cache
       - od_disable_cache

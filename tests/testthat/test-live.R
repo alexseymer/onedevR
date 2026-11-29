@@ -199,28 +199,74 @@ test_that("od_chunked_foreach live", {
   }
 })
 
-test_that("od_stream_build_log live", {
+test_that("od_stream_build_log and od_write_log_file live: every line reaches the callback", {
   skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
+  # The function returns NULL on success, so an earlier version of this test
+  # read success as "not available" and always skipped. Pick a build that has
+  # log text and compare with od_get_build_log().
+  builds <- od_query_builds(count = 40L, as_tibble = FALSE)
   skip_if(length(builds) < 1L, "No builds available")
+  number <- NULL
+  for (b in builds) {
+    lines <- tryCatch(od_get_build_log(b$number), error = function(e) character())
+    if (sum(nchar(lines)) > 0L) {
+      number <- b$number
+      break
+    }
+  }
+  skip_if(is.null(number), "No build with log text found")
 
-  line_count <- 0
-  result <- tryCatch(
-    od_stream_build_log(
-      builds[[1]]$number,
-      callback = function(chunk, line_number, is_last) {
-        line_count <<- line_count + 1L
-      }
+  expected <- od_get_build_log(number)
+  got <- character()
+  last <- integer()
+  result <- od_stream_build_log(number, function(chunk, line_number, is_last) {
+    got <<- c(got, chunk)
+    if (is_last) last <<- c(last, line_number)
+  })
+  expect_null(result)
+  expect_equal(got, expected)
+  expect_equal(last, length(expected))
+
+  file <- withr::local_tempfile(fileext = ".log")
+  meta <- od_write_log_file(number, file)
+  expect_equal(meta$line_count, length(expected))
+  expect_equal(readLines(file, warn = FALSE), expected)
+})
+
+test_that("batch update and transition live: counts match, no rollback", {
+  skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
+  # Creates real issues; they are closed again at the end of the test.
+  skip_if(Sys.getenv("ONEDEV_LIVE_ALLOW_WRITES") != "1")
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
+
+  created <- od_batch_create_issues(
+    list(
+      list(title = "onedevr batch live test 1", description = "Closed automatically."),
+      list(title = "onedevr batch live test 2", description = "Closed automatically.")
     ),
-    error = function(e) NULL
+    progress = FALSE
   )
+  numbers <- as.integer(created$numbers)
+  withr::defer(for (n in numbers) {
+    tryCatch(od_issue_transition_state(n, "Closed"), error = function(e) NULL)
+  })
+  expect_length(numbers, 2L)
 
-  # Build log streaming might not be available on all OneDev versions
-  skip_if(is.null(result), "Build log streaming not available")
-  expect_equal(result, NULL)  # Function returns invisible NULL
+  updated <- od_batch_update_issues(numbers, updates = list(title = "onedevr batch live test (updated)"), progress = FALSE)
+  expect_equal(updated$count, 2L)
+  expect_length(updated$errors, 0L)
+  expect_true(all(vapply(numbers, function(n) od_get_issue(n)$title, "") == "onedevr batch live test (updated)"))
+
+  # An unknown number in the middle fails; the other issues are still closed.
+  transitioned <- od_batch_transition_issues(c(numbers[[1]], 999999L, numbers[[2]]), "Closed", progress = FALSE)
+  expect_equal(transitioned$count, 2L)
+  expect_length(transitioned$errors, 1L)
+  expect_equal(transitioned$errors[[1]]$issue_number, 999999L)
+  expect_true(all(vapply(numbers, function(n) as.character(od_get_issue(n)$state), "") == "Closed"))
 })
 
 test_that("od_enable_cache live", {
@@ -412,4 +458,31 @@ test_that("issue and pull request links live: pulls and fixed-issue-ids answer",
   fixed <- od_get_pull_request_issues(pulls$number[[1]])
   expect_s3_class(fixed, "tbl_df")
   expect_named(fixed, "id")
+})
+
+test_that("title and description round-trip unchanged (no literal quotes)", {
+  skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
+  # Creates a real issue; it is closed again at the end of the test.
+  skip_if(Sys.getenv("ONEDEV_LIVE_ALLOW_WRITES") != "1")
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
+
+  issue <- od_create_issue(title = "onedevr text round trip", description = "Closed automatically.")
+  withr::defer(tryCatch(od_issue_transition_state(issue$number, "Closed"), error = function(e) NULL))
+
+  # The endpoints store the request body as it arrives: a JSON string came back
+  # with literal quotes around the text (od_issue_set_title() until 0.7.6).
+  title <- r"(onedevr "quoted" back\slash ä)"
+  description <- "Line one\nLine \"two\" with ä and \\ backslash"
+  od_issue_set_title(issue$number, title)
+  od_issue_set_description(issue$number, description)
+  got <- od_get_issue(issue$number)
+  expect_identical(got$title, title)
+  expect_identical(got$description, description)
+
+  # the same through the batch helper
+  od_batch_update_issues(issue$number, updates = list(title = "batch \"title\"", description = "batch \"text\""), progress = FALSE)
+  got <- od_get_issue(issue$number)
+  expect_identical(got$title, "batch \"title\"")
+  expect_identical(got$description, "batch \"text\"")
 })

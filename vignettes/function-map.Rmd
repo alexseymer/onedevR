@@ -38,9 +38,11 @@ The onedevR package provides **more than 100 functions** organized across multip
 `vignette("issues-workflow")`, `vignette("pull-requests-workflow")` and
 `vignette("builds-workflow")`.
 
-Functions marked **Experimental** in their help page (batch, parallel,
-streaming, caching, webhooks, SSH keys) are not yet verified against a live
-server.
+Functions marked **Experimental** in their help page (batch linking,
+webhooks, SSH keys, adding and removing group members) are not verified
+against a live server, or have no endpoint on the instance used for
+verification. The "parallel" helpers are deprecated: they never ran in
+parallel.
 
 ---
 

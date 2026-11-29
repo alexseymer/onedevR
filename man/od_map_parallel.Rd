@@ -2,7 +2,7 @@
 % Please edit documentation in R/concurrent.R
 \name{od_map_parallel}
 \alias{od_map_parallel}
-\title{Apply a function to items in parallel}
+\title{Apply a function to items}
 \usage{
 od_map_parallel(FUN, items = list(), ..., conn = NULL)
 }
@@ -23,32 +23,23 @@ Default: \code{NULL}.}
 Failed items are \code{od_error} objects with a \code{message} field.
 }
 \description{
-\strong{Experimental:} not yet verified against a live OneDev server; the
-interface and behaviour may change.
+\strong{Deprecated.} Despite the name this never ran in parallel: the items are
+processed one after the other. It will be removed; use \code{\link[=lapply]{lapply()}} with
+\code{tryCatch()} if you need to keep going after a failure.
 }
 \details{
-Execute a function across multiple items concurrently. The function is
-called once per item in the list/vector with that item and any additional
-arguments passed via \code{...}. Results maintain the same order as input items.
-
-If a single item fails, that position in the result list contains an
-\code{od_error} object (a list with \code{message}), while other items continue processing. If \code{future} is not installed,
-falls back to sequential execution.
+The function is called once per item in the list/vector with that item and
+any additional arguments passed via \code{...}. Results maintain the same order as
+input items. If a single item fails, that position in the result list contains
+an \code{od_error} object (a list with \code{message}), while the other items are still
+processed.
 }
 \examples{
 \dontrun{
-# Fetch multiple issues in parallel
+# Fetch multiple issues
 issues <- od_map_parallel(
   FUN = od_get_issue,
   items = c(1, 2, 3, 4, 5),
-  conn = conn
-)
-
-# Transition multiple issues to "Closed" in parallel
-od_map_parallel(
-  FUN = od_issue_transition_state,
-  items = c(1, 2, 3),
-  state = "Closed",
   conn = conn
 )
 }

@@ -34,14 +34,11 @@ id (debugging only). Default: \code{FALSE}.}
 {invisible(NULL)} Returns invisibly; operates via callback side effects.
 }
 \description{
-\strong{Experimental:} not yet verified against a live OneDev server; the
-interface and behaviour may change.
-}
-\details{
-Downloads the binary build log stream from OneDev and calls a callback function
-for each parsed line. This allows processing large build logs without loading
-the entire output into memory. Log lines are extracted from the streaming binary
-protocol (see \code{\link[=od_get_build_log]{od_get_build_log()}}).
+Downloads the build log with \code{GET /streaming/build-logs/{buildId}} and calls a
+callback function for each parsed line, in order. Despite the name, the log is
+not processed while it downloads: the whole response is held in memory and
+parsed into lines first (see \code{\link[=od_get_build_log]{od_get_build_log()}}), so this does not reduce
+memory use for very large logs. It saves writing the loop over the lines.
 }
 \examples{
 \dontrun{

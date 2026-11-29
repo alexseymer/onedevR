@@ -1,3 +1,48 @@
+# onedevr 0.7.7
+
+Review of the experimental areas against a live OneDev instance (2026-11-29).
+
+## Bug fixes
+
+* `od_issue_set_title()` and `od_issue_set_description()` stored the text with
+  literal quotes around it: the title `Fix login` came back as `"Fix login"`.
+  `od_request()` encodes every body as JSON, so the text travelled as a JSON
+  string, and the endpoints store the body as it arrives (checked live: the plain
+  text with `Content-Type: application/json` is stored cleanly, a JSON string with
+  quotes is not). The plain text is now sent first; the earlier forms remain as
+  fallbacks for servers that parse the body. `od_batch_update_issues()` is fixed
+  with them. **Issues you changed with these functions on an affected server have
+  quotes around the title or description; set the text again to repair them.** A
+  live test round-trips quotes, a backslash, an umlaut and line breaks.
+* `od_batch_transition_issues()` counted no successes (`count = 0`,
+  "Transitioned 0 of 3 issues") because OneDev answers with an empty body and
+  `NULL` adds nothing to a list. It now records `issue_number` and `state` for
+  each issue. The help no longer says "atomically": the issues are changed one
+  after the other, an unknown number is reported in `errors`, and the others are
+  still changed (checked live).
+* The live test for the build log read the `NULL` that `od_stream_build_log()`
+  returns on success as "not available" and always skipped. It now compares the
+  lines with `od_get_build_log()` and `od_write_log_file()`.
+
+## Changes
+
+* Verified live and no longer marked experimental: `od_batch_create_issues()`,
+  `od_batch_update_issues()`, `od_batch_transition_issues()`, the cache
+  (`od_enable_cache()` and the four related functions), `od_stream_query_results()`,
+  `od_chunked_foreach()`, `od_stream_build_log()` and `od_write_log_file()`. Still
+  experimental: `od_batch_link_issues_prs()` (the endpoint does not exist on the
+  instance), webhooks, SSH keys, and adding or removing group members.
+* `od_stream_build_log()` does not stream: it downloads the whole log, parses it
+  into lines and then calls the callback for each. The help said it avoids loading
+  the log into memory; it now says what it does.
+* **Deprecated:** `od_parallel_query()`, `od_map_parallel()` and
+  `od_concurrent_stream()`. They never ran in
+  parallel: the code evaluated every item with `future::sequential`, and
+  `max_workers` had no effect (one and four workers took the same time). They
+  still work, now without `future`, and warn once per call; use `lapply()`.
+  `future` is no longer a suggested package, and `is_future_installed()`, which
+  only served the unused `future` code path, is removed.
+
 # onedevr 0.7.6
 
 Found by an end-to-end run against a live instance (a probe pull request in a

@@ -2,7 +2,7 @@
 % Please edit documentation in R/concurrent.R
 \name{od_parallel_query}
 \alias{od_parallel_query}
-\title{Run multiple queries concurrently}
+\title{Run multiple queries}
 \usage{
 od_parallel_query(queries = list(), conn = NULL)
 }
@@ -19,16 +19,13 @@ Default: \code{NULL}.}
 If a query fails, an \code{od_error} object (see \code{inherits()}) is returned in its position.
 }
 \description{
-\strong{Experimental:} not yet verified against a live OneDev server; the
-interface and behaviour may change.
+\strong{Deprecated.} Despite the name this never ran in parallel: the queries are
+executed one after the other. It will be removed; call the query functions
+directly, for example with \code{\link[=lapply]{lapply()}}.
 }
 \details{
-Execute a list of query specifications in parallel using futures.
-Each query spec is a list containing a function name and its arguments.
-Useful for batch retrieving data from multiple endpoints without blocking.
-
-If \code{future} is not installed, falls back to sequential execution
-with a warning.
+Each query spec is a list containing a function name and its arguments. A
+query that fails does not stop the others.
 }
 \examples{
 \dontrun{

@@ -411,3 +411,25 @@ test_that("od_batch_create_issues reports the input index of a failed item", {
   expect_equal(result$errors[[1]]$title, "B")
   expect_match(result$errors[[1]]$error, "HTTP 500")
 })
+
+test_that("od_batch_transition_issues counts successes although the transition returns NULL", {
+  skip_if_not_installed("mockery")
+  # OneDev answers POST /issues/{id}/state-transitions with an empty body.
+  seen <- list()
+  mockery::stub(od_batch_transition_issues, "od_issue_transition_state", function(issue_number, state, conn = NULL) {
+    seen[[length(seen) + 1L]] <<- c(issue_number, state)
+    if (issue_number == 999) stop("Invalid number")
+    NULL
+  })
+
+  result <- od_batch_transition_issues(c(10, 999, 12), "Closed", progress = FALSE, conn = list())
+  expect_equal(result$count, 2L)
+  expect_length(result$transitioned, 2L)
+  expect_equal(result$transitioned[[1]], list(issue_number = 10, state = "Closed"))
+  expect_equal(result$transitioned[[2]]$issue_number, 12)
+  expect_length(result$errors, 1L)
+  expect_equal(result$errors[[1]]$issue_number, 999)
+  expect_match(result$errors[[1]]$error, "Invalid number")
+  expect_equal(result$summary, "Transitioned 2 of 3 issues to Closed (with 1 errors)")
+  expect_length(seen, 3L)  # no rollback and no early stop
+})

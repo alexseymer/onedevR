@@ -1,6 +1,6 @@
 #' Build a per-item error result
 #'
-#' Failed items in parallel and sequential helpers are returned as a list with
+#' Failed items in the mapping helpers are returned as a list with
 #' `error = TRUE` (kept for backward compatibility), `message` and, when given,
 #' `item`, classed as `od_error`. Test with `inherits(x, "od_error")`.
 #'
@@ -16,60 +16,33 @@
   structure(out, class = "od_error")
 }
 
-#' Check if future package is available
+#' Warn that a "parallel" helper never ran in parallel
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
+#' Versions up to 0.7.6 evaluated every item with `future::sequential`, so
+#' `od_parallel_query()`, `od_map_parallel()` and `od_concurrent_stream()` ran
+#' one item after the other, and `max_workers` had no effect (verified live:
+#' one and four workers took the same time).
 #'
-#' Helper function to verify that the `future` package is installed.
-#' If not available, suggests installation and can optionally fall back
-#' to sequential processing.
-#'
-#' @param fallback {logical} If `TRUE` (default), issues a warning and
-#'   returns `FALSE` to trigger fallback to sequential processing.
-#'   If `FALSE`, stops with an error. Default: `TRUE`.
-#' @return {logical} `TRUE` if `future` is installed, `FALSE` if not
-#'   and fallback is enabled.
-#' @examples
-#' \dontrun{
-#' if (is_future_installed()) {
-#'   # Use future-based parallel processing
-#' }
-#' }
-#' @export
-is_future_installed <- function(fallback = TRUE) {
-  if (requireNamespace("future", quietly = TRUE)) {
-    return(TRUE)
-  }
-
-  if (isTRUE(fallback)) {
-    warning(
-      "The `future` package is not installed. ",
-      "Install it with: install.packages('future'). ",
-      "Falling back to sequential processing.",
-      call. = FALSE
+#' @param fn {character} Name of the deprecated function.
+#' @param replacement {character} What to use instead.
+#' @noRd
+.od_deprecated_parallel <- function(fn, replacement) {
+  .Deprecated(
+    msg = paste0(
+      "`", fn, "()` is deprecated and will be removed. It never ran in parallel: ",
+      "every item was processed one after the other. ", replacement
     )
-    return(FALSE)
-  } else {
-    stop(
-      "The `future` package is required for concurrent operations. ",
-      "Install it with: install.packages('future').",
-      call. = FALSE
-    )
-  }
+  )
 }
 
-#' Run multiple queries concurrently
+#' Run multiple queries
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
+#' **Deprecated.** Despite the name this never ran in parallel: the queries are
+#' executed one after the other. It will be removed; call the query functions
+#' directly, for example with [lapply()].
 #'
-#' Execute a list of query specifications in parallel using futures.
-#' Each query spec is a list containing a function name and its arguments.
-#' Useful for batch retrieving data from multiple endpoints without blocking.
-#'
-#' If `future` is not installed, falls back to sequential execution
-#' with a warning.
+#' Each query spec is a list containing a function name and its arguments. A
+#' query that fails does not stop the others.
 #'
 #' @param queries {list} List of query specifications. Each element should be
 #'   a list with `fn` (function name as string) and named arguments for that
@@ -101,51 +74,24 @@ od_parallel_query <- function(queries = list(), conn = NULL) {
     return(list())
   }
 
-  # Fall back to sequential if future not available
-  if (!is_future_installed(fallback = TRUE)) {
-    return(.od_sequential_queries(queries, conn))
-  }
-
-  # Prepare futures for each query
-  futures <- lapply(queries, function(query_spec) {
-    future::future({
-      tryCatch(
-        {
-          fn_name <- query_spec$fn
-          fn_args <- query_spec[names(query_spec) != "fn"]
-          fn_args$conn <- conn
-
-          fn <- getNamespace("onedevr")[[fn_name]]
-          if (is.null(fn) || !is.function(fn)) {
-            stop(paste0("Function '", fn_name, "' not found in onedevr"), call. = FALSE)
-          }
-
-          do.call(fn, fn_args)
-        },
-        error = function(e) {
-          .od_error_item(e)
-        }
-      )
-    }, evaluator = future::sequential)
-  })
-
-  # Collect results
-  results <- lapply(futures, future::value)
-  results
+  .od_deprecated_parallel(
+    "od_parallel_query",
+    "Call the query functions directly, for example with `lapply()`."
+  )
+  .od_sequential_queries(queries, conn)
 }
 
-#' Apply a function to items in parallel
+#' Apply a function to items
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
+#' **Deprecated.** Despite the name this never ran in parallel: the items are
+#' processed one after the other. It will be removed; use [lapply()] with
+#' `tryCatch()` if you need to keep going after a failure.
 #'
-#' Execute a function across multiple items concurrently. The function is
-#' called once per item in the list/vector with that item and any additional
-#' arguments passed via `...`. Results maintain the same order as input items.
-#'
-#' If a single item fails, that position in the result list contains an
-#' `od_error` object (a list with `message`), while other items continue processing. If `future` is not installed,
-#' falls back to sequential execution.
+#' The function is called once per item in the list/vector with that item and
+#' any additional arguments passed via `...`. Results maintain the same order as
+#' input items. If a single item fails, that position in the result list contains
+#' an `od_error` object (a list with `message`), while the other items are still
+#' processed.
 #'
 #' @param FUN {function} Function to apply to each item. Called as
 #'   `FUN(item, ..., conn = conn)`.
@@ -160,18 +106,10 @@ od_parallel_query <- function(queries = list(), conn = NULL) {
 #' @family concurrent
 #' @examples
 #' \dontrun{
-#' # Fetch multiple issues in parallel
+#' # Fetch multiple issues
 #' issues <- od_map_parallel(
 #'   FUN = od_get_issue,
 #'   items = c(1, 2, 3, 4, 5),
-#'   conn = conn
-#' )
-#'
-#' # Transition multiple issues to "Closed" in parallel
-#' od_map_parallel(
-#'   FUN = od_issue_transition_state,
-#'   items = c(1, 2, 3),
-#'   state = "Closed",
 #'   conn = conn
 #' )
 #' }
@@ -193,67 +131,39 @@ od_map_parallel <- function(FUN, items = list(), ..., conn = NULL) {
     items <- as.list(items)
   }
 
-  # Fall back to sequential if future not available
-  if (!is_future_installed(fallback = TRUE)) {
-    return(.od_sequential_map(FUN, items, ..., conn = conn))
-  }
-
-  # Prepare futures for each item
-  dots <- list(...)
-  futures <- lapply(items, function(item) {
-    future::future({
-      tryCatch(
-        {
-          call_args <- c(list(item), dots, list(conn = conn))
-          do.call(FUN, call_args)
-        },
-        error = function(e) {
-          .od_error_item(e, item = item)
-        }
-      )
-    }, evaluator = future::sequential)
-  })
-
-  # Collect results
-  results <- lapply(futures, future::value)
-  results
+  .od_deprecated_parallel(
+    "od_map_parallel",
+    "Use `lapply()` over the items; wrap the call in `tryCatch()` to keep going after a failure."
+  )
+  .od_sequential_map(FUN, items, ..., conn = conn)
 }
 
-#' Process a stream of items with concurrent workers
+#' Process a list of items
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
+#' **Deprecated.** Despite the name this never used workers: the items are
+#' processed one after the other, and `max_workers` had no effect (one and four
+#' workers took the same time when checked live). It will be removed; use
+#' [lapply()] and add [Sys.sleep()] if the server needs a pause between requests.
 #'
-#' Apply a function across a potentially large list of items using a
-#' configurable number of concurrent workers. Useful for bulk operations
-#' with built-in rate limiting and worker pool management.
-#'
-#' If `future` is not installed, falls back to sequential execution.
+#' Applies `FUN` to every item. Called as `FUN(item, ..., conn = conn)`; a
+#' failing item becomes an `od_error` object and the others are still processed.
 #'
 #' @param items {list|vector} Items to process.
 #' @param FUN {function} Function to apply to each item.
-#'   Called as `FUN(item, ..., conn = conn)`.
-#' @param max_workers {integer} Maximum number of concurrent workers (default `4`).
-#'   Set lower for rate-limited APIs. Default: `4`.
+#' @param max_workers {integer} Ignored; kept so that existing calls keep working.
+#'   Must be at least 1. Default: `4`.
 #' @param ... Additional arguments passed to `FUN` for every item.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()].
 #'   Default: `NULL`.
 #'
-#' @return {list} Combined results from all items, in the same order.
-#'   Failed items are `od_error` objects with a `message` field.
+#' @return {list} Results in the same order as `items`; failed items are
+#'   `od_error` objects.
 #' @family concurrent
 #' @examples
 #' \dontrun{
-#' # Bulk update many issues with 2 workers to avoid rate limiting
 #' results <- od_concurrent_stream(
-#'   items = 1:100,
-#'   FUN = function(issue_num) {
-#'     od_issue_set_fields(
-#'       issue_number = issue_num,
-#'       fields = list(Status = "In Progress")
-#'     )
-#'   },
-#'   max_workers = 2,
+#'   items = 1:10,
+#'   FUN = function(issue_num, conn) od_get_issue(issue_num, conn = conn),
 #'   conn = conn
 #' )
 #' }
@@ -286,41 +196,14 @@ od_concurrent_stream <- function(
     items <- as.list(items)
   }
 
-  # Fall back to sequential if future not available
-  if (!is_future_installed(fallback = TRUE)) {
-    return(.od_sequential_map(FUN, items, ..., conn = conn))
-  }
-
-  # Process items in batches using workers
-  dots <- list(...)
-  all_results <- vector("list", length(items))
-
-  # Create futures for all items
-  futures <- lapply(seq_along(items), function(idx) {
-    item <- items[[idx]]
-    future::future({
-      tryCatch(
-        {
-          call_args <- c(list(item), dots, list(conn = conn))
-          do.call(FUN, call_args)
-        },
-        error = function(e) {
-          .od_error_item(e, item = item)
-        }
-      )
-    }, evaluator = future::sequential)
-  })
-
-  # Collect results preserving order
-  all_results <- lapply(futures, future::value)
-  all_results
+  .od_deprecated_parallel(
+    "od_concurrent_stream",
+    "`max_workers` had no effect; use `lapply()` over the items."
+  )
+  .od_sequential_map(FUN, items, ..., conn = conn)
 }
 
-# ============================================================================
-# Sequential fallbacks for when future is not available
-# ============================================================================
-
-#' Sequential query execution fallback
+#' Sequential query execution
 #' @noRd
 .od_sequential_queries <- function(queries, conn) {
   lapply(queries, function(query_spec) {
@@ -344,7 +227,7 @@ od_concurrent_stream <- function(
   })
 }
 
-#' Sequential map execution fallback
+#' Sequential map execution
 #' @noRd
 .od_sequential_map <- function(FUN, items, ..., conn) {
   dots <- list(...)

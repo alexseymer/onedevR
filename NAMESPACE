@@ -2,7 +2,6 @@
 
 S3method(print,od_connection)
 S3method(str,od_connection)
-export(is_future_installed)
 export(od_add_group_member)
 export(od_add_issue_comment)
 export(od_add_issue_iterations)
