@@ -1,3 +1,10 @@
+# onedevr (development)
+
+* The help page of `od_query_issues()` says that the query covers the whole
+  instance and how to scope it to one project (`"Project" is "group/name"`,
+  checked live), as the help pages of `od_query_builds()`,
+  `od_query_pull_requests()` and `od_query_packages()` already do.
+
 # onedevr 0.7.7
 
 Review of the experimental areas against a live OneDev instance (2026-11-29).
