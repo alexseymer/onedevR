@@ -1,5 +1,10 @@
 #' Query OneDev issues
 #'
+#' Not limited to the connection project: this returns the matching issues of
+#' the whole instance that the token may see. To scope it to one project, add
+#' `'"Project" is "group/name"'` to `query` (verified live: 85 of 85 issues of a
+#' project, all with that project's id). Issue numbers are per project.
+#'
 #' For fuzzy title/description search use OneDev text criteria such as
 #' `~GeoJSON~` (see [od_get_query_description()] with `kind = "issue"`). Forms
 #' like `"Title" contains "…"` are often rejected (HTTP 406) by the issue query
