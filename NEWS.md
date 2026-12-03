@@ -1,3 +1,14 @@
+# onedevr (development)
+
+* `od_resolve_issue_id()` no longer resolves a bare issue number to another
+  project's issue. Issue numbers are only unique per project, and when the
+  `path#n` form is rejected (HTTP 406) the bare `n` fallback returned the first
+  hit across all projects, so writes such as `od_issue_set_title()` or
+  `od_add_issue_iterations()` could hit a foreign issue. The resolver now tries
+  `"Number" is "n" and "Project" is "<path>"` before the bare forms, and if that
+  query runs and finds nothing it reports the issue as not found instead of
+  falling back.
+
 # onedevr 0.7.4
 
 Live verification against a OneDev instance (2026-11-23): query escaping and the

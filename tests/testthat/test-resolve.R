@@ -32,7 +32,52 @@ test_that("od_resolve_issue_id tries path then bare Number queries", {
     .package = "onedevr"
   )
   expect_equal(seen[[1]], '"Number" is "my-project#145"')
-  expect_true(any(grepl('"Number" is "#145"', seen, fixed = TRUE)))
+  expect_true(any(grepl('and "Project" is "my-project"', seen, fixed = TRUE)))
+})
+
+test_that("od_resolve_issue_id never falls back to a bare Number after a scoped miss", {
+  seen <- character()
+  with_mocked_bindings(
+    od_resolve_project_path = function(conn = NULL) "my-project",
+    od_query_issues = function(query, count, offset, as_tibble = NULL, conn = NULL) {
+      seen <<- c(seen, query)
+      if (grepl("my-project#", query, fixed = TRUE)) {
+        stop("Invalid number", call. = FALSE)
+      }
+      if (grepl('"Project" is', query, fixed = TRUE)) {
+        return(list())
+      }
+      list(list(id = 999))
+    },
+    {
+      expect_error(
+        od_resolve_issue_id(208, conn = list(host = "https://git.example.test")),
+        "not found in project my-project"
+      )
+    },
+    .package = "onedevr"
+  )
+  expect_false(any(seen == '"Number" is "208"'))
+})
+
+test_that("od_resolve_issue_id falls back to bare forms when the scoped query errors", {
+  with_mocked_bindings(
+    od_resolve_project_path = function(conn = NULL) "my-project",
+    od_query_issues = function(query, count, offset, as_tibble = NULL, conn = NULL) {
+      if (grepl("my-project#|\"Project\" is", query)) stop("Invalid query", call. = FALSE)
+      list(list(id = 5))
+    },
+    {
+      expect_equal(od_resolve_issue_id(1, conn = list(host = "https://git.example.test")), "5")
+    },
+    .package = "onedevr"
+  )
+})
+
+test_that(".od_number_query_variants adds the Project-scoped form only when scoped", {
+  v <- onedevr:::.od_number_query_variants("g/p", "7", scoped = TRUE)
+  expect_equal(v[[2]], '"Number" is "7" and "Project" is "g/p"')
+  expect_length(onedevr:::.od_number_query_variants("g/p", "7"), 3L)
 })
 
 test_that("od_resolve_issue_id errors when issue not found", {

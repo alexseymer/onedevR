@@ -2,10 +2,11 @@
 #'
 #' Some OneDev versions accept `path#n`; others only accept bare `n` / `#n`
 #' (path-prefixed values return HTTP 406 "Invalid number"). Try path form
-#' first, then bare forms.
+#' first, then (for `scoped = TRUE`) a Project-scoped form, then bare forms.
+#' Numbers are only unique per project, so bare forms can hit another project.
 #'
 #' @noRd
-.od_number_query_variants <- function(project_path, number) {
+.od_number_query_variants <- function(project_path, number, scoped = FALSE) {
   numeric_part <- .od_strip_hash(number)
   project_path <- .od_coerce_string(project_path)
   variants <- character()
@@ -14,6 +15,15 @@
       variants,
       paste0('"Number" is ', .od_quote_query_value(paste0(project_path, "#", numeric_part)))
     )
+    if (isTRUE(scoped)) {
+      variants <- c(
+        variants,
+        paste0(
+          '"Number" is ', .od_quote_query_value(numeric_part),
+          ' and "Project" is ', .od_quote_query_value(project_path)
+        )
+      )
+    }
   }
   variants <- c(
     variants,
@@ -35,8 +45,10 @@
   project_path <- od_resolve_project_path(conn = conn)
   numeric_part <- .od_strip_hash(number)
   last_error <- NULL
+  scoped <- identical(kind, "issue")
+  variants <- .od_number_query_variants(project_path, numeric_part, scoped = scoped)
 
-  for (q in .od_number_query_variants(project_path, numeric_part)) {
+  for (q in variants) {
     outcome <- tryCatch(
       {
         payload <- switch(
@@ -56,7 +68,7 @@
         if (length(items) >= 1L && !is.null(items[[1]]$id)) {
           list(ok = TRUE, id = as.character(items[[1]]$id))
         } else {
-          list(ok = FALSE, id = NULL)
+          list(ok = FALSE, id = NULL, empty = TRUE)
         }
       },
       error = function(e) {
@@ -66,6 +78,14 @@
     )
     if (isTRUE(outcome$ok)) {
       return(outcome$id)
+    }
+    # The Project-scoped query ran and found nothing: the issue does not exist
+    # in this project. Bare forms would match another project's number.
+    if (isTRUE(outcome$empty) && grepl(' and "Project" is ', q, fixed = TRUE)) {
+      stop(
+        paste0("OneDev ", label, " #", numeric_part, " was not found in project ", project_path, "."),
+        call. = FALSE
+      )
     }
   }
 
@@ -78,8 +98,10 @@
 #' Resolve a UI issue number to the internal REST id
 #'
 #' OneDev UI numbers (`#145`) differ from internal REST `id` values. High-level
-#' helpers always take the UI number. Tries `"Number" is "<projectPath>#<n>"`
-#' then bare `"#n"` / `"n"` (same idea as [tod](https://github.com/theonedev/tod);
+#' helpers always take the UI number. Tries `"Number" is "<projectPath>#<n>"`,
+#' then `"Number" is "<n>" and "Project" is "<projectPath>"` (numbers are only
+#' unique per project; if that query runs and finds nothing the issue is
+#' reported as not found), then bare `"#n"` / `"n"` (same idea as [tod](https://github.com/theonedev/tod);
 #' bare forms are required on some OneDev versions).
 #'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
