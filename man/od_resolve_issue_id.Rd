@@ -16,8 +16,10 @@ od_resolve_issue_id(issue_number, conn = NULL)
 }
 \description{
 OneDev UI numbers (\verb{#145}) differ from internal REST \code{id} values. High-level
-helpers always take the UI number. Tries \verb{"Number" is "<projectPath>#<n>"}
-then bare \code{"#n"} / \code{"n"} (same idea as \href{https://github.com/theonedev/tod}{tod};
+helpers always take the UI number. Tries \verb{"Number" is "<projectPath>#<n>"},
+then \verb{"Number" is "<n>" and "Project" is "<projectPath>"} (numbers are only
+unique per project; if that query runs and finds nothing the issue is
+reported as not found), then bare \code{"#n"} / \code{"n"} (same idea as \href{https://github.com/theonedev/tod}{tod};
 bare forms are required on some OneDev versions).
 }
 \examples{
