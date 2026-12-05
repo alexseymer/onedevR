@@ -1,11 +1,10 @@
 # Query OneDev issues
 
-For fuzzy title/description search use OneDev text criteria such as
-`~GeoJSON~` (see
-[`od_get_query_description()`](https://alexseymer.github.io/onedevR/reference/od_get_query_description.md)
-with `kind = "issue"`). Forms like `"Title" contains "…"` are often
-rejected (HTTP 406) by the issue query parser — prefer the server
-grammar from `od_get_query_description("issue")`.
+Not limited to the connection project: this returns the matching issues
+of the whole instance that the token may see. To scope it to one
+project, add `'"Project" is "group/name"'` to `query` (verified live: 85
+of 85 issues of a project, all with that project's id). Issue numbers
+are per project.
 
 ## Usage
 
@@ -63,6 +62,15 @@ od_query_issues(
 
 tibble\|list A tibble of issues (default), or a list when
 `as_tibble = FALSE`.
+
+## Details
+
+For fuzzy title/description search use OneDev text criteria such as
+`~GeoJSON~` (see
+[`od_get_query_description()`](https://alexseymer.github.io/onedevR/reference/od_get_query_description.md)
+with `kind = "issue"`). Forms like `"Title" contains "…"` are often
+rejected (HTTP 406) by the issue query parser — prefer the server
+grammar from `od_get_query_description("issue")`.
 
 ## See also
 
