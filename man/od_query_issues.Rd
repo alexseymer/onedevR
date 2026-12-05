@@ -34,6 +34,12 @@ a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}; if \code{FALSE}, the r
 {tibble|list} A tibble of issues (default), or a list when \code{as_tibble = FALSE}.
 }
 \description{
+Not limited to the connection project: this returns the matching issues of
+the whole instance that the token may see. To scope it to one project, add
+\code{'"Project" is "group/name"'} to \code{query} (verified live: 85 of 85 issues of a
+project, all with that project's id). Issue numbers are per project.
+}
+\details{
 For fuzzy title/description search use OneDev text criteria such as
 \verb{~GeoJSON~} (see \code{\link[=od_get_query_description]{od_get_query_description()}} with \code{kind = "issue"}). Forms
 like \verb{"Title" contains "…"} are often rejected (HTTP 406) by the issue query
