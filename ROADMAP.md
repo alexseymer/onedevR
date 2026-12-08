@@ -90,6 +90,9 @@ Estimate per plan: 1 week+.
 - [x] Live verification of comment posting (2026-11-22, v0.7.2): all five
   probes of `scripts/diagnose-comments.R` succeed once the author is sent;
   all 18 live tests pass locally against the target instance
+- [x] Playground smoke harness (v0.7.8, 2026-12-08): `scripts/seed-playground.R`,
+  `scripts/smoke-exports.R`, npm seed helper, and Cursor skill; artifact root
+  listing unwraps directory `children`
 - [x] Experimental areas reviewed (v0.7.7, 2026-11-29): batch create/update/transition,
   caching, paging and build-log helpers verified live and no longer experimental;
   the "parallel" helpers never ran in parallel and are deprecated; issue titles

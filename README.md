@@ -39,25 +39,27 @@ If your constraint is "I have R, I have Git, I need OneDev", `onedevr` is for yo
 
 ## Status
 
-**v0.7.7** — current release. Issue/build/PR workflows, boards, jobs, packages,
-repository helpers, tibbles by default, and Bearer + Basic Auth. 0.7.0 added
-iteration names wherever iteration ids are accepted, credential-safe caching,
-query-string escaping, masked secrets when printing a connection, and
-automated security and vulnerability monitoring (see
-[`SECURITY.md`](SECURITY.md)). 0.7.1 adds `od_whoami()` (current user, with a
-fallback when `/users/me` is refused), automatic paging for `count` above 100,
-shorter error messages for HTML error pages, and a diagnosis script for the
-HTTP 500 on issue comments. 0.7.2 fixes that HTTP 500 by sending the current
-user as comment author, and makes `od_create_issue()` return the created issue.
-0.7.3 restores the argument order of `od_add_issue_comment()`, keeps the id when
-fetching a newly created issue fails, and keeps batch `numbers` aligned. 0.7.4
-verifies query escaping and the iteration body against a live instance and
-sends iteration ids as a plain array. 0.7.5 fixes eight read functions (files,
-groups, issue and pull request links, boards) that called endpoints the server
-does not have, and marks the ones that OneDev does not offer. 0.7.6 sends the author with
-pull request comments, which OneDev otherwise rejects. 0.7.7 fixes issue titles
-and descriptions that were stored with literal quotes. See
-[`NEWS.md`](NEWS.md) for the full changelog.
+**v0.7.8** — current release. Issue/build/PR workflows, boards, jobs, packages,
+repository helpers, tibbles by default, and Bearer + Basic Auth. 0.7.8 fixes
+artifact root listing (`od_list_build_artifacts()`) and adds playground
+seed/smoke scripts for live export coverage. 0.7.0 added iteration names
+wherever iteration ids are accepted, credential-safe caching, query-string
+escaping, masked secrets when printing a connection, and automated security
+and vulnerability monitoring (see [`SECURITY.md`](SECURITY.md)). 0.7.1 adds
+`od_whoami()` (current user, with a fallback when `/users/me` is refused),
+automatic paging for `count` above 100, shorter error messages for HTML error
+pages, and a diagnosis script for the HTTP 500 on issue comments. 0.7.2 fixes
+that HTTP 500 by sending the current user as comment author, and makes
+`od_create_issue()` return the created issue. 0.7.3 restores the argument order
+of `od_add_issue_comment()`, keeps the id when fetching a newly created issue
+fails, and keeps batch `numbers` aligned. 0.7.4 verifies query escaping and the
+iteration body against a live instance and sends iteration ids as a plain
+array. 0.7.5 fixes eight read functions (files, groups, issue and pull request
+links, boards) that called endpoints the server does not have, and marks the
+ones that OneDev does not offer. 0.7.6 sends the author with pull request
+comments, which OneDev otherwise rejects. 0.7.7 fixes issue titles and
+descriptions that were stored with literal quotes. See [`NEWS.md`](NEWS.md)
+for the full changelog.
 
 ## Install
 
