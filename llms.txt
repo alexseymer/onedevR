@@ -267,15 +267,51 @@ The rules and how they are enforced are in
   etc.). Use `as_tibble = FALSE` or `options(onedevr.as_tibble = FALSE)`
   for raw lists. Single-object getters stay as lists.
 
-## Development
+## Contributing
 
-``` r
+Contributions are welcome via [GitHub
+issues](https://github.com/alexseymer/onedevR/issues) and pull requests.
+Full detail is in
+[`CONTRIBUTING.md`](https://alexseymer.github.io/onedevR/CONTRIBUTING.md).
 
-devtools::load_all()
-devtools::test()
-devtools::document()
-devtools::check()
-```
+1.  **Fork** [alexseymer/onedevR](https://github.com/alexseymer/onedevR)
+    and clone your fork.
+
+2.  **Install** development dependencies:
+    `devtools::install_deps(dependencies = TRUE)`.
+
+3.  **Branch** from `main` (`feature/…` or `fix/…`). Direct pushes to
+    `main` are blocked; changes land through a PR with CI green.
+
+4.  **Change** code under `R/` only (never edit `man/*.Rd` or
+    `NAMESPACE` by hand). Follow the Linux-style rules in
+    [`CONTRIBUTING.md`](https://alexseymer.github.io/onedevR/CONTRIBUTING.html#design-principles-the-linux-principle):
+    one `od_*` function per OneDev operation, object first / `conn`
+    last, no prompts, no stdout from library code.
+
+5.  **Document and test** before opening a PR:
+
+    ``` r
+
+    devtools::document()
+    devtools::test()          # offline unit tests (no OneDev required)
+    devtools::check(args = "--no-manual")
+    pkgdown::check_pkgdown()  # every export listed in _pkgdown.yml
+    ```
+
+    New exports need roxygen with an example, a `_pkgdown.yml` entry, at
+    least one offline test, and a `NEWS.md` note. Live checks against a
+    disposable OneDev project are optional: see
+    [`LIVE-TESTS.md`](https://alexseymer.github.io/onedevR/LIVE-TESTS.md)
+    and `scripts/smoke-exports.R`.
+
+6.  **Open a pull request** against `main`. Use an imperative title;
+    keep one topic per PR. CI (`R-CMD-check`, `pkgdown`, `security`)
+    must pass.
+
+Bug reports with a short reproducible example help most. Prefer
+[`tod`](https://github.com/theonedev/tod) conventions for OneDev API
+shapes over inventing new ones.
 
 ## License
 

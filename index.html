@@ -233,13 +233,26 @@
 </ul>
 </div>
 <div class="section level2">
-<h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
+<h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
 </h2>
+<p>Contributions are welcome via <a href="https://github.com/alexseymer/onedevR/issues" class="external-link">GitHub issues</a> and pull requests. Full detail is in <a href="CONTRIBUTING.html"><code>CONTRIBUTING.md</code></a>.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Fork</strong> <a href="https://github.com/alexseymer/onedevR" class="external-link">alexseymer/onedevR</a> and clone your fork.</p></li>
+<li><p><strong>Install</strong> development dependencies: <code>devtools::install_deps(dependencies = TRUE)</code>.</p></li>
+<li><p><strong>Branch</strong> from <code>main</code> (<code>feature/…</code> or <code>fix/…</code>). Direct pushes to <code>main</code> are blocked; changes land through a PR with CI green.</p></li>
+<li><p><strong>Change</strong> code under <code>R/</code> only (never edit <code>man/*.Rd</code> or <code>NAMESPACE</code> by hand). Follow the Linux-style rules in <a href="CONTRIBUTING.html#design-principles-the-linux-principle"><code>CONTRIBUTING.md</code></a>: one <code>od_*</code> function per OneDev operation, object first / <code>conn</code> last, no prompts, no stdout from library code.</p></li>
+<li>
+<p><strong>Document and test</strong> before opening a PR:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/load_all.html" class="external-link">load_all</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">document</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">check</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">document</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span>          <span class="co"># offline unit tests (no OneDev required)</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">check</a></span><span class="op">(</span>args <span class="op">=</span> <span class="st">"--no-manual"</span><span class="op">)</span></span>
+<span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/check_pkgdown.html" class="external-link">check_pkgdown</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># every export listed in _pkgdown.yml</span></span></code></pre></div>
+<p>New exports need roxygen with an example, a <code>_pkgdown.yml</code> entry, at least one offline test, and a <code>NEWS.md</code> note. Live checks against a disposable OneDev project are optional: see <a href="LIVE-TESTS.html"><code>LIVE-TESTS.md</code></a> and <code>scripts/smoke-exports.R</code>.</p>
+</li>
+<li><p><strong>Open a pull request</strong> against <code>main</code>. Use an imperative title; keep one topic per PR. CI (<code>R-CMD-check</code>, <code>pkgdown</code>, <code>security</code>) must pass.</p></li>
+</ol>
+<p>Bug reports with a short reproducible example help most. Prefer <a href="https://github.com/theonedev/tod" class="external-link"><code>tod</code></a> conventions for OneDev API shapes over inventing new ones.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
