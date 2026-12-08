@@ -57,6 +57,12 @@ od_list_build_artifacts <- function(
     paste0("/artifacts/", build_id, "/infos", suffix),
     conn = conn
   )
+  # Root (and directory) responses are a single node with `children`; files are
+  # a list of FileInfo objects. Prefer children when present so tibbles do not
+  # choke on a null root `path`.
+  if (is.list(payload) && !is.null(payload$children)) {
+    payload <- payload$children
+  }
   od_as_tibble(payload, as_tibble = as_tibble)
 }
 

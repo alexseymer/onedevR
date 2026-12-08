@@ -1,5 +1,16 @@
-# onedevr (development)
+# onedevr 0.7.8
 
+## Bug fixes
+
+* `od_list_build_artifacts()` crashed on the artifact root because OneDev returns
+  a directory node with `path: null` and a `children` array. The helper now
+  returns `children` when present so downloads and smoke runs can see files.
+
+## Changes
+
+* Added `scripts/seed-playground.R` to populate a disposable OneDev project
+  (buildspec, branch, tag, iteration, board, PR, Smoke job) for live export
+  smoke via `scripts/smoke-exports.R`.
 * The help page of `od_query_issues()` says that the query covers the whole
   instance and how to scope it to one project (`"Project" is "group/name"`,
   checked live), as the help pages of `od_query_builds()`,
