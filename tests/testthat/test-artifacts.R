@@ -20,6 +20,28 @@ test_that("od_list_build_artifacts hits infos endpoint", {
   expect_equal(out$name, "out.txt")
 })
 
+test_that("od_list_build_artifacts unwraps directory children", {
+  skip_if_not_installed("mockery")
+  mockery::stub(od_list_build_artifacts, "od_request", function(...) {
+    list(
+      path = NULL,
+      lastModified = 1,
+      children = list(
+        list(
+          `@type` = "FileInfo",
+          path = "smoke-artifact.txt",
+          lastModified = 2,
+          length = 17
+        )
+      )
+    )
+  })
+  out <- od_list_build_artifacts(501, use_internal_id = TRUE, conn = list())
+  expect_s3_class(out, "tbl_df")
+  expect_equal(out$path, "smoke-artifact.txt")
+  expect_equal(out$length, 17)
+})
+
 test_that("od_download_build_artifact writes file bytes", {
   skip_if_not_installed("mockery")
   mockery::stub(od_download_build_artifact, ".od_request_raw", function(method, endpoint, ...) {
