@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,19 @@
       <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.8" id="onedevr-078">onedevr 0.7.8<a class="anchor" aria-label="anchor" href="#onedevr-078"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-7-8">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-7-8"></a></h3>
+<ul><li>
+<code><a href="../reference/od_list_build_artifacts.html">od_list_build_artifacts()</a></code> crashed on the artifact root because OneDev returns a directory node with <code>path: null</code> and a <code>children</code> array. The helper now returns <code>children</code> when present so downloads and smoke runs can see files.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-7-8">Changes<a class="anchor" aria-label="anchor" href="#changes-0-7-8"></a></h3>
+<ul><li>Added <code>scripts/seed-playground.R</code> to populate a disposable OneDev project (buildspec, branch, tag, iteration, board, PR, Smoke job) for live export smoke via <code>scripts/smoke-exports.R</code>.</li>
+<li>The help page of <code><a href="../reference/od_query_issues.html">od_query_issues()</a></code> says that the query covers the whole instance and how to scope it to one project (<code>"Project" is "group/name"</code>, checked live), as the help pages of <code><a href="../reference/od_query_builds.html">od_query_builds()</a></code>, <code><a href="../reference/od_query_pull_requests.html">od_query_pull_requests()</a></code> and <code><a href="../reference/od_query_packages.html">od_query_packages()</a></code> already do.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.7" id="onedevr-077">onedevr 0.7.7<a class="anchor" aria-label="anchor" href="#onedevr-077"></a></h2>
 <p>Review of the experimental areas against a live OneDev instance (2026-11-29).</p>

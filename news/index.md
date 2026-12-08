@@ -1,5 +1,30 @@
 # Changelog
 
+## onedevr 0.7.8
+
+### Bug fixes
+
+- [`od_list_build_artifacts()`](https://alexseymer.github.io/onedevR/reference/od_list_build_artifacts.md)
+  crashed on the artifact root because OneDev returns a directory node
+  with `path: null` and a `children` array. The helper now returns
+  `children` when present so downloads and smoke runs can see files.
+
+### Changes
+
+- Added `scripts/seed-playground.R` to populate a disposable OneDev
+  project (buildspec, branch, tag, iteration, board, PR, Smoke job) for
+  live export smoke via `scripts/smoke-exports.R`.
+- The help page of
+  [`od_query_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_issues.md)
+  says that the query covers the whole instance and how to scope it to
+  one project (`"Project" is "group/name"`, checked live), as the help
+  pages of
+  [`od_query_builds()`](https://alexseymer.github.io/onedevR/reference/od_query_builds.md),
+  [`od_query_pull_requests()`](https://alexseymer.github.io/onedevR/reference/od_query_pull_requests.md)
+  and
+  [`od_query_packages()`](https://alexseymer.github.io/onedevR/reference/od_query_packages.md)
+  already do.
+
 ## onedevr 0.7.7
 
 Review of the experimental areas against a live OneDev instance
