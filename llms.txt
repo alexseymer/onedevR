@@ -56,9 +56,12 @@ is for you.
 
 ## Status
 
-**v0.7.7** — current release. Issue/build/PR workflows, boards, jobs,
+**v0.7.8** — current release. Issue/build/PR workflows, boards, jobs,
 packages, repository helpers, tibbles by default, and Bearer + Basic
-Auth. 0.7.0 added iteration names wherever iteration ids are accepted,
+Auth. 0.7.8 fixes artifact root listing
+([`od_list_build_artifacts()`](https://alexseymer.github.io/onedevR/reference/od_list_build_artifacts.md))
+and adds playground seed/smoke scripts for live export coverage. 0.7.0
+added iteration names wherever iteration ids are accepted,
 credential-safe caching, query-string escaping, masked secrets when
 printing a connection, and automated security and vulnerability
 monitoring (see
