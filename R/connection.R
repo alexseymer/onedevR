@@ -47,6 +47,29 @@
   invisible()
 }
 
+#' Ensure a custom CA file path exists when set
+#' @noRd
+.od_validate_ca_file <- function(ca_file, context = "connection") {
+  ca_file <- .od_coerce_string(ca_file)
+  if (!nzchar(ca_file)) {
+    return(invisible(""))
+  }
+  if (!file.exists(ca_file)) {
+    stop(
+      context, ": CA certificate file not found: ", ca_file,
+      " (ca_file / ONEDEV_TRUST_CERTS_FILE).",
+      call. = FALSE
+    )
+  }
+  if (isTRUE(file.info(ca_file)$isdir)) {
+    stop(
+      context, ": CA certificate path is a directory, not a file: ", ca_file,
+      call. = FALSE
+    )
+  }
+  invisible(ca_file)
+}
+
 #' Build an explicit OneDev connection
 #'
 #' Prefer this over environment variables for scripts and multi-host workflows.
@@ -71,7 +94,13 @@
 #'   that is unset. Default: `NULL`.
 #' @param default_issue_state {character} Optional default for [od_query_issues()] when no
 #'   query/state is given. Default: `NULL`.
-#' @param insecure_ssl {logical} If `TRUE`, skip TLS certificate verification. Default: `FALSE`.
+#' @param ca_file {character} Path to a PEM file of extra CA certificates (tod
+#'   `trust-certs-file` / `ONEDEV_TRUST_CERTS_FILE`). Prefer this over
+#'   `insecure_ssl`. Unlike tod (which appends to the system trust store), curl's
+#'   `cainfo` **replaces** the system bundle: put both system and custom certs in
+#'   the file if you still need public CAs. Default: `NULL`.
+#' @param insecure_ssl {logical} If `TRUE`, skip TLS certificate verification.
+#'   Prefer [ca_file] when possible. Default: `FALSE`.
 #' @param validate {logical} If `TRUE` (default), error when host/credentials are missing. Default: `TRUE`.
 #'
 #' @return {list} A named list with connection fields, classed as `od_connection`.
@@ -81,7 +110,8 @@
 #' conn <- od_connection(
 #'   host = "https://git.example.test",
 #'   token = Sys.getenv("ONEDEV_API_TOKEN"),
-#'   project_path = "group/my-project"
+#'   project_path = "group/my-project",
+#'   ca_file = "/path/to/trust-certs.pem"
 #' )
 #' od_get_issue(145, conn = conn)
 #'
@@ -104,6 +134,7 @@ od_connection <- function(
   project_id = NULL,
   repo_url = NULL,
   default_issue_state = NULL,
+  ca_file = NULL,
   insecure_ssl = FALSE,
   validate = TRUE
 ) {
@@ -122,6 +153,7 @@ od_connection <- function(
     .od_coerce_string(project_id)
   }
   default_issue_state <- .od_coerce_string(default_issue_state)
+  ca_file <- .od_coerce_string(ca_file)
   auth_mode <- .od_infer_auth(auth, username, token, password)
 
   conn <- list(
@@ -135,6 +167,7 @@ od_connection <- function(
     project_id = project_id,
     project_path = project_path,
     default_issue_state = default_issue_state,
+    ca_file = ca_file,
     insecure_ssl = isTRUE(insecure_ssl)
   )
   class(conn) <- c("od_connection", "list")
@@ -144,6 +177,7 @@ od_connection <- function(
       stop("`host` is missing or empty.", call. = FALSE)
     }
     .od_validate_auth(conn, context = "`od_connection()`")
+    .od_validate_ca_file(conn$ca_file, context = "`od_connection()`")
   }
 
   conn
@@ -168,6 +202,7 @@ od_connection <- function(
     paste0("  password:      ", secret(x$password)),
     paste0("  project_path:  ", x$project_path %||% ""),
     paste0("  project_id:    ", x$project_id %||% ""),
+    paste0("  ca_file:       ", x$ca_file %||% ""),
     paste0("  insecure_ssl:  ", isTRUE(x$insecure_ssl))
   )
 }
