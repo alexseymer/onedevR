@@ -14,7 +14,7 @@ package default with od_set_connection()."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ package default with od_set_connection()."><meta property="og:image" content="ht
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="../articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="../articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="../articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -74,7 +75,8 @@ package default with <code><a href="od_set_connection.html">od_set_connection()<
 <span>  repo_url <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  default_issue_state <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  insecure_ssl <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  validate <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  validate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  ca_file <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'od_connection'</span></span>
@@ -129,11 +131,19 @@ query/state is given. Default: <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-insecure-ssl">insecure_ssl<a class="anchor" aria-label="anchor" href="#arg-insecure-ssl"></a></dt>
-<dd><p>logical If <code>TRUE</code>, skip TLS certificate verification. Default: <code>FALSE</code>.</p></dd>
+<dd><p>logical If <code>TRUE</code>, skip TLS certificate verification.
+Prefer <code>ca_file</code> when possible. Default: <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-validate">validate<a class="anchor" aria-label="anchor" href="#arg-validate"></a></dt>
 <dd><p>logical If <code>TRUE</code> (default), error when host/credentials are missing. Default: <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-ca-file">ca_file<a class="anchor" aria-label="anchor" href="#arg-ca-file"></a></dt>
+<dd><p>character Path to a PEM file of extra CA certificates (tod
+<code>trust-certs-file</code> / <code>ONEDEV_TRUST_CERTS_FILE</code>). Prefer this over
+<code>insecure_ssl</code>. As in <code>tod</code>, the certificates are trusted in addition to the
+system ones. Default: <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-x-object">x, object<a class="anchor" aria-label="anchor" href="#arg-x-object"></a></dt>
@@ -171,7 +181,8 @@ explicitly.</p>
 <span class="r-in"><span><span class="va">conn</span> <span class="op">&lt;-</span> <span class="fu">od_connection</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  host <span class="op">=</span> <span class="st">"https://git.example.test"</span>,</span></span>
 <span class="r-in"><span>  token <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"ONEDEV_API_TOKEN"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  project_path <span class="op">=</span> <span class="st">"group/my-project"</span></span></span>
+<span class="r-in"><span>  project_path <span class="op">=</span> <span class="st">"group/my-project"</span>,</span></span>
+<span class="r-in"><span>  ca_file <span class="op">=</span> <span class="st">"/path/to/trust-certs.pem"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="od_get_issue.html">od_get_issue</a></span><span class="op">(</span><span class="fl">145</span>, conn <span class="op">=</span> <span class="va">conn</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

@@ -32,15 +32,22 @@ character Character internal build id.
 
 Other builds:
 [`od_cancel_job()`](https://alexseymer.github.io/onedevR/reference/od_cancel_job.md),
+[`od_check_build_spec()`](https://alexseymer.github.io/onedevR/reference/od_check_build_spec.md),
 [`od_download_build_artifact()`](https://alexseymer.github.io/onedevR/reference/od_download_build_artifact.md),
+[`od_download_unit_test_artifact()`](https://alexseymer.github.io/onedevR/reference/od_download_unit_test_artifact.md),
 [`od_get_build()`](https://alexseymer.github.io/onedevR/reference/od_get_build.md),
+[`od_get_build_changes_since_success()`](https://alexseymer.github.io/onedevR/reference/od_get_build_changes_since_success.md),
+[`od_get_build_code_problems()`](https://alexseymer.github.io/onedevR/reference/od_get_build_code_problems.md),
 [`od_get_build_log()`](https://alexseymer.github.io/onedevR/reference/od_get_build_log.md),
 [`od_get_build_params()`](https://alexseymer.github.io/onedevR/reference/od_get_build_params.md),
+[`od_get_build_spec_schema()`](https://alexseymer.github.io/onedevR/reference/od_get_build_spec_schema.md),
+[`od_get_build_unit_test_report()`](https://alexseymer.github.io/onedevR/reference/od_get_build_unit_test_report.md),
 [`od_list_build_artifacts()`](https://alexseymer.github.io/onedevR/reference/od_list_build_artifacts.md),
 [`od_promote_build()`](https://alexseymer.github.io/onedevR/reference/od_promote_build.md),
 [`od_query_builds()`](https://alexseymer.github.io/onedevR/reference/od_query_builds.md),
 [`od_rebuild_job()`](https://alexseymer.github.io/onedevR/reference/od_rebuild_job.md),
-[`od_run_job()`](https://alexseymer.github.io/onedevR/reference/od_run_job.md)
+[`od_run_job()`](https://alexseymer.github.io/onedevR/reference/od_run_job.md),
+[`od_run_job_local()`](https://alexseymer.github.io/onedevR/reference/od_run_job_local.md)
 
 ## Examples
 

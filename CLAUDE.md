@@ -17,13 +17,14 @@ entry, at least one offline test, a `NEWS.md` entry, no new
 ## Project goal: tod parity
 
 onedevr covers the full functionality of `tod`, the official OneDev CLI
-(github.com/theonedev/tod). `TOD-PARITY.md` maps every tod command to
-`od_*` functions with a status and the open gaps; it is the backlog for
-agents. Rules: work its “Order” section phase by phase, update the
-matching row in the same PR that closes or narrows a gap, prefer the
-REST API (`/~api/help`) and use `/~api/tod/*` only where REST has no
-equivalent. When tod has a new release, compare it against the baseline
-commit in `TOD-PARITY.md` and add new rows.
+(github.com/theonedev/tod), except `tod stack`. `TOD-PARITY.md` maps
+every tod command to `od_*` functions with parity and verification
+status; its “Open gaps” and “Open checks” are the backlog for agents.
+Rules: work them in order, update the matching row in the same PR that
+closes or narrows a gap, prefer the REST API (`/~api/help`) and use
+`/~api/tod/*` only where REST has no equivalent. When tod has a new
+release, compare it against the baseline commit in `TOD-PARITY.md` and
+add new rows.
 
 ## Stack
 

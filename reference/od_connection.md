@@ -19,7 +19,8 @@ od_connection(
   repo_url = NULL,
   default_issue_state = NULL,
   insecure_ssl = FALSE,
-  validate = TRUE
+  validate = TRUE,
+  ca_file = NULL
 )
 
 # S3 method for class 'od_connection'
@@ -76,13 +77,20 @@ str(object, ...)
 
 - insecure_ssl:
 
-  logical If `TRUE`, skip TLS certificate verification. Default:
-  `FALSE`.
+  logical If `TRUE`, skip TLS certificate verification. Prefer `ca_file`
+  when possible. Default: `FALSE`.
 
 - validate:
 
   logical If `TRUE` (default), error when host/credentials are missing.
   Default: `TRUE`.
+
+- ca_file:
+
+  character Path to a PEM file of extra CA certificates (tod
+  `trust-certs-file` / `ONEDEV_TRUST_CERTS_FILE`). Prefer this over
+  `insecure_ssl`. As in `tod`, the certificates are trusted in addition
+  to the system ones. Default: `NULL`.
 
 - x, object:
 
@@ -122,7 +130,8 @@ if (FALSE) { # \dontrun{
 conn <- od_connection(
   host = "https://git.example.test",
   token = Sys.getenv("ONEDEV_API_TOKEN"),
-  project_path = "group/my-project"
+  project_path = "group/my-project",
+  ca_file = "/path/to/trust-certs.pem"
 )
 od_get_issue(145, conn = conn)
 

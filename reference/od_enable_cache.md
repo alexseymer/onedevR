@@ -27,6 +27,12 @@ od_enable_cache(ttl_seconds = 3600, max_size = 1000)
 
 invisible(`TRUE`) to allow use in piping contexts.
 
+## Details
+
+Any request that changes data (a `POST` or `DELETE` through this
+package) empties the cache. Changes made elsewhere are seen when the
+entry expires.
+
 ## See also
 
 Other cache:

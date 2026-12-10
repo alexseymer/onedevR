@@ -276,7 +276,7 @@ reviews <- od_get_pull_request_reviews(5)
 od_add_pull_request_comment(5, "Looks good, merging now")
 
 # Approve
-od_approve_pull_request(5, "Approved and verified in CI")
+od_approve_pull_request(5, summary = "Approved and verified in CI")
 ```
 
 ## Repository Operations

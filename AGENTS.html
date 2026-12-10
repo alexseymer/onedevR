@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -69,7 +70,7 @@
 <a href="https://github.com/theonedev/tod" class="external-link"><code>tod</code></a> (TheOneDev CLI)</td>
 <td><a href="https://github.com/theonedev/tod" class="external-link uri">https://github.com/theonedev/tod</a></td>
 </tr></tbody></table><p><code>gitlabr</code> is the model for how an R client should feel (<code>od_*</code> ↔︎ <code>gl_*</code>, connection object, low-level escape hatch). <code>tod</code> is the authoritative reference for how OneDev itself is driven — ref formats (<code>#n</code>, <code>project#n</code>), issue/PR/build commands, and payload/query conventions. Prefer <code>tod</code>’s <a href="https://github.com/theonedev/tod/blob/main/cli.md" class="external-link"><code>cli.md</code></a> and source over inventing OneDev API shapes.</p>
-<p><strong>Project goal — tod parity:</strong> onedevr must cover the full functionality of <code>tod</code>. <a href="TOD-PARITY.html"><code>TOD-PARITY.md</code></a> is the command-by-command matrix (status, gap, endpoint source) and the ordered backlog. Every change that closes or narrows a gap updates its row in the same PR; that is part of the Definition of Done.</p>
+<p><strong>Project goal — tod parity:</strong> onedevr must cover the full functionality of <code>tod</code>. <a href="TOD-PARITY.html"><code>TOD-PARITY.md</code></a> is the command-by-command matrix (parity and verification status) with the ordered open gaps. Every change that closes or narrows a gap updates its row in the same PR; that is part of the Definition of Done.</p>
 <p><strong>Code hosting is GitHub:</strong> <a href="https://github.com/alexseymer/onedevR" class="external-link uri">https://github.com/alexseymer/onedevR</a> (OneDev is the <em>API target</em>, not the VCS). <strong>Phases 1–4 are on <code>main</code></strong> (pkgdown site, GitHub Releases up to the current version in <code>DESCRIPTION</code>). Later detail remains in <a href="ROADMAP.html"><code>ROADMAP.md</code></a> and <a href="project_plan.html"><code>project_plan.md</code></a>.</p>
 </div>
 <div class="section level3">

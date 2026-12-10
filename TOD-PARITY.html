@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -52,644 +53,682 @@
 
 <div id="tod-parity" class="section level1">
 
-<p><strong>Project goal (set 2026-12-10):</strong> onedevr covers the full functionality of <a href="https://github.com/theonedev/tod" class="external-link"><code>tod</code></a>, the official OneDev CLI. Every <code>tod</code> command that talks to a OneDev server has an <code>od_*</code> function (or a documented combination of them) with the same options. This file is the tracking list; agents keep it current with every change.</p>
-<p>Baseline: tod <strong>v4.6.1</strong> (commit <code>959a554</code>, 2026-12-07), OneDev server <strong>17.2.11</strong> (the verification instance; its <code>/~api/tod/check-version</code> requires tod &gt;= 4.6.1). Source of the command list: tod <code>cli.md</code> and <code>*_commands.go</code>.</p>
+<p><strong>Goal (set 2026-12-10):</strong> onedevr covers the full functionality of <a href="https://github.com/theonedev/tod" class="external-link"><code>tod</code></a>, the official OneDev CLI, except <code>tod stack</code>. This file is the tracking list; agents keep it current with every change.</p>
+<p><strong>Reviewed 2026-12-10</strong> against the command and flag registrations in the tod sources: tod <strong>v4.6.1</strong> (commit <code>959a554</code>, still the latest), OneDev server <strong>17.2.11</strong>.</p>
 <div class="section level2">
-<h2 id="rules-for-agents">Rules for agents<a class="anchor" aria-label="anchor" href="#rules-for-agents"></a></h2>
-<ol style="list-style-type: decimal"><li>
-<strong>Status values:</strong> <code>done</code> (all tod options covered and tested), <code>partial</code> (function exists, options missing; listed in the Gap column), <code>missing</code>, <code>local</code> (works on a local Git checkout; in scope, phase 4), <code>excluded</code> (decided against; do not add).</li>
-<li>
-<strong>Endpoint choice:</strong> use the public REST API (<code>GET &lt;host&gt;/~api/help</code>) when it offers the operation. Use <code>/~api/tod/&lt;operation&gt;</code> only where REST has no equivalent (code problems, unit test reports, valid fields/links/labels, requirements, patch info, time parsing). tod endpoints are versioned with tod (<code>minRequiredTodVersion</code>), so name the tod endpoint in <code>@endpoint</code> and in <code>NEWS.md</code>, and add a live test.</li>
-<li>
-<strong>Definition of Done adds:</strong> a change that closes or narrows a gap updates the row here in the same PR. A new tod release is checked against this file (<code>git log</code> of tod since the baseline commit) and the baseline line is bumped.</li>
-<li>
-<strong>Linux principle still applies:</strong> one <code>od_*</code> function per OneDev operation. A tod command with several options may map to several functions (for example <code>tod pr edit</code> → one setter per property).</li>
-<li>
-<strong>Order:</strong> follow the “Order” section below; one topic per branch.</li>
-</ol></div>
+<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a></h2>
+<ul><li>Every tod command except <code>stack</code> has an onedevr counterpart.</li>
+<li>This is not yet full parity: see “Open gaps” for options and behaviour that differ.</li>
+<li>The functions added for this goal are covered by offline tests. Automated live tests cover only a few of the commands; most new functions were checked once by hand in a scratch project, and some not at all.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="how-to-read-the-matrix">How to read the matrix<a class="anchor" aria-label="anchor" href="#how-to-read-the-matrix"></a></h2>
+<table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr><th>Column</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr></thead><tbody><tr><td>Parity</td>
+<td><code>full</code></td>
+<td>all tod options have a counterpart with the same effect</td>
+</tr><tr><td></td>
+<td><code>differs</code></td>
+<td>usable, but an option or a default behaves differently</td>
+</tr><tr><td></td>
+<td><code>partial</code></td>
+<td>part of the command’s behaviour is missing</td>
+</tr><tr><td></td>
+<td><code>excluded</code></td>
+<td>decided against; do not add</td>
+</tr><tr><td>Checked</td>
+<td><code>auto</code></td>
+<td>automated live test (<code>tests/testthat/test-live.R</code>)</td>
+</tr><tr><td></td>
+<td><code>hand</code></td>
+<td>called once by hand against a server, successfully</td>
+</tr><tr><td></td>
+<td><code>partly</code></td>
+<td>some of it checked; the note says what is not</td>
+</tr><tr><td></td>
+<td><code>no</code></td>
+<td>not confirmed against a server in this round</td>
+</tr></tbody></table></div>
 <div class="section level2">
 <h2 id="matrix">Matrix<a class="anchor" aria-label="anchor" href="#matrix"></a></h2>
 <div class="section level3">
 <h3 id="tod-issue"><code>tod issue</code><a class="anchor" aria-label="anchor" href="#tod-issue"></a></h3>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>tod</th>
+<table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>tod</th>
 <th>onedevr</th>
-<th>Status</th>
-<th>Gap</th>
+<th>Parity</th>
+<th>Checked</th>
+<th>Notes</th>
 </tr></thead><tbody><tr><td>
-<code>issue list</code> (<code>--project --query --offset --count</code>)</td>
+<code>list</code> <code>--project --query --offset --count</code>
+</td>
 <td><code><a href="reference/od_query_issues.html">od_query_issues()</a></code></td>
-<td>partial</td>
-<td>no <code>project</code> argument; the query covers the whole instance unless <code>"Project" is "…"</code> is added</td>
-</tr><tr><td><code>issue get &lt;ref&gt;</code></td>
-<td><code><a href="reference/od_get_issue.html">od_get_issue()</a></code></td>
-<td>partial</td>
-<td>refs: only <code>n</code>/<code>#n</code> in the connection project; no <code>project#n</code>, no <code>KEY-n</code>
+<td>differs</td>
+<td>auto</td>
+<td>100 results by default (tod: 25); applies <code>ONEDEV_ISSUE_STATE</code> when no query or state is given</td>
+</tr><tr><td><code>get</code></td>
+<td>
+<code><a href="reference/od_get_issue.html">od_get_issue()</a></code>, <code><a href="reference/od_get_issue_fields.html">od_get_issue_fields()</a></code>
 </td>
-</tr><tr><td><code>issue get-comments</code></td>
+<td>differs</td>
+<td>auto</td>
+<td>custom fields need the second call; no <code>link</code> or <code>reference</code> in the result</td>
+</tr><tr><td><code>get-comments</code></td>
 <td><code><a href="reference/od_get_issue_comments.html">od_get_issue_comments()</a></code></td>
-<td>done</td>
+<td>full</td>
+<td>auto</td>
 <td></td>
-</tr><tr><td><code>issue create</code></td>
+</tr><tr><td>
+<code>create</code> <code>--description --project --field --iteration --confidential --own-estimated-time --attach</code>
+</td>
 <td><code><a href="reference/od_create_issue.html">od_create_issue()</a></code></td>
-<td>partial</td>
-<td>no <code>project</code>, <code>own_estimated_time</code>, <code>confidential</code>, attachments</td>
-</tr><tr><td><code>issue edit</code></td>
-<td>
-<code><a href="reference/od_issue_set_title.html">od_issue_set_title()</a></code>, <code><a href="reference/od_issue_set_description.html">od_issue_set_description()</a></code>, <code><a href="reference/od_issue_set_fields.html">od_issue_set_fields()</a></code>, <code><a href="reference/od_add_issue_iterations.html">od_add_issue_iterations()</a></code>
+<td>differs</td>
+<td>partly</td>
+<td>estimate: see gaps; not with <code>attachments</code>. Estimate not checked</td>
+</tr><tr><td>
+<code>edit</code> <code>--title --description --field --iteration --confidential --own-estimated-time --attach</code>
 </td>
-<td>partial</td>
-<td>no setter for confidential, own estimated time; iterations can only be added, not set</td>
-</tr><tr><td><code>issue change-state</code></td>
+<td>
+<code><a href="reference/od_issue_set_title.html">od_issue_set_title()</a></code>, <code><a href="reference/od_issue_set_description.html">od_issue_set_description()</a></code>, <code><a href="reference/od_issue_set_fields.html">od_issue_set_fields()</a></code>, <code><a href="reference/od_issue_set_iterations.html">od_issue_set_iterations()</a></code>, <code><a href="reference/od_issue_set_confidential.html">od_issue_set_confidential()</a></code>, <code><a href="reference/od_issue_set_own_estimated_time.html">od_issue_set_own_estimated_time()</a></code>
+</td>
+<td>differs</td>
+<td>partly</td>
+<td>attaching without new text: see gaps. Estimate not checked; setting iterations only checked by clearing them</td>
+</tr><tr><td>
+<code>change-state</code> <code>--comment --field</code>
+</td>
 <td><code><a href="reference/od_issue_transition_state.html">od_issue_transition_state()</a></code></td>
-<td>partial</td>
-<td>no <code>comment</code>, no <code>fields</code>
-</td>
-</tr><tr><td>
-<code>issue link</code> / <code>unlink</code>
-</td>
-<td>—</td>
-<td>missing</td>
-<td>REST <code>/issue-links</code>
-</td>
-</tr><tr><td><code>issue get-valid-links</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>get-valid-issue-links</code>
-</td>
-</tr><tr><td><code>issue add-comment</code></td>
-<td><code><a href="reference/od_add_issue_comment.html">od_add_issue_comment()</a></code></td>
-<td>partial</td>
-<td>no attachments</td>
-</tr><tr><td><code>issue edit-comment</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
-</tr><tr><td><code>issue log-work</code></td>
-<td>—</td>
-<td>missing</td>
-<td>REST <code>/issue-works</code> or tod <code>log-work</code>
-</td>
-</tr><tr><td><code>issue create-branch</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>ensure-issue-branch</code>
-</td>
-</tr><tr><td><code>issue get-query-description</code></td>
-<td><code>od_get_query_description("issue")</code></td>
-<td>done</td>
-<td></td>
-</tr><tr><td><code>issue get-valid-fields</code></td>
-<td>—</td>
-<td>missing</td>
+<td>full</td>
+<td>partly</td>
+<td>state change <code>auto</code>, comment <code>hand</code>, fields not checked</td>
+</tr><tr><td><code>link, unlink</code></td>
 <td>
-<code><a href="reference/od_get_issue_fields.html">od_get_issue_fields()</a></code> returns one issue’s values, not the field catalogue (tod <code>get-valid-issue-fields</code>)</td>
-</tr><tr><td>
-<code>issue checkout</code>, <code>issue current-reference</code>
+<code><a href="reference/od_link_issues.html">od_link_issues()</a></code>, <code><a href="reference/od_unlink_issues.html">od_unlink_issues()</a></code>
 </td>
-<td>—</td>
-<td>local</td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td><code>get-valid-links</code></td>
+<td><code><a href="reference/od_get_issue_link_names.html">od_get_issue_link_names()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>add-comment</code> <code>--attach</code>
+</td>
+<td><code><a href="reference/od_add_issue_comment.html">od_add_issue_comment()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>edit-comment</code> <code>--attach</code>
+</td>
+<td><code><a href="reference/od_edit_issue_comment.html">od_edit_issue_comment()</a></code></td>
+<td>differs</td>
+<td>partly</td>
+<td>attaching without new text: see gaps. Attachments on edit not checked</td>
+</tr><tr><td>
+<code>log-work</code> <code>--comment</code>
+</td>
+<td><code><a href="reference/od_log_issue_work.html">od_log_issue_work()</a></code></td>
+<td>full</td>
+<td>no</td>
+<td>needs a OneDev subscription</td>
+</tr><tr><td><code>create-branch</code></td>
+<td><code><a href="reference/od_ensure_issue_branch.html">od_ensure_issue_branch()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>checkout</code> <code>--for-write</code>
+</td>
+<td><code><a href="reference/od_checkout_issue.html">od_checkout_issue()</a></code></td>
+<td>full</td>
+<td>partly</td>
+<td>
+<code>for_write = TRUE</code> not checked</td>
+</tr><tr><td><code>current-reference</code></td>
+<td><code><a href="reference/od_get_current_issue_number.html">od_get_current_issue_number()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td><code>get-query-description</code></td>
+<td><code><a href="reference/od_get_query_description.html">od_get_query_description()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>get-valid-fields</code> <code>--project</code>
+</td>
+<td><code><a href="reference/od_get_issue_field_specs.html">od_get_issue_field_specs()</a></code></td>
+<td>full</td>
+<td>hand</td>
 <td></td>
 </tr></tbody></table></div>
 <div class="section level3">
 <h3 id="tod-pr"><code>tod pr</code><a class="anchor" aria-label="anchor" href="#tod-pr"></a></h3>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>tod</th>
+<table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>tod</th>
 <th>onedevr</th>
-<th>Status</th>
-<th>Gap</th>
-</tr></thead><tbody><tr><td><code>pr list</code></td>
+<th>Parity</th>
+<th>Checked</th>
+<th>Notes</th>
+</tr></thead><tbody><tr><td>
+<code>list</code> <code>--project --query --offset --count</code>
+</td>
 <td><code><a href="reference/od_query_pull_requests.html">od_query_pull_requests()</a></code></td>
-<td>partial</td>
-<td>no <code>project</code> argument</td>
-</tr><tr><td><code>pr get</code></td>
+<td>differs</td>
+<td>auto</td>
+<td>100 results by default (tod: 25)</td>
+</tr><tr><td><code>get</code></td>
 <td><code><a href="reference/od_get_pull_request.html">od_get_pull_request()</a></code></td>
 <td>partial</td>
-<td>refs as for issues</td>
-</tr><tr><td><code>pr get-comments</code></td>
+<td>auto</td>
+<td>no assignees, labels or latest update id in the result, and no function reads assignees or labels</td>
+</tr><tr><td><code>get-comments</code></td>
 <td><code><a href="reference/od_get_pull_request_comments.html">od_get_pull_request_comments()</a></code></td>
-<td>done</td>
+<td>full</td>
+<td>hand</td>
 <td></td>
-</tr><tr><td><code>pr get-code-comments</code></td>
-<td>—</td>
-<td>missing</td>
+</tr><tr><td><code>get-code-comments</code></td>
+<td><code><a href="reference/od_get_pull_request_code_comments.html">od_get_pull_request_code_comments()</a></code></td>
+<td>full</td>
+<td>hand</td>
 <td></td>
-</tr><tr><td><code>pr get-builds</code></td>
-<td>—</td>
-<td>missing</td>
-<td>REST <code>/pulls/{id}/current-builds</code>
-</td>
+</tr><tr><td><code>get-builds</code></td>
+<td><code><a href="reference/od_get_pull_request_builds.html">od_get_pull_request_builds()</a></code></td>
+<td>full</td>
+<td>partly</td>
+<td>only an empty result seen</td>
 </tr><tr><td>
-<code>pr get-patch</code> (<code>--for-code-review</code>)</td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>get-pull-request-patch-info</code>
+<code>get-patch</code> <code>--for-code-review</code>
 </td>
-</tr><tr><td><code>pr create</code></td>
+<td><code><a href="reference/od_get_pull_request_patch.html">od_get_pull_request_patch()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>create</code> <code>--source-branch --target-branch --source-project --target-project --description --assignee --reviewer --label --merge-strategy --attach</code>
+</td>
 <td><code><a href="reference/od_create_pull_request.html">od_create_pull_request()</a></code></td>
-<td>partial</td>
-<td>no <code>labels</code>, <code>merge_strategy</code>
+<td>differs</td>
+<td>partly</td>
+<td>source branch not read from Git; from a fork the target stays the fork. Reviewers, labels and attachments not checked</td>
+</tr><tr><td><code>get-title-and-description-requirement</code></td>
+<td><code><a href="reference/od_get_pull_request_description_requirement.html">od_get_pull_request_description_requirement()</a></code></td>
+<td>differs</td>
+<td>hand</td>
+<td>source branch not read from Git</td>
+</tr><tr><td><code>get-commit-message-requirement</code></td>
+<td><code><a href="reference/od_get_pull_request_description_requirement.html">od_get_pull_request_commit_requirement()</a></code></td>
+<td>differs</td>
+<td>no</td>
+<td>source branch not read from Git</td>
+</tr><tr><td>
+<code>edit</code> <code>--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach</code>
 </td>
-</tr><tr><td><code>pr get-title-and-description-requirement</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
-</tr><tr><td><code>pr get-commit-message-requirement</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
-</tr><tr><td><code>pr edit</code></td>
 <td>
-<code><a href="reference/od_pull_request_set_title.html">od_pull_request_set_title()</a></code>, <code><a href="reference/od_pull_request_set_description.html">od_pull_request_set_description()</a></code>
+<code><a href="reference/od_pull_request_set_title.html">od_pull_request_set_title()</a></code>, <code><a href="reference/od_pull_request_set_description.html">od_pull_request_set_description()</a></code>, <code><a href="reference/od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code>, <code><a href="reference/od_pull_request_add_assignee.html">od_pull_request_add_reviewer()</a></code>, <code><a href="reference/od_pull_request_add_assignee.html">od_pull_request_remove_reviewer()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_add_label()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_remove_label()</a></code>, <code><a href="reference/od_pull_request_set_merge_strategy.html">od_pull_request_set_merge_strategy()</a></code>, <code><a href="reference/od_pull_request_set_auto_merge.html">od_pull_request_set_auto_merge()</a></code>
 </td>
-<td>partial</td>
-<td>no assignees, add/remove reviewer, labels, merge strategy, auto-merge (all in REST <code>/pulls/{id}/…</code>)</td>
-</tr><tr><td><code>pr approve &lt;update-id&gt;</code></td>
+<td>differs</td>
+<td>partly</td>
+<td>labels are added and removed one at a time. Reviewers, labels and auto-merge not checked</td>
+</tr><tr><td>
+<code>approve</code> <code>--summary --attach</code>
+</td>
 <td><code><a href="reference/od_approve_pull_request.html">od_approve_pull_request()</a></code></td>
-<td>partial</td>
-<td>no review summary; <strong>suspected bug:</strong> REST path is <code>/pulls/{updateId}/approve</code>, onedevr sends the request id</td>
-</tr><tr><td><code>pr request-changes &lt;update-id&gt;</code></td>
+<td>full</td>
+<td>no</td>
+<td>only the refusal for a non-reviewer was seen; needs a second user</td>
+</tr><tr><td>
+<code>request-changes</code> <code>--summary --attach</code>
+</td>
 <td><code><a href="reference/od_request_pull_request_changes.html">od_request_pull_request_changes()</a></code></td>
-<td>partial</td>
-<td>same as approve</td>
-</tr><tr><td><code>pr merge</code></td>
+<td>full</td>
+<td>no</td>
+<td>needs a second user</td>
+</tr><tr><td>
+<code>merge</code> <code>--commit-message</code>
+</td>
 <td><code><a href="reference/od_merge_pull_request.html">od_merge_pull_request()</a></code></td>
-<td>partial</td>
-<td>no commit message</td>
-</tr><tr><td><code>pr discard</code></td>
+<td>full</td>
+<td>no</td>
+<td>in <code>scripts/smoke-exports.R</code>; result not rechecked</td>
+</tr><tr><td>
+<code>discard</code> <code>--comment</code>
+</td>
 <td><code><a href="reference/od_discard_pull_request.html">od_discard_pull_request()</a></code></td>
-<td>partial</td>
-<td>no comment</td>
-</tr><tr><td><code>pr add-comment</code></td>
-<td><code><a href="reference/od_add_pull_request_comment.html">od_add_pull_request_comment()</a></code></td>
-<td>partial</td>
-<td>no attachments</td>
-</tr><tr><td><code>pr edit-comment</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
-</tr><tr><td><code>pr add-code-comment</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
-</tr><tr><td><code>pr get-query-description</code></td>
-<td><code>od_get_query_description("pull_request")</code></td>
-<td>done</td>
+<td>full</td>
+<td>hand</td>
 <td></td>
 </tr><tr><td>
-<code>pr checkout</code>, <code>pr current-reference</code>
+<code>add-comment</code> <code>--attach</code>
 </td>
-<td>—</td>
-<td>local</td>
+<td><code><a href="reference/od_add_pull_request_comment.html">od_add_pull_request_comment()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>edit-comment</code> <code>--attach</code>
+</td>
+<td><code><a href="reference/od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code></td>
+<td>differs</td>
+<td>no</td>
+<td>attaching without new text: see gaps</td>
+</tr><tr><td>
+<code>add-code-comment</code> <code>--on-file --from-line --to-line --attach</code>
+</td>
+<td><code><a href="reference/od_add_pull_request_code_comment.html">od_add_pull_request_code_comment()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td>
+<code>checkout</code> <code>--for-write</code>
+</td>
+<td><code><a href="reference/od_checkout_pull_request.html">od_checkout_pull_request()</a></code></td>
+<td>full</td>
+<td>partly</td>
+<td>
+<code>for_write = TRUE</code> not checked</td>
+</tr><tr><td><code>current-reference</code></td>
+<td><code><a href="reference/od_get_current_pull_request_number.html">od_get_current_pull_request_number()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td><code>get-query-description</code></td>
+<td><code><a href="reference/od_get_query_description.html">od_get_query_description()</a></code></td>
+<td>full</td>
+<td>hand</td>
 <td></td>
 </tr></tbody></table></div>
 <div class="section level3">
 <h3 id="tod-code-comment"><code>tod code-comment</code><a class="anchor" aria-label="anchor" href="#tod-code-comment"></a></h3>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>tod</th>
+<table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>tod</th>
 <th>onedevr</th>
-<th>Status</th>
-<th>Gap</th>
-</tr></thead><tbody><tr><td><code>code-comment add-reply</code></td>
-<td>—</td>
-<td>missing</td>
-<td>REST <code>/code-comment-replies</code>
+<th>Parity</th>
+<th>Checked</th>
+<th>Notes</th>
+</tr></thead><tbody><tr><td>
+<code>add-reply</code> <code>--attach</code>
 </td>
+<td><code><a href="reference/od_reply_code_comment.html">od_reply_code_comment()</a></code></td>
+<td>full</td>
+<td>partly</td>
+<td>attachments not checked</td>
 </tr><tr><td>
-<code>code-comment resolve</code> / <code>unresolve</code>
+<code>resolve, unresolve</code> <code>--note --attach</code>
 </td>
-<td>—</td>
-<td>missing</td>
-<td></td>
+<td>
+<code><a href="reference/od_resolve_code_comment.html">od_resolve_code_comment()</a></code>, <code><a href="reference/od_resolve_code_comment.html">od_unresolve_code_comment()</a></code>
+</td>
+<td>full</td>
+<td>partly</td>
+<td>attachments not checked</td>
 </tr></tbody></table></div>
 <div class="section level3">
 <h3 id="tod-build"><code>tod build</code><a class="anchor" aria-label="anchor" href="#tod-build"></a></h3>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>tod</th>
+<table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>tod</th>
 <th>onedevr</th>
-<th>Status</th>
-<th>Gap</th>
-</tr></thead><tbody><tr><td><code>build list</code></td>
+<th>Parity</th>
+<th>Checked</th>
+<th>Notes</th>
+</tr></thead><tbody><tr><td>
+<code>list</code> <code>--project --query --offset --count</code>
+</td>
 <td><code><a href="reference/od_query_builds.html">od_query_builds()</a></code></td>
-<td>partial</td>
-<td>no <code>project</code> argument</td>
-</tr><tr><td><code>build get</code></td>
+<td>differs</td>
+<td>auto</td>
+<td>100 results by default (tod: 25)</td>
+</tr><tr><td><code>get</code></td>
 <td><code><a href="reference/od_get_build.html">od_get_build()</a></code></td>
-<td>done</td>
+<td>full</td>
+<td>auto</td>
 <td></td>
-</tr><tr><td><code>build get-log</code></td>
+</tr><tr><td><code>get-log</code></td>
 <td>
 <code><a href="reference/od_get_build_log.html">od_get_build_log()</a></code>, <code><a href="reference/od_stream_build_log.html">od_stream_build_log()</a></code>
 </td>
-<td>done</td>
+<td>full</td>
+<td>auto</td>
 <td></td>
-</tr><tr><td><code>build get-code-problems</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>get-build-code-problems</code>
-</td>
-</tr><tr><td><code>build get-unit-test-report</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>get-build-unit-test-report</code>; <code>--artifact</code> partly via <code><a href="reference/od_download_build_artifact.html">od_download_build_artifact()</a></code>
-</td>
-</tr><tr><td><code>build get-changes-since-success</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>get-previous-successful-similar-build</code> + patch</td>
+</tr><tr><td><code>get-code-problems</code></td>
+<td><code><a href="reference/od_get_build_code_problems.html">od_get_build_code_problems()</a></code></td>
+<td>full</td>
+<td>no</td>
+<td>no report in the scratch project</td>
 </tr><tr><td>
-<code>build run --branch/--tag</code> (<code>-p key=value</code>)</td>
-<td><code><a href="reference/od_run_job.html">od_run_job()</a></code></td>
-<td>done</td>
-<td></td>
-</tr><tr><td><code>build run --local</code></td>
-<td>—</td>
-<td>local</td>
-<td></td>
-</tr><tr><td><code>build cancel</code></td>
-<td><code><a href="reference/od_cancel_job.html">od_cancel_job()</a></code></td>
-<td>done</td>
-<td></td>
-</tr><tr><td><code>build get-spec-schema</code></td>
-<td>—</td>
-<td>missing</td>
-<td><code>/~api/build-spec-schema.yml</code></td>
-</tr><tr><td><code>build check-spec</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>check-build-spec</code>
+<code>get-unit-test-report</code> <code>--artifact</code>
 </td>
-</tr><tr><td><code>build get-query-description</code></td>
-<td><code>od_get_query_description("build")</code></td>
-<td>done</td>
+<td>
+<code><a href="reference/od_get_build_unit_test_report.html">od_get_build_unit_test_report()</a></code>, <code><a href="reference/od_download_unit_test_artifact.html">od_download_unit_test_artifact()</a></code>
+</td>
+<td>full</td>
+<td>no</td>
+<td>no report in the scratch project</td>
+</tr><tr><td><code>get-changes-since-success</code></td>
+<td><code><a href="reference/od_get_build_changes_since_success.html">od_get_build_changes_since_success()</a></code></td>
+<td>full</td>
+<td>no</td>
+<td>no earlier successful build</td>
+</tr><tr><td>
+<code>run</code> <code>--branch --tag --project -p</code>
+</td>
+<td><code><a href="reference/od_run_job.html">od_run_job()</a></code></td>
+<td>partial</td>
+<td>no</td>
+<td>returns after queueing; tod streams the log and the final status. In <code>scripts/smoke-exports.R</code>; result not rechecked</td>
+</tr><tr><td>
+<code>run</code> <code>--local</code>
+</td>
+<td><code><a href="reference/od_run_job_local.html">od_run_job_local()</a></code></td>
+<td>partial</td>
+<td>hand</td>
+<td>returns after queueing, no log</td>
+</tr><tr><td><code>cancel</code></td>
+<td><code><a href="reference/od_cancel_job.html">od_cancel_job()</a></code></td>
+<td>full</td>
+<td>no</td>
+<td></td>
+</tr><tr><td><code>get-spec-schema</code></td>
+<td><code><a href="reference/od_get_build_spec_schema.html">od_get_build_spec_schema()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
+</tr><tr><td><code>check-spec</code></td>
+<td><code><a href="reference/od_check_build_spec.html">od_check_build_spec()</a></code></td>
+<td>differs</td>
+<td>hand</td>
+<td>takes the text and the branch, returns the upgraded text; tod reads and rewrites the file</td>
+</tr><tr><td><code>get-query-description</code></td>
+<td><code><a href="reference/od_get_query_description.html">od_get_query_description()</a></code></td>
+<td>full</td>
+<td>auto</td>
 <td></td>
 </tr></tbody></table></div>
 <div class="section level3">
 <h3 id="tod-project"><code>tod project</code><a class="anchor" aria-label="anchor" href="#tod-project"></a></h3>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>tod</th>
+<table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>tod</th>
 <th>onedevr</th>
-<th>Status</th>
-<th>Gap</th>
-</tr></thead><tbody><tr><td><code>project list</code></td>
+<th>Parity</th>
+<th>Checked</th>
+<th>Notes</th>
+</tr></thead><tbody><tr><td>
+<code>list</code> <code>--query --offset --count</code>
+</td>
 <td><code><a href="reference/od_query_projects.html">od_query_projects()</a></code></td>
-<td>done</td>
-<td></td>
-</tr><tr><td><code>project get</code></td>
+<td>differs</td>
+<td>auto</td>
+<td>100 results by default (tod: 25)</td>
+</tr><tr><td><code>get</code></td>
 <td><code><a href="reference/od_get_project.html">od_get_project()</a></code></td>
-<td>done</td>
+<td>full</td>
+<td>auto</td>
 <td></td>
-</tr><tr><td><code>project get-query-description</code></td>
-<td><code>od_get_query_description("project")</code></td>
-<td>done</td>
+</tr><tr><td><code>current</code></td>
+<td><code><a href="reference/od_get_current_project.html">od_get_current_project()</a></code></td>
+<td>full</td>
+<td>hand</td>
 <td></td>
-</tr><tr><td><code>project current</code></td>
-<td>—</td>
-<td>local</td>
+</tr><tr><td><code>get-query-description</code></td>
+<td><code><a href="reference/od_get_query_description.html">od_get_query_description()</a></code></td>
+<td>full</td>
+<td>hand</td>
 <td></td>
 </tr></tbody></table></div>
 <div class="section level3">
-<h3 id="tod-config-and-miscellaneous">
-<code>tod config</code> and miscellaneous<a class="anchor" aria-label="anchor" href="#tod-config-and-miscellaneous"></a></h3>
-<table class="table"><colgroup><col width="25%"><col width="25%"><col width="25%"><col width="25%"></colgroup><thead><tr><th>tod</th>
+<h3 id="tod-config-and-miscellaneous"><code>tod config and miscellaneous</code><a class="anchor" aria-label="anchor" href="#tod-config-and-miscellaneous"></a></h3>
+<table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>tod</th>
 <th>onedevr</th>
-<th>Status</th>
-<th>Gap</th>
-</tr></thead><tbody><tr><td><code>config set/get/path</code></td>
+<th>Parity</th>
+<th>Checked</th>
+<th>Notes</th>
+</tr></thead><tbody><tr><td><code>config set, get, path</code></td>
 <td>
-<code><a href="reference/od_connection.html">od_connection()</a></code>, <code><a href="reference/od_get_config.html">od_get_config()</a></code>, <code>.Renviron</code>
+<code><a href="reference/od_connection.html">od_connection()</a></code>, <code><a href="reference/od_get_config.html">od_get_config()</a></code>
 </td>
 <td>partial</td>
-<td>no <code>trust-certs-file</code> (custom CA); only <code>insecure_ssl</code>
+<td>auto</td>
+<td>tod’s config file and <code>ONEDEV_SERVER_URL</code> / <code>ONEDEV_ACCESS_TOKEN</code> are not read; onedevr uses <code>ONEDEV_HOST</code> / <code>ONEDEV_API_TOKEN</code>
 </td>
-</tr><tr><td><code>get-login-name [--user]</code></td>
+</tr><tr><td>
+<code>get-login-name</code> <code>--user</code>
+</td>
 <td>
 <code><a href="reference/od_whoami.html">od_whoami()</a></code>, <code><a href="reference/od_get_user.html">od_get_user()</a></code>
 </td>
-<td>done</td>
-<td></td>
+<td>full</td>
+<td>partly</td>
+<td>
+<code>--user</code> not checked</td>
 </tr><tr><td><code>get-unix-timestamp</code></td>
-<td>—</td>
-<td>missing</td>
-<td>tod <code>get-unix-timestamp</code>
-</td>
+<td><code><a href="reference/od_get_unix_timestamp.html">od_get_unix_timestamp()</a></code></td>
+<td>full</td>
+<td>hand</td>
+<td></td>
 </tr><tr><td><code>get-valid-labels</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
-</tr><tr><td><code>get-commit-message-requirement</code></td>
-<td>—</td>
-<td>missing</td>
-<td></td>
+<td><code><a href="reference/od_get_valid_labels.html">od_get_valid_labels()</a></code></td>
+<td>full</td>
+<td>partly</td>
+<td>only an empty result seen</td>
+</tr><tr><td>
+<code>get-commit-message-requirement</code> <code>--branch</code>
+</td>
+<td><code><a href="reference/od_get_commit_message_requirement.html">od_get_commit_message_requirement()</a></code></td>
+<td>differs</td>
+<td>hand</td>
+<td>branch not read from Git</td>
 </tr><tr><td><code>download</code></td>
 <td><code><a href="reference/od_download.html">od_download()</a></code></td>
-<td>done</td>
+<td>full</td>
+<td>no</td>
+<td>in <code>scripts/smoke-exports.R</code>; result not rechecked</td>
+</tr><tr><td><code>remote</code></td>
+<td><code><a href="reference/od_get_git_remote.html">od_get_git_remote()</a></code></td>
+<td>full</td>
+<td>hand</td>
 <td></td>
-</tr><tr><td>
-<code>remote</code>, <code>version</code>
+</tr><tr><td><code>version</code></td>
+<td>
+<code>packageVersion("onedevr")</code>, <code><a href="reference/od_get_server_version.html">od_get_server_version()</a></code>
 </td>
-<td>—</td>
-<td>local</td>
+<td>full</td>
+<td>hand</td>
 <td></td>
-</tr><tr><td><code>stack *</code></td>
+</tr><tr><td><code>stack</code></td>
 <td>—</td>
 <td>excluded</td>
-<td>maintainer decision 2026-12-10: local branch stacks never talk to OneDev</td>
+<td>—</td>
+<td>maintainer decision 2026-12-10</td>
 </tr></tbody></table></div>
 </div>
 <div class="section level2">
-<h2 id="scope">Scope<a class="anchor" aria-label="anchor" href="#scope"></a></h2>
-<p>All tod features are in scope, including the local Git commands (phase 4), except <code>tod stack</code> (excluded by the maintainer on 2026-12-10). <code>--*-file</code> flags need no counterpart: Markdown arguments are R strings.</p>
-</div>
+<h2 id="totals">Totals<a class="anchor" aria-label="anchor" href="#totals"></a></h2>
+<table class="table"><thead><tr><th>Parity</th>
+<th>Rows</th>
+<th></th>
+<th>Checked</th>
+<th>Rows</th>
+</tr></thead><tbody><tr><td>full</td>
+<td>43</td>
+<td></td>
+<td>auto</td>
+<td>12</td>
+</tr><tr><td>differs</td>
+<td>15</td>
+<td></td>
+<td>hand</td>
+<td>25</td>
+</tr><tr><td>partial</td>
+<td>4</td>
+<td></td>
+<td>partly</td>
+<td>13</td>
+</tr><tr><td>excluded</td>
+<td>1</td>
+<td></td>
+<td>no</td>
+<td>12</td>
+</tr></tbody></table></div>
 <div class="section level2">
-<h2 id="feature-list">Feature list<a class="anchor" aria-label="anchor" href="#feature-list"></a></h2>
-<p>Implementation plans live in the issues; the tracking issue is <a href="https://github.com/alexseymer/onedevR/issues/97" class="external-link">#97</a>.</p>
-<table style="width:100%;" class="table"><colgroup><col width="16%"><col width="16%"><col width="16%"><col width="16%"><col width="16%"><col width="16%"></colgroup><thead><tr><th>ID</th>
+<h2 id="open-gaps">Open gaps<a class="anchor" aria-label="anchor" href="#open-gaps"></a></h2>
+<p>In the suggested order.</p>
+<ol style="list-style-type: decimal"><li>
+<strong>Time estimates.</strong> <a href="https://github.com/alexseymer/onedevR/issues/104" class="external-link">#104</a>. tod takes hours, with fractions. onedevr takes a whole number and sends it unchanged to the REST API, which probably counts in another unit. Needs a subscription to check.</li>
+<li>
+<strong>Pull request from a fork.</strong> <a href="https://github.com/alexseymer/onedevR/issues/105" class="external-link">#105</a>. tod targets the project the fork came from; <code><a href="reference/od_create_pull_request.html">od_create_pull_request()</a></code> targets the fork.</li>
+<li>
+<strong>Reading a pull request.</strong> <a href="https://github.com/alexseymer/onedevR/issues/106" class="external-link">#106</a>. Assignees and labels cannot be read.</li>
+<li>
+<strong>Running a job.</strong> <a href="https://github.com/alexseymer/onedevR/issues/107" class="external-link">#107</a>. No log and no final status; compose with <code><a href="reference/od_get_build.html">od_get_build()</a></code> and <code><a href="reference/od_stream_build_log.html">od_stream_build_log()</a></code>, or add a waiting function.</li>
+<li>
+<strong>Attachments without new text.</strong> <a href="https://github.com/alexseymer/onedevR/issues/108" class="external-link">#108</a>. <code>tod issue edit --attach</code> and <code>edit-comment --attach</code> append to the existing text. In onedevr, passing <code>""</code> with <code>attachments</code> replaces it (seen in the code, not tried).</li>
+<li>
+<strong>Branch from Git.</strong> <a href="https://github.com/alexseymer/onedevR/issues/109" class="external-link">#109</a>. Create pull request and the three requirement functions need the branch as an argument.</li>
+<li>
+<strong>Labels on edit.</strong> <a href="https://github.com/alexseymer/onedevR/issues/110" class="external-link">#110</a>. Add and remove only; check whether <code>tod pr edit --label</code> replaces the set before adding a setter.</li>
+<li>
+<strong>Config.</strong> <a href="https://github.com/alexseymer/onedevR/issues/111" class="external-link">#111</a>. tod’s config file and its environment variable names.</li>
+</ol></div>
+<div class="section level2">
+<h2 id="open-checks">Open checks<a class="anchor" aria-label="anchor" href="#open-checks"></a></h2>
+<ul><li>
+<strong>Needs a second user:</strong> reviewers, approve, request changes, auto-merge.</li>
+<li>
+<strong>Needs data in the scratch project:</strong> labels, code problem and unit test reports, changes since success.</li>
+<li>
+<strong>Needs a OneDev subscription:</strong> estimates and work log.</li>
+<li>
+<strong>Can be done now:</strong> merge, cancel and run a job, <code>checkout</code> with <code>for_write</code>, attachments on comment edits and replies.</li>
+<li>
+<strong>Automated live tests</strong> for the functions that are only checked <code>hand</code>.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="differences-by-design">Differences by design<a class="anchor" aria-label="anchor" href="#differences-by-design"></a></h2>
+<ul><li>Markdown is an R string, so there are no <code>--*-file</code> flags.</li>
+<li>The current project comes from the connection, not from the checkout (except for the functions that take <code>dir</code>).</li>
+<li>Functions return R objects (tibbles, lists), not the server’s JSON.</li>
+<li>One function per operation, so <code>edit</code> commands map to several setters.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="rules-for-agents">Rules for agents<a class="anchor" aria-label="anchor" href="#rules-for-agents"></a></h2>
+<ol style="list-style-type: decimal"><li>Use the public REST API (<code>GET &lt;host&gt;/~api/help</code>) where it offers the operation, <code>/~api/tod/&lt;operation&gt;</code> where it does not; name the tod endpoint in <code>@endpoint</code> and <code>NEWS.md</code>.</li>
+<li>A change that closes or narrows a gap updates its row, the totals and “Open gaps” in the same pull request. <code>full</code> needs every option; <code>auto</code> needs a live test.</li>
+<li>On a new tod release, compare the flag registrations in the Go sources with this file and bump the baseline.</li>
+<li>One <code>od_*</code> function per OneDev operation.</li>
+<li>Write live tests only in a scratch project.</li>
+</ol></div>
+<div class="section level2">
+<h2 id="feature-list-first-implementation-round">Feature list (first implementation round)<a class="anchor" aria-label="anchor" href="#feature-list-first-implementation-round"></a></h2>
+<p>All features below are implemented; what is still different is listed under “Open gaps”. Plans are in the issues; tracking issue <a href="https://github.com/alexseymer/onedevR/issues/97" class="external-link">#97</a>.</p>
+<table class="table"><colgroup><col width="33%"><col width="33%"><col width="33%"></colgroup><thead><tr><th>ID</th>
 <th>Issue</th>
 <th>Feature</th>
-<th>tod</th>
-<th>R</th>
-<th>Depends on</th>
 </tr></thead><tbody><tr><td>F0</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/61" class="external-link">#61</a></td>
-<td>
-<strong>done</strong> (PR #98): number resolution could return an item from another project</td>
-<td>all commands that take <code>&lt;ref&gt;</code>
-</td>
-<td>
-<code><a href="reference/od_resolve_issue_id.html">od_resolve_issue_id()</a></code>, <code><a href="reference/od_resolve_build_id.html">od_resolve_build_id()</a></code>, <code><a href="reference/od_resolve_pull_request_id.html">od_resolve_pull_request_id()</a></code>
-</td>
-<td>—</td>
+<td>Number resolution can return an item from another project</td>
 </tr><tr><td>F1</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/62" class="external-link">#62</a></td>
 <td>Reference parser: accept <code>n</code>, <code>#n</code>, <code>project#n</code>, <code>KEY-n</code> everywhere</td>
-<td>
-<code>&lt;ref&gt;</code> of <code>issue</code>, <code>pr</code>, <code>build</code> commands</td>
-<td>internal <code>.od_ref()</code>, <code>.od_ref_path()</code>
-</td>
-<td>F0</td>
 </tr><tr><td>F2</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/63" class="external-link">#63</a></td>
 <td>One list-query builder and a <code>project</code> argument for issue, PR and build lists</td>
-<td>
-<code>issue list</code>, <code>pr list</code>, <code>build list</code> (<code>--project --query --offset --count</code>)</td>
-<td>
-<code><a href="reference/od_query_issues.html">od_query_issues()</a></code>, <code><a href="reference/od_query_pull_requests.html">od_query_pull_requests()</a></code>, <code><a href="reference/od_query_builds.html">od_query_builds()</a></code> gain <code>project = NULL</code>
-</td>
-<td>F1</td>
 </tr><tr><td>F3</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/64" class="external-link">#64</a></td>
 <td>Shared transport for <code>/~api/tod/*</code> and server compatibility check</td>
-<td>
-<code>check-version</code>, <code>version</code>
-</td>
-<td>internal <code>.od_tod()</code>; exported <code>od_get_server_version()</code>
-</td>
-<td>—</td>
 </tr><tr><td>F4</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/65" class="external-link">#65</a></td>
 <td>One setter helper for single-value updates</td>
-<td>used by <code>issue edit</code> and <code>pr edit</code>
-</td>
-<td>internal <code>.od_post_value()</code>
-</td>
-<td>F1</td>
 </tr><tr><td>F5</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/66" class="external-link">#66</a></td>
 <td>Attachments (<code>--attach</code>) for descriptions, comments and notes</td>
-<td>
-<code>--attach</code> on issue/PR create, edit, comments, code comments, resolve notes, approve/request-changes</td>
-<td>argument <code>attachments = NULL</code> on the affected functions</td>
-<td>F3</td>
 </tr><tr><td>F6</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/67" class="external-link">#67</a></td>
 <td>Custom CA certificate file (<code>trust-certs-file</code>)</td>
-<td>
-<code>config set trust-certs-file</code>, <code>ONEDEV_TRUST_CERTS_FILE</code>
-</td>
-<td>
-<code>od_connection(ca_file = )</code>, <code><a href="reference/od_get_config.html">od_get_config()</a></code>
-</td>
-<td>—</td>
 </tr><tr><td>I1</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/68" class="external-link">#68</a></td>
 <td>Issue create: project, confidential, estimated time</td>
-<td><code>issue create</code></td>
-<td><code>od_create_issue(..., project = NULL, confidential = NULL, own_estimated_time = NULL)</code></td>
-<td>F1</td>
 </tr><tr><td>I2</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/69" class="external-link">#69</a></td>
 <td>Issue edit: confidential, estimated time, set iterations</td>
-<td><code>issue edit</code></td>
-<td>
-<code>od_issue_set_confidential()</code>, <code>od_issue_set_own_estimated_time()</code>, <code>od_issue_set_iterations()</code>
-</td>
-<td>F4</td>
 </tr><tr><td>I3</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/70" class="external-link">#70</a></td>
 <td>Issue state change with comment and fields</td>
-<td><code>issue change-state</code></td>
-<td><code>od_issue_transition_state(issue_number, state, comment = NULL, fields = NULL, conn = NULL)</code></td>
-<td>F1</td>
 </tr><tr><td>I4</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/71" class="external-link">#71</a></td>
 <td>Issue links: link, unlink, list valid link names</td>
-<td>
-<code>issue link</code>, <code>issue unlink</code>, <code>issue get-valid-links</code>
-</td>
-<td>
-<code>od_link_issues(issue_number, link_name, target_number)</code>, <code>od_unlink_issues()</code>, <code>od_get_issue_link_names()</code>
-</td>
-<td>F1, F3</td>
 </tr><tr><td>I5</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/72" class="external-link">#72</a></td>
 <td>Edit issue and pull request comments</td>
-<td>
-<code>issue edit-comment</code>, <code>pr edit-comment</code>
-</td>
-<td>
-<code>od_edit_issue_comment(comment_id, content)</code>, <code>od_edit_pull_request_comment(comment_id, content)</code>
-</td>
-<td>—</td>
 </tr><tr><td>I6</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/73" class="external-link">#73</a></td>
 <td>Log work on an issue</td>
-<td><code>issue log-work</code></td>
-<td><code>od_log_issue_work(issue_number, hours, note = NULL)</code></td>
-<td>F3</td>
 </tr><tr><td>I7</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/74" class="external-link">#74</a></td>
 <td>Create the issue branch on the server</td>
-<td><code>issue create-branch</code></td>
-<td>
-<code>od_ensure_issue_branch(issue_number)</code> -&gt; branch name</td>
-<td>F3</td>
 </tr><tr><td>I8</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/75" class="external-link">#75</a></td>
 <td>Catalogue of valid issue fields</td>
-<td><code>issue get-valid-fields</code></td>
-<td><code>od_get_issue_field_specs(project = NULL)</code></td>
-<td>F3</td>
 </tr><tr><td>P1</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/76" class="external-link">#76</a></td>
 <td>Approve / request changes: use the update id, add a review summary</td>
-<td>
-<code>pr approve &lt;update-id&gt;</code>, <code>pr request-changes &lt;update-id&gt;</code>
-</td>
-<td>
-<code><a href="reference/od_approve_pull_request.html">od_approve_pull_request()</a></code>, <code><a href="reference/od_request_pull_request_changes.html">od_request_pull_request_changes()</a></code> gain <code>summary = NULL</code>
-</td>
-<td>F1, F3</td>
 </tr><tr><td>P2</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/77" class="external-link">#77</a></td>
 <td>Merge commit message and discard comment</td>
-<td>
-<code>pr merge --commit-message</code>, <code>pr discard --comment</code>
-</td>
-<td>
-<code>od_merge_pull_request(..., commit_message = NULL)</code>, <code>od_discard_pull_request(..., comment = NULL)</code>
-</td>
-<td>F1</td>
 </tr><tr><td>P3</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/80" class="external-link">#80</a></td>
 <td>Pull request create: labels and merge strategy</td>
-<td><code>pr create</code></td>
-<td><code>od_create_pull_request(..., labels = NULL, merge_strategy = NULL)</code></td>
-<td>P5</td>
 </tr><tr><td>P4</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/81" class="external-link">#81</a></td>
 <td>Pull request edit: assignees and reviewers</td>
-<td><code>pr edit --assignee --add-reviewer --remove-reviewer</code></td>
-<td>
-<code>od_pull_request_add_assignee()</code>, <code>od_pull_request_remove_assignee()</code>, <code>od_pull_request_add_reviewer()</code>, <code>od_pull_request_remove_reviewer()</code>
-</td>
-<td>F1</td>
 </tr><tr><td>P5</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/79" class="external-link">#79</a></td>
 <td>Pull request edit: labels, merge strategy, auto-merge</td>
-<td><code>pr edit --label --merge-strategy --auto-merge --auto-merge-commit-message</code></td>
-<td>
-<code>od_pull_request_add_label()</code>, <code>od_pull_request_remove_label()</code>, <code>od_pull_request_set_merge_strategy()</code>, <code>od_pull_request_set_auto_merge()</code>
-</td>
-<td>F4, M1</td>
 </tr><tr><td>P6</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/82" class="external-link">#82</a></td>
 <td>Code comments: list and add on a pull request</td>
-<td>
-<code>pr get-code-comments</code>, <code>pr add-code-comment</code>
-</td>
-<td>
-<code>od_get_pull_request_code_comments()</code>, <code>od_add_pull_request_code_comment(pull_request_number, content, file, from_line, to_line = from_line)</code>
-</td>
-<td>F3</td>
 </tr><tr><td>P7</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/83" class="external-link">#83</a></td>
 <td>Code comments: reply, resolve, unresolve</td>
-<td><code>code-comment add-reply|resolve|unresolve</code></td>
-<td>
-<code>od_reply_code_comment()</code>, <code>od_resolve_code_comment(comment_id, note = NULL)</code>, <code>od_unresolve_code_comment()</code>
-</td>
-<td>—</td>
 </tr><tr><td>P8</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/84" class="external-link">#84</a></td>
 <td>Builds of a pull request</td>
-<td><code>pr get-builds</code></td>
-<td><code>od_get_pull_request_builds()</code></td>
-<td>F1</td>
 </tr><tr><td>P9</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/85" class="external-link">#85</a></td>
 <td>Pull request patch</td>
-<td><code>pr get-patch [--for-code-review]</code></td>
-<td><code>od_get_pull_request_patch(pull_request_number, for_code_review = FALSE)</code></td>
-<td>F3</td>
 </tr><tr><td>P10</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/86" class="external-link">#86</a></td>
 <td>Title, description and commit message requirements</td>
-<td>
-<code>pr get-title-and-description-requirement</code>, <code>pr get-commit-message-requirement</code>, <code>get-commit-message-requirement</code>
-</td>
-<td>
-<code>od_get_pull_request_description_requirement()</code>, <code>od_get_pull_request_commit_requirement()</code>, <code>od_get_commit_message_requirement(branch)</code>
-</td>
-<td>F3</td>
 </tr><tr><td>B1</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/87" class="external-link">#87</a></td>
 <td>Code problems of a build</td>
-<td><code>build get-code-problems</code></td>
-<td><code>od_get_build_code_problems(build_number, report_name, severity = c("CRITICAL","HIGH","MEDIUM","LOW"))</code></td>
-<td>F3</td>
 </tr><tr><td>B2</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/88" class="external-link">#88</a></td>
 <td>Unit test report and its artifacts</td>
-<td><code>build get-unit-test-report [--artifact]</code></td>
-<td>
-<code>od_get_build_unit_test_report()</code>, <code>od_download_unit_test_artifact(build_number, report_name, artifact, path)</code>
-</td>
-<td>F3</td>
 </tr><tr><td>B3</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/89" class="external-link">#89</a></td>
 <td>Changes since the previous successful build</td>
-<td><code>build get-changes-since-success</code></td>
-<td><code>od_get_build_changes_since_success(build_number)</code></td>
-<td>P9</td>
 </tr><tr><td>B4</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/90" class="external-link">#90</a></td>
 <td>Build spec: schema and check</td>
-<td>
-<code>build get-spec-schema</code>, <code>build check-spec</code>
-</td>
-<td>
-<code>od_get_build_spec_schema()</code>, <code>od_check_build_spec(content, project = NULL, branch)</code>
-</td>
-<td>F3</td>
 </tr><tr><td>M1</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/78" class="external-link">#78</a></td>
 <td>Valid labels and timestamp conversion</td>
-<td>
-<code>get-valid-labels</code>, <code>get-unix-timestamp</code>
-</td>
-<td>
-<code>od_get_valid_labels()</code>, <code>od_get_unix_timestamp(description)</code>
-</td>
-<td>F3</td>
 </tr><tr><td>L1</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/91" class="external-link">#91</a></td>
 <td>Infer the current project and remote from a Git checkout</td>
-<td>
-<code>project current</code>, <code>remote</code>
-</td>
-<td>
-<code>od_get_current_project(dir = ".")</code>, <code>od_get_git_remote(dir = ".")</code>
-</td>
-<td>F3</td>
 </tr><tr><td>L2</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/92" class="external-link">#92</a></td>
 <td>Current issue and pull request number from the branch</td>
-<td>
-<code>issue current-reference</code>, <code>pr current-reference</code>
-</td>
-<td>
-<code>od_get_current_issue_number(dir)</code>, <code>od_get_current_pull_request_number(dir)</code>
-</td>
-<td>L1, F2</td>
 </tr><tr><td>L3</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/93" class="external-link">#93</a></td>
 <td>Check out an issue branch or pull request</td>
-<td>
-<code>issue checkout</code>, <code>pr checkout</code> (<code>--for-write</code>)</td>
-<td>
-<code>od_checkout_issue(issue_number, dir, for_write = FALSE)</code>, <code>od_checkout_pull_request()</code>
-</td>
-<td>L1, I7</td>
 </tr><tr><td>L4</td>
 <td><a href="https://github.com/alexseymer/onedevR/issues/94" class="external-link">#94</a></td>
 <td>Run a job against local changes</td>
-<td><code>build run --local</code></td>
-<td><code>od_run_job_local(job_name, dir = ".", params = NULL)</code></td>
-<td>L1</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="shared-helpers">Shared helpers<a class="anchor" aria-label="anchor" href="#shared-helpers"></a></h2>
-<p>Build these once and use them everywhere: <code>.od_ref()</code> / <code>.od_ref_id()</code> / <code>.od_ref_path()</code> (F1), <code>.od_list_query()</code> (F2), <code>.od_tod()</code> (F3), <code>.od_post_value()</code> (F4), <code>.od_markdown_post()</code> (F5), <code>.od_patch()</code> (P9), <code>.od_git()</code> (L1).</p>
-</div>
-<div class="section level2">
-<h2 id="order">Order<a class="anchor" aria-label="anchor" href="#order"></a></h2>
-<p>Phase by phase. <code>F0</code> (unscoped number lookups) is done; <code>F1</code> builds on it and comes next in phase 0. <code>P1</code> (#76) is a suspected bug and may be taken early.</p>
+<p><code>.od_ref()</code> / <code>.od_ref_path()</code> (references), <code>.od_list_scope()</code> / <code>.od_list_query()</code> (list queries), <code>.od_tod()</code> (<code>/~api/tod/*</code>), <code>.od_post_value()</code> (setters), <code>.od_markdown_post()</code> (attachments), <code>.od_patch()</code> (patches), <code>.od_git()</code> (local Git).</p>
 </div>
 </div>
 

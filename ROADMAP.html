@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -96,11 +97,11 @@
 <div class="section level2">
 <h2 id="phase-5--tod-parity-goal-set-2026-12-10">Phase 5 — tod parity (goal set 2026-12-10)<a class="anchor" aria-label="anchor" href="#phase-5--tod-parity-goal-set-2026-12-10"></a></h2>
 <p>Goal: <code>od_*</code> functions cover all <code>tod</code> features (except <code>tod stack</code>). Tracking matrix and feature list: <a href="TOD-PARITY.html"><code>TOD-PARITY.md</code></a> (baseline tod v4.6.1); tracking issue: <a href="https://github.com/alexseymer/onedevR/issues/97" class="external-link uri">https://github.com/alexseymer/onedevR/issues/97</a></p>
-<ul class="task-list"><li><label><input type="checkbox">Phase 5.0: resolver bug and shared helpers (F0–F6)</label></li>
-<li><label><input type="checkbox">Phase 5.1: issues (I1–I8)</label></li>
-<li><label><input type="checkbox">Phase 5.2: pull requests and code comments (P1–P10)</label></li>
-<li><label><input type="checkbox">Phase 5.3: builds and misc reads (B1–B4, M1)</label></li>
-<li><label><input type="checkbox">Phase 5.4: local Git commands (L1–L4)</label></li>
+<ul class="task-list"><li><label><input type="checkbox" checked>Phase 5.0: resolver bug and shared helpers (F0–F6)</label></li>
+<li><label><input type="checkbox" checked>Phase 5.1: issues (I1–I8)</label></li>
+<li><label><input type="checkbox" checked>Phase 5.2: pull requests and code comments (P1–P10)</label></li>
+<li><label><input type="checkbox" checked>Phase 5.3: builds and misc reads (B1–B4, M1)</label></li>
+<li><label><input type="checkbox" checked>Phase 5.4: local Git commands (L1–L4)</label></li>
 </ul></div>
 <div class="section level2">
 <h2 id="settled-questions-plan-17">Settled questions (plan §17)<a class="anchor" aria-label="anchor" href="#settled-questions-plan-17"></a></h2>
@@ -126,6 +127,7 @@
 <li><label><input type="checkbox" checked>Scope narrowed (2026-11-12): public general-purpose client; unverified areas (batch, parallel, streaming, caching, webhooks, SSH keys) marked experimental</label></li>
 <li><label><input type="checkbox">Live verification of the full surface, area by area, promoting experimental functions once verified</label></li>
 <li><label><input type="checkbox" checked>Live verification of comment posting (2026-11-22, v0.7.2): all five probes of <code>scripts/diagnose-comments.R</code> succeed once the author is sent; all 18 live tests pass locally against the target instance</label></li>
+<li><label><input type="checkbox" checked>tod feature parity except <code>tod stack</code>, number lookup scoped to the connection project, hardening (v0.8.0, 2026-12-10)</label></li>
 <li><label><input type="checkbox" checked>Playground smoke harness (v0.7.8, 2026-12-08): <code>scripts/seed-playground.R</code>, <code>scripts/smoke-exports.R</code>, npm seed helper, and Cursor skill; artifact root listing unwraps directory <code>children</code></label></li>
 <li><label><input type="checkbox" checked>Experimental areas reviewed (v0.7.7, 2026-11-29): batch create/update/transition, caching, paging and build-log helpers verified live and no longer experimental; the “parallel” helpers never ran in parallel and are deprecated; issue titles and descriptions were stored with literal quotes and are fixed</label></li>
 <li><label><input type="checkbox" checked>Probe pull request in a test project (v0.7.6, 2026-11-25): found the missing author on pull request comments; issue/PR links verified with data</label></li>

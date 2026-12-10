@@ -26,7 +26,7 @@ od_get_config(validate = TRUE)
 
 list A named list with fields `host`, `api_base_url`, `token`,
 `username`, `password`, `auth`, `repo_url`, `project_id`,
-`project_path`, `default_issue_state`, and `insecure_ssl`.
+`project_path`, `default_issue_state`, `ca_file`, and `insecure_ssl`.
 
 ## Details
 

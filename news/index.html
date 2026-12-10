@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="../articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="../articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="../articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -50,6 +51,118 @@
       <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="onedevr-080">onedevr 0.8.0<a class="anchor" aria-label="anchor" href="#onedevr-080"></a></h2>
+<p><strong>Update from any earlier version.</strong> Earlier versions could read or change an item of another project when you named it by number (<a href="https://github.com/alexseymer/onedevR/issues/61" class="external-link">#61</a>), and could expose the access token (see “Bug fixes”).</p>
+<div class="section level3">
+<h3 id="upgrading-from-0-8-0">Upgrading from 0.7.8<a class="anchor" aria-label="anchor" href="#upgrading-from-0-8-0"></a></h3>
+<p>Calls that worked before can now behave differently:</p>
+<ul><li>A number is only found in the connection project, or the project named in the reference (<a href="https://github.com/alexseymer/onedevR/issues/61" class="external-link">#61</a>).</li>
+<li>
+<code><a href="../reference/od_query_issues.html">od_query_issues()</a></code>, <code><a href="../reference/od_query_pull_requests.html">od_query_pull_requests()</a></code>, <code><a href="../reference/od_query_builds.html">od_query_builds()</a></code> and <code><a href="../reference/od_query_board_issues.html">od_query_board_issues()</a></code> list only the connection project when it has one, as <code>tod</code> lists the current project. <code>all_projects = TRUE</code> lists the whole instance as before.</li>
+<li>
+<code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code> targets the default branch of the target project when <code>target_branch</code> is not given (before: <code>"main"</code>), and takes login names as well as ids for reviewers and assignees.</li>
+<li>
+<code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code> returns the pull request (one more request), not the internal id. Code that used the result as the internal id needs <code>$id</code>; functions that take a pull request expect <code>$number</code>.</li>
+<li>
+<code><a href="../reference/od_connection.html">od_connection()</a></code> and <code><a href="../reference/od_get_config.html">od_get_config()</a></code> add <code>https://</code> to a host without a scheme; before, such a host was contacted over plain <code>http</code>. For a server without TLS, write <code>http://</code> in the host.</li>
+<li>
+<code><a href="../reference/od_get_config.html">od_get_config()</a></code> now reads <code>ONEDEV_TRUST_CERTS_FILE</code>, and a missing file is an error.</li>
+<li>
+<code><a href="../reference/od_approve_pull_request.html">od_approve_pull_request()</a></code> and <code><a href="../reference/od_request_pull_request_changes.html">od_request_pull_request_changes()</a></code> look up the latest update through <code>/~api/tod/*</code>, which needs a server that offers it. <code>update_id</code> avoids that lookup.</li>
+<li>An issue, build or pull request argument must be a single number or reference. A vector (before: its first element was used) or a list is an error. A one-cell tibble such as <code>issues[1, "number"]</code> still works.</li>
+<li>
+<code><a href="../reference/od_create_issue.html">od_create_issue()</a></code>, <code><a href="../reference/od_issue_transition_state.html">od_issue_transition_state()</a></code>, the title and description setters and the comment functions reject <code>NA</code> and vectors instead of sending them. Titles, states and comment text must not be <code>NULL</code>; titles and states must not be empty. <code>fields</code> must be a named list, not a named vector.</li>
+<li>Artifact paths with <code>.</code> or <code>..</code> segments (such as <code>"./out.log"</code>) and ids that are not numeric are rejected.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-8-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-8-0"></a></h3>
+<ul><li>Issue, build and pull request arguments also accept <code>"group/project#145"</code> and <code>"PROJ-145"</code>, looked up in the named project only (<a href="https://github.com/alexseymer/onedevR/issues/62" class="external-link">#62</a>).</li>
+<li>
+<code><a href="../reference/od_query_issues.html">od_query_issues()</a></code>, <code><a href="../reference/od_query_pull_requests.html">od_query_pull_requests()</a></code>, and <code><a href="../reference/od_query_builds.html">od_query_builds()</a></code> gain <code>project</code> and <code>all_projects</code> arguments (<a href="https://github.com/alexseymer/onedevR/issues/63" class="external-link">#63</a>).</li>
+<li>New <code><a href="../reference/od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code> sets the complete list of assignees, as <code>tod pr edit --assignee</code> does.</li>
+<li>
+<code><a href="../reference/od_get_server_version.html">od_get_server_version()</a></code> returns the OneDev server version (<a href="https://github.com/alexseymer/onedevR/issues/64" class="external-link">#64</a>).</li>
+<li>
+<code>od_connection(ca_file = )</code> and <code><a href="../reference/od_get_config.html">od_get_config()</a></code> (<code>ONEDEV_TRUST_CERTS_FILE</code>) trust the certificates of a PEM file in addition to the system ones, as <code>tod</code> does, also for Git. Prefer this over <code>insecure_ssl</code> (<a href="https://github.com/alexseymer/onedevR/issues/67" class="external-link">#67</a>).</li>
+<li>
+<code><a href="../reference/od_create_issue.html">od_create_issue()</a></code> gains <code>project</code>, <code>confidential</code> and <code>own_estimated_time</code> (<a href="https://github.com/alexseymer/onedevR/issues/68" class="external-link">#68</a>). Time tracking needs a OneDev subscription and is not verified live.</li>
+<li>New setters <code><a href="../reference/od_issue_set_confidential.html">od_issue_set_confidential()</a></code>, <code><a href="../reference/od_issue_set_own_estimated_time.html">od_issue_set_own_estimated_time()</a></code> and <code><a href="../reference/od_issue_set_iterations.html">od_issue_set_iterations()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/69" class="external-link">#69</a>). Estimated time needs a subscription and is not verified live.</li>
+<li>
+<code><a href="../reference/od_issue_transition_state.html">od_issue_transition_state()</a></code> gains <code>comment</code> and <code>fields</code> (<a href="https://github.com/alexseymer/onedevR/issues/70" class="external-link">#70</a>).</li>
+<li>New <code><a href="../reference/od_link_issues.html">od_link_issues()</a></code>, <code><a href="../reference/od_unlink_issues.html">od_unlink_issues()</a></code>, <code><a href="../reference/od_get_issue_link_names.html">od_get_issue_link_names()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/71" class="external-link">#71</a>).</li>
+<li>New <code><a href="../reference/od_edit_issue_comment.html">od_edit_issue_comment()</a></code> and <code><a href="../reference/od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/72" class="external-link">#72</a>).</li>
+<li>New <code><a href="../reference/od_log_issue_work.html">od_log_issue_work()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/73" class="external-link">#73</a>). Needs a OneDev subscription; not verified live.</li>
+<li>New <code><a href="../reference/od_ensure_issue_branch.html">od_ensure_issue_branch()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/74" class="external-link">#74</a>) and <code><a href="../reference/od_get_issue_field_specs.html">od_get_issue_field_specs()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/75" class="external-link">#75</a>).</li>
+<li>
+<code><a href="../reference/od_approve_pull_request.html">od_approve_pull_request()</a></code> and <code><a href="../reference/od_request_pull_request_changes.html">od_request_pull_request_changes()</a></code> gain <code>summary</code> and <code>update_id</code> (<a href="https://github.com/alexseymer/onedevR/issues/76" class="external-link">#76</a>).</li>
+<li>
+<code><a href="../reference/od_merge_pull_request.html">od_merge_pull_request()</a></code> gains <code>commit_message</code>; <code><a href="../reference/od_discard_pull_request.html">od_discard_pull_request()</a></code> gains <code>comment</code> (<a href="https://github.com/alexseymer/onedevR/issues/77" class="external-link">#77</a>).</li>
+<li>New <code><a href="../reference/od_get_valid_labels.html">od_get_valid_labels()</a></code> and <code><a href="../reference/od_get_unix_timestamp.html">od_get_unix_timestamp()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/78" class="external-link">#78</a>).</li>
+<li>New <code><a href="../reference/od_pull_request_add_assignee.html">od_pull_request_add_assignee()</a></code>, <code><a href="../reference/od_pull_request_add_assignee.html">od_pull_request_remove_assignee()</a></code>, <code><a href="../reference/od_pull_request_add_assignee.html">od_pull_request_add_reviewer()</a></code>, <code><a href="../reference/od_pull_request_add_assignee.html">od_pull_request_remove_reviewer()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/81" class="external-link">#81</a>).</li>
+<li>New <code><a href="../reference/od_get_pull_request_code_comments.html">od_get_pull_request_code_comments()</a></code> and <code><a href="../reference/od_add_pull_request_code_comment.html">od_add_pull_request_code_comment()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/82" class="external-link">#82</a>).</li>
+<li>New <code><a href="../reference/od_reply_code_comment.html">od_reply_code_comment()</a></code>, <code><a href="../reference/od_resolve_code_comment.html">od_resolve_code_comment()</a></code>, <code><a href="../reference/od_resolve_code_comment.html">od_unresolve_code_comment()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/83" class="external-link">#83</a>).</li>
+<li>New <code><a href="../reference/od_get_pull_request_builds.html">od_get_pull_request_builds()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/84" class="external-link">#84</a>).</li>
+<li>New <code><a href="../reference/od_get_pull_request_patch.html">od_get_pull_request_patch()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/85" class="external-link">#85</a>).</li>
+<li>New <code><a href="../reference/od_get_pull_request_description_requirement.html">od_get_pull_request_description_requirement()</a></code>, <code><a href="../reference/od_get_pull_request_description_requirement.html">od_get_pull_request_commit_requirement()</a></code>, <code><a href="../reference/od_get_commit_message_requirement.html">od_get_commit_message_requirement()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/86" class="external-link">#86</a>).</li>
+<li>New <code><a href="../reference/od_get_build_code_problems.html">od_get_build_code_problems()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/87" class="external-link">#87</a>).</li>
+<li>New <code><a href="../reference/od_get_build_unit_test_report.html">od_get_build_unit_test_report()</a></code> and <code><a href="../reference/od_download_unit_test_artifact.html">od_download_unit_test_artifact()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/88" class="external-link">#88</a>).</li>
+<li>New <code><a href="../reference/od_get_build_changes_since_success.html">od_get_build_changes_since_success()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/89" class="external-link">#89</a>).</li>
+<li>New <code><a href="../reference/od_get_build_spec_schema.html">od_get_build_spec_schema()</a></code> and <code><a href="../reference/od_check_build_spec.html">od_check_build_spec()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/90" class="external-link">#90</a>).</li>
+<li>New <code><a href="../reference/od_pull_request_add_label.html">od_pull_request_add_label()</a></code>, <code><a href="../reference/od_pull_request_add_label.html">od_pull_request_remove_label()</a></code>, <code><a href="../reference/od_pull_request_set_merge_strategy.html">od_pull_request_set_merge_strategy()</a></code> and <code><a href="../reference/od_pull_request_set_auto_merge.html">od_pull_request_set_auto_merge()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/79" class="external-link">#79</a>). The merge strategy is verified live; labels and auto-merge are experimental.</li>
+<li>
+<code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code> gains <code>labels</code> and <code>merge_strategy</code> (<a href="https://github.com/alexseymer/onedevR/issues/80" class="external-link">#80</a>). The merge strategy is verified live; labels are experimental.</li>
+<li>
+<code>attachments</code> (local files, like <code>tod --attach</code>) for <code><a href="../reference/od_create_issue.html">od_create_issue()</a></code>, <code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code>, <code><a href="../reference/od_issue_set_description.html">od_issue_set_description()</a></code>, <code><a href="../reference/od_pull_request_set_description.html">od_pull_request_set_description()</a></code>, <code><a href="../reference/od_add_issue_comment.html">od_add_issue_comment()</a></code>, <code><a href="../reference/od_add_pull_request_comment.html">od_add_pull_request_comment()</a></code>, <code><a href="../reference/od_edit_issue_comment.html">od_edit_issue_comment()</a></code>, <code><a href="../reference/od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code>, <code><a href="../reference/od_approve_pull_request.html">od_approve_pull_request()</a></code>, <code><a href="../reference/od_request_pull_request_changes.html">od_request_pull_request_changes()</a></code>, <code><a href="../reference/od_add_pull_request_code_comment.html">od_add_pull_request_code_comment()</a></code>, <code><a href="../reference/od_reply_code_comment.html">od_reply_code_comment()</a></code>, <code><a href="../reference/od_resolve_code_comment.html">od_resolve_code_comment()</a></code> and <code><a href="../reference/od_resolve_code_comment.html">od_unresolve_code_comment()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/66" class="external-link">#66</a>). Verified live for issue creation, issue and pull request comments, descriptions and code comments; experimental on the other functions. With <code>attachments</code> the request goes to <code>/~api/tod/*</code>; comments then do not accept <code>user</code>, <code><a href="../reference/od_create_issue.html">od_create_issue()</a></code> does not accept <code>own_estimated_time</code>, and replies may have another shape.</li>
+<li>
+<code><a href="../reference/od_get_current_project.html">od_get_current_project()</a></code> and <code><a href="../reference/od_get_git_remote.html">od_get_git_remote()</a></code> infer the OneDev project and remote from a Git checkout, like <code>tod project current</code> and <code>tod remote</code> (<code>GET /~api/tod/get-clone-roots</code>) (<a href="https://github.com/alexseymer/onedevR/issues/91" class="external-link">#91</a>).</li>
+<li>
+<code><a href="../reference/od_get_current_issue_number.html">od_get_current_issue_number()</a></code> and <code><a href="../reference/od_get_current_pull_request_number.html">od_get_current_pull_request_number()</a></code> read the current issue or pull request from the checked-out branch (<a href="https://github.com/alexseymer/onedevR/issues/92" class="external-link">#92</a>).</li>
+<li>
+<code><a href="../reference/od_checkout_issue.html">od_checkout_issue()</a></code> and <code><a href="../reference/od_checkout_pull_request.html">od_checkout_pull_request()</a></code> check out an issue branch or pull request without overwriting local work (<code>/~api/tod/get-issue</code>, <code>ensure-issue-branch</code>, <code>get-pull-request</code>) (<a href="https://github.com/alexseymer/onedevR/issues/93" class="external-link">#93</a>).</li>
+<li>
+<code><a href="../reference/od_run_job_local.html">od_run_job_local()</a></code> runs a job against uncommitted changes, like <code>tod build run --local</code> (<code>POST /~api/tod/run-job</code>) (<a href="https://github.com/alexseymer/onedevR/issues/94" class="external-link">#94</a>).</li>
+<li>New vignette “Coming from tod”: the onedevr call for each <code>tod</code> command and the differences between the two.</li>
+<li>
+<code><a href="../reference/od_pull_request_set_title.html">od_pull_request_set_title()</a></code> and <code><a href="../reference/od_pull_request_set_description.html">od_pull_request_set_description()</a></code> change the title and description of an existing pull request (<code>POST /pulls/{requestId}/title</code> and <code>/description</code>, listed in the instance’s API description). They send the plain text first, as <code><a href="../reference/od_issue_set_title.html">od_issue_set_title()</a></code> does, so the text is stored without literal quotes.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-8-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-8-0"></a></h3>
+<ul><li><p><code><a href="../reference/od_query_board_issues.html">od_query_board_issues()</a></code> returned matching issues of the whole instance; used with functions that take an issue number, they addressed other issues of the connection project. The result is now limited to <code>project</code> or the connection project; <code>all_projects = TRUE</code> gives the old behaviour.</p></li>
+<li><p>With the response cache on, a change made through the package now empties the cache instead of leaving the old values until they expire.</p></li>
+<li><p><code>od_checkout_pull_request(for_write = TRUE)</code> re-points a git remote only if it points to the OneDev server, and re-points its <code>pushurl</code> too.</p></li>
+<li><p>git operations trust <code>conn$ca_file</code>.</p></li>
+<li><p><code><a href="../reference/od_add_issue_comment.html">od_add_issue_comment()</a></code> and <code><a href="../reference/od_add_pull_request_comment.html">od_add_pull_request_comment()</a></code> reject content that is not a single string, instead of sending the first element or <code>NA</code>.</p></li>
+<li><p><code>attachments</code> must be regular files; pipes and devices are rejected.</p></li>
+<li><p><code><a href="../reference/od_checkout_issue.html">od_checkout_issue()</a></code> and <code><a href="../reference/od_checkout_pull_request.html">od_checkout_pull_request()</a></code> no longer overwrite ignored files inside submodules, also with <code>submodule.recurse</code> set.</p></li>
+<li><p><code>od_checkout_pull_request(for_write = TRUE)</code> re-points the git remote of a fork only after the branch was checked out.</p></li>
+<li><p>Error messages of git operations hide a URL password that contains <code>@</code> completely.</p></li>
+<li><p><code><a href="../reference/od_approve_pull_request.html">od_approve_pull_request()</a></code> and <code><a href="../reference/od_request_pull_request_changes.html">od_request_pull_request_changes()</a></code> posted to the pull request id instead of the update id, which could review another revision (<a href="https://github.com/alexseymer/onedevR/issues/76" class="external-link">#76</a>).</p></li>
+<li><p><code><a href="../reference/od_batch_create_issues.html">od_batch_create_issues()</a></code> with a table that has only a <code>title</code> column ignored the titles and created “Issue 1”, “Issue 2”, and so on.</p></li>
+<li><p><code><a href="../reference/od_batch_create_issues.html">od_batch_create_issues()</a></code> with a tibble sent list columns (<code>fields</code>, <code>iteration_ids</code>) wrapped in one list too many, and missing optional values as <code>NA</code>.</p></li>
+<li><p><code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code> returned the internal id that <code>POST /pulls</code> answers with. Passed on (for example to <code><a href="../reference/od_merge_pull_request.html">od_merge_pull_request()</a></code>) it named another pull request. It now returns the pull request itself; if fetching it fails, it warns and returns <code>list(id = ...)</code>.</p></li>
+<li><p>Ids and paths that go into a request URL are checked, so a value such as <code>"../issues/283"</code> can no longer reach another endpoint.</p></li>
+<li><p>Numbers are resolved without the response cache, a reply with another number is rejected, and a fractional number is no longer rounded to a whole one.</p></li>
+<li><p>A numeric <code>project_path</code> is looked up as a path, and <code><a href="../reference/od_add_issue_iterations.html">od_add_issue_iterations()</a></code> looks up iteration names in the issue’s project.</p></li>
+<li><p><code><a href="../reference/od_get_config.html">od_get_config()</a></code> returns an <code>od_connection</code>, so printing it masks the token and password. A host without a scheme now uses <code>https</code>.</p></li>
+<li><p><code><a href="../reference/od_write_log_file.html">od_write_log_file()</a></code> keeps the existing file when the download fails.</p></li>
+<li><p><strong>Functions that take an issue, build or pull request number could act on an item of another project</strong> (<a href="https://github.com/alexseymer/onedevR/issues/61" class="external-link">#61</a>). OneDev numbers are per project, and the lookup fell back to a query without a project, using the first hit. The form scoped by path (<code>"Number" is "group/project#5"</code>) is rejected by the verified server, so the fallback was the normal case. Numbers are now looked up only in the connection project (pull requests: its target project), and every hit is checked against the project id. A number that does not exist there is an error. <strong>If you changed items by number with an earlier version, check that the intended ones were changed.</strong></p></li>
+<li><p>A configured <code>project_id</code> takes precedence over <code>project_path</code> for these lookups, as it already does when creating items.</p></li>
+<li><p>The title and description setters for issues and pull requests wrote the text <code>NA</code> when given <code>NULL</code> or <code>NA</code>. Such values, and an empty title, are now rejected before any request.</p></li>
+<li><p>Numbers of 100000 and above given as numeric (<code>od_get_issue(100000)</code>) were turned into <code>1e+05</code>.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-8-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-8-0"></a></h3>
+<ul><li>The title and description setters send the plain text only; the JSON body fallbacks are gone (<a href="https://github.com/alexseymer/onedevR/issues/65" class="external-link">#65</a>).</li>
+<li>Server replies are parsed with <code><a href="https://rdrr.io/pkg/jsonlite/man/read_json.html" class="external-link">jsonlite::parse_json()</a></code>, so a plain-text reply that looks like a file name or URL is never read.</li>
+<li>
+<code><a href="../reference/od_create_issue.html">od_create_issue()</a></code> sends only the documented <code>POST /issues</code> body (<code>projectId</code>) and looks up iteration names in the project the issue is created in. The new arguments follow <code>conn</code>, so positional calls still work (<a href="https://github.com/alexseymer/onedevR/issues/68" class="external-link">#68</a>).</li>
+<li>
+<code><a href="../reference/od_issue_transition_state.html">od_issue_transition_state()</a></code> sends only <code>{state, fields, comment}</code>. The new arguments follow <code>conn</code> (<a href="https://github.com/alexseymer/onedevR/issues/70" class="external-link">#70</a>).</li>
+<li>
+<code>curl</code> is now a direct dependency (it was already installed with <code>httr2</code>). It is needed for multipart attachment uploads (<a href="https://github.com/alexseymer/onedevR/issues/66" class="external-link">#66</a>); the maintainer decided the addition on 2026-12-10.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.8" id="onedevr-078">onedevr 0.7.8<a class="anchor" aria-label="anchor" href="#onedevr-078"></a></h2>
 <div class="section level3">

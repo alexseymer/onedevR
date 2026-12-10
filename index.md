@@ -56,9 +56,14 @@ is for you.
 
 ## Status
 
-**v0.7.8** — current release. Issue/build/PR workflows, boards, jobs,
-packages, repository helpers, tibbles by default, and Bearer + Basic
-Auth. 0.7.8 fixes artifact root listing
+**v0.8.0** — current release. Covers the features of the OneDev CLI
+`tod` except `tod stack`: issues, pull requests and code comments,
+builds, attachments and local Git checkouts. **Update from any earlier
+version:** older releases could hit another project’s item by number and
+could expose the access token. See
+[`vignette("coming-from-tod")`](https://alexseymer.github.io/onedevR/articles/coming-from-tod.md)
+and [`NEWS.md`](https://alexseymer.github.io/onedevR/NEWS.md). 0.7.8
+fixes artifact root listing
 ([`od_list_build_artifacts()`](https://alexseymer.github.io/onedevR/reference/od_list_build_artifacts.md))
 and adds playground seed/smoke scripts for live export coverage. 0.7.0
 added iteration names wherever iteration ids are accepted,
@@ -245,17 +250,14 @@ The rules and how they are enforced are in
 - **Issue / build / PR numbers are UI numbers, not internal IDs.**
   OneDev `#145` (what you see in the UI) is a different value from the
   internal REST `id`. The high-level API always takes the UI number; see
-  §9 of the plan / `tod` ref formats. Resolution tries `projectPath#n`,
-  then bare `#n` / `n` for OneDev versions that reject path-prefixed
-  numbers.
-- **Some OneDev endpoints accept more than one payload shape** depending
-  on version/installation (e.g. issue creation, state transitions,
-  iterations). `onedevr` tries known variants rather than picking one
-  and failing silently on others — see §10 of the plan.
+  §9 of the plan / `tod` ref formats. A number is looked up in one
+  project only (the connection project, or the one named in
+  `"group/project#145"` or `"PROJ-145"`).
+- **Request bodies:** write functions send the one body shape of the
+  OneDev REST API; a failed write is not retried in another shape.
 - **Query errors:** `"Title" contains "…"` is often rejected with HTTP
   406 “Invalid query”. Use fuzzy text `~text~` and board-exact state
-  names; check `od_get_query_description("issue")`. Failing request-body
-  variants are reported together, so the real cause is not hidden.
+  names; check `od_get_query_description("issue")`.
 - **Custom issue fields are installation-specific.** There’s no fixed
   schema; `fields` is treated as a named list.
 - **Connections:** pass `conn = od_connection(...)` per call, or

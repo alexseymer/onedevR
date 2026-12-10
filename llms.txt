@@ -56,9 +56,14 @@ is for you.
 
 ## Status
 
-**v0.7.8** — current release. Issue/build/PR workflows, boards, jobs,
-packages, repository helpers, tibbles by default, and Bearer + Basic
-Auth. 0.7.8 fixes artifact root listing
+**v0.8.0** — current release. Covers the features of the OneDev CLI
+`tod` except `tod stack`: issues, pull requests and code comments,
+builds, attachments and local Git checkouts. **Update from any earlier
+version:** older releases could hit another project’s item by number and
+could expose the access token. See
+[`vignette("coming-from-tod")`](https://alexseymer.github.io/onedevR/articles/coming-from-tod.md)
+and [`NEWS.md`](https://alexseymer.github.io/onedevR/NEWS.md). 0.7.8
+fixes artifact root listing
 ([`od_list_build_artifacts()`](https://alexseymer.github.io/onedevR/reference/od_list_build_artifacts.md))
 and adds playground seed/smoke scripts for live export coverage. 0.7.0
 added iteration names wherever iteration ids are accepted,
@@ -245,17 +250,14 @@ The rules and how they are enforced are in
 - **Issue / build / PR numbers are UI numbers, not internal IDs.**
   OneDev `#145` (what you see in the UI) is a different value from the
   internal REST `id`. The high-level API always takes the UI number; see
-  §9 of the plan / `tod` ref formats. Resolution tries `projectPath#n`,
-  then bare `#n` / `n` for OneDev versions that reject path-prefixed
-  numbers.
-- **Some OneDev endpoints accept more than one payload shape** depending
-  on version/installation (e.g. issue creation, state transitions,
-  iterations). `onedevr` tries known variants rather than picking one
-  and failing silently on others — see §10 of the plan.
+  §9 of the plan / `tod` ref formats. A number is looked up in one
+  project only (the connection project, or the one named in
+  `"group/project#145"` or `"PROJ-145"`).
+- **Request bodies:** write functions send the one body shape of the
+  OneDev REST API; a failed write is not retried in another shape.
 - **Query errors:** `"Title" contains "…"` is often rejected with HTTP
   406 “Invalid query”. Use fuzzy text `~text~` and board-exact state
-  names; check `od_get_query_description("issue")`. Failing request-body
-  variants are reported together, so the real cause is not hidden.
+  names; check `od_get_query_description("issue")`.
 - **Custom issue fields are installation-specific.** There’s no fixed
   schema; `fields` is treated as a named list.
 - **Connections:** pass `conn = od_connection(...)` per call, or
@@ -339,6 +341,8 @@ connection, Basic Auth or Bearer).
 ## Issues
 
 Query and mutate issues, fields, comments, boards, and iterations.
+Attachment uploads (`attachments`) on create, description and comments
+are experimental and not verified live.
 
 - [`od_query_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_issues.md)
   : Query OneDev issues
@@ -346,8 +350,12 @@ Query and mutate issues, fields, comments, boards, and iterations.
   : Get a single issue by UI number
 - [`od_get_issue_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_comments.md)
   : Get comments on an issue
+- [`od_get_issue_field_specs()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_field_specs.md)
+  : Issue fields a project accepts
 - [`od_get_issue_fields()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_fields.md)
   : Get custom fields for an issue
+- [`od_get_issue_link_names()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_link_names.md)
+  : Names of the issue links the server offers
 - [`od_get_issue_pull_requests()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_pull_requests.md)
   : Get pull requests linked to an issue
 - [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
@@ -356,16 +364,32 @@ Query and mutate issues, fields, comments, boards, and iterations.
   : Add a comment to an issue
 - [`od_add_issue_iterations()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_iterations.md)
   : Set iterations on an existing issue
+- [`od_issue_set_confidential()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_confidential.md)
+  : Make an issue confidential or public
 - [`od_issue_set_description()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_description.md)
   : Set an issue description
 - [`od_issue_set_fields()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_fields.md)
   : Set custom issue fields
+- [`od_issue_set_iterations()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_iterations.md)
+  : Set the iterations of an issue
+- [`od_issue_set_own_estimated_time()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_own_estimated_time.md)
+  : Set the estimated time of an issue
 - [`od_issue_set_title()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_title.md)
   : Set an issue title
 - [`od_issue_transition_state()`](https://alexseymer.github.io/onedevR/reference/od_issue_transition_state.md)
   : Transition an issue to a new state
 - [`od_resolve_issue_id()`](https://alexseymer.github.io/onedevR/reference/od_resolve_issue_id.md)
   : Resolve a UI issue number to the internal REST id
+- [`od_link_issues()`](https://alexseymer.github.io/onedevR/reference/od_link_issues.md)
+  : Link two issues
+- [`od_unlink_issues()`](https://alexseymer.github.io/onedevR/reference/od_unlink_issues.md)
+  : Remove a link between two issues
+- [`od_edit_issue_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_issue_comment.md)
+  : Edit an issue comment
+- [`od_log_issue_work()`](https://alexseymer.github.io/onedevR/reference/od_log_issue_work.md)
+  : Log time spent on an issue
+- [`od_ensure_issue_branch()`](https://alexseymer.github.io/onedevR/reference/od_ensure_issue_branch.md)
+  : Create the branch of an issue on the server
 - [`od_list_boards()`](https://alexseymer.github.io/onedevR/reference/od_list_boards.md)
   : List issue boards for a OneDev project
 - [`od_get_board()`](https://alexseymer.github.io/onedevR/reference/od_get_board.md)
@@ -391,6 +415,18 @@ Query builds, logs, artifacts, and run/rebuild/cancel jobs.
   : Get parameters for a build
 - [`od_get_build_log()`](https://alexseymer.github.io/onedevR/reference/od_get_build_log.md)
   : Get build log lines
+- [`od_get_build_code_problems()`](https://alexseymer.github.io/onedevR/reference/od_get_build_code_problems.md)
+  : Get code problems reported in a build
+- [`od_get_build_unit_test_report()`](https://alexseymer.github.io/onedevR/reference/od_get_build_unit_test_report.md)
+  : Get a unit test report from a build
+- [`od_download_unit_test_artifact()`](https://alexseymer.github.io/onedevR/reference/od_download_unit_test_artifact.md)
+  : Download a unit test report artifact from a build
+- [`od_get_build_changes_since_success()`](https://alexseymer.github.io/onedevR/reference/od_get_build_changes_since_success.md)
+  : Get file changes since the previous successful similar build
+- [`od_get_build_spec_schema()`](https://alexseymer.github.io/onedevR/reference/od_get_build_spec_schema.md)
+  : Get the OneDev build-spec YAML schema
+- [`od_check_build_spec()`](https://alexseymer.github.io/onedevR/reference/od_check_build_spec.md)
+  : Validate and upgrade a build-spec YAML document
 - [`od_list_build_artifacts()`](https://alexseymer.github.io/onedevR/reference/od_list_build_artifacts.md)
   : List build artifact metadata
 - [`od_download_build_artifact()`](https://alexseymer.github.io/onedevR/reference/od_download_build_artifact.md)
@@ -406,20 +442,33 @@ Query builds, logs, artifacts, and run/rebuild/cancel jobs.
 
 ## Pull requests
 
-List, review, and write pull requests.
+List, review, and write pull requests. Attachment uploads
+(`attachments`) on create, description, comments, reviews and code
+comments are experimental and not verified live.
 
 - [`od_query_pull_requests()`](https://alexseymer.github.io/onedevR/reference/od_query_pull_requests.md)
   : Query OneDev pull requests
 - [`od_get_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request.md)
   : Get a single pull request by UI number
+- [`od_get_pull_request_builds()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_builds.md)
+  : Get the builds of a pull request
+- [`od_get_pull_request_code_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_code_comments.md)
+  : Get the code comments of a pull request
 - [`od_get_pull_request_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_comments.md)
   : Get comments on a pull request
+- [`od_get_pull_request_description_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md)
+  [`od_get_pull_request_commit_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md)
+  : Get the requirements for pull request texts
 - [`od_get_pull_request_issues()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_issues.md)
   : Get the issues a pull request fixes
+- [`od_get_pull_request_patch()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_patch.md)
+  : Get the patch for a pull request
 - [`od_get_pull_request_reviews()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_reviews.md)
   : Get reviews on a pull request
 - [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
   : Create a pull request
+- [`od_add_pull_request_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_code_comment.md)
+  : Add a code comment to a pull request
 - [`od_add_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_comment.md)
   : Add a comment to a pull request
 - [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md)
@@ -430,12 +479,53 @@ List, review, and write pull requests.
   : Merge a pull request
 - [`od_discard_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_discard_pull_request.md)
   : Discard a pull request
+- [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md)
+  : Set the assignees of a pull request
+- [`od_pull_request_set_auto_merge()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_auto_merge.md)
+  : Enable or disable auto-merge of a pull request
 - [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md)
   : Set a pull request description
+- [`od_pull_request_set_merge_strategy()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.md)
+  : Set the merge strategy of a pull request
 - [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md)
   : Set a pull request title
+- [`od_pull_request_add_assignee()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md)
+  [`od_pull_request_remove_assignee()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md)
+  [`od_pull_request_add_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md)
+  [`od_pull_request_remove_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md)
+  : Add or remove pull request assignees and reviewers
+- [`od_pull_request_add_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md)
+  [`od_pull_request_remove_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md)
+  : Add or remove a pull request label
+- [`od_edit_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_pull_request_comment.md)
+  : Edit a pull request comment
+- [`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md)
+  : Reply to a code comment
+- [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  : Resolve or unresolve a code comment
 - [`od_resolve_pull_request_id()`](https://alexseymer.github.io/onedevR/reference/od_resolve_pull_request_id.md)
   : Resolve a UI pull request number to the internal REST id
+
+## Local Git checkouts
+
+Infer the OneDev project, issue or pull request from a checkout, check
+out branches, and run a job against local changes.
+
+- [`od_get_current_project()`](https://alexseymer.github.io/onedevR/reference/od_get_current_project.md)
+  : Get the OneDev project of a local Git checkout
+- [`od_get_git_remote()`](https://alexseymer.github.io/onedevR/reference/od_get_git_remote.md)
+  : Get the git remote that points at the OneDev project
+- [`od_get_current_issue_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_issue_number.md)
+  : Get the issue number of the current branch
+- [`od_get_current_pull_request_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_pull_request_number.md)
+  : Get the pull request number of the current branch
+- [`od_checkout_issue()`](https://alexseymer.github.io/onedevR/reference/od_checkout_issue.md)
+  : Check out the branch of an issue
+- [`od_checkout_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_checkout_pull_request.md)
+  : Check out a pull request
+- [`od_run_job_local()`](https://alexseymer.github.io/onedevR/reference/od_run_job_local.md)
+  : Run a job against local changes
 
 ## Projects
 
@@ -506,6 +596,8 @@ Branches, tags, commits, and file contents.
   : Query repository commits
 - [`od_get_commit()`](https://alexseymer.github.io/onedevR/reference/od_get_commit.md)
   : Get a single commit
+- [`od_get_commit_message_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_message_requirement.md)
+  : Get the commit message requirement of a branch
 - [`od_get_file()`](https://alexseymer.github.io/onedevR/reference/od_get_file.md)
   : Get a file at a revision
 - [`od_get_file_text()`](https://alexseymer.github.io/onedevR/reference/od_get_file_text.md)
@@ -522,6 +614,12 @@ escape hatch.
   : Paginate a list/query helper until exhausted
 - [`od_get_query_description()`](https://alexseymer.github.io/onedevR/reference/od_get_query_description.md)
   : Fetch OneDev query DSL description text
+- [`od_get_server_version()`](https://alexseymer.github.io/onedevR/reference/od_get_server_version.md)
+  : Get the OneDev server version
+- [`od_get_valid_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_valid_labels.md)
+  : List valid label names on this OneDev server
+- [`od_get_unix_timestamp()`](https://alexseymer.github.io/onedevR/reference/od_get_unix_timestamp.md)
+  : Convert a natural-language datetime to Unix milliseconds
 - [`od_download()`](https://alexseymer.github.io/onedevR/reference/od_download.md)
   : Download a markdown-referenced resource with OneDev auth
 - [`od_request()`](https://alexseymer.github.io/onedevR/reference/od_request.md)
@@ -634,6 +732,8 @@ live OneDev server.
   Cases](https://alexseymer.github.io/onedevR/articles/ai-examples.md):
 - [Builds Workflow - CI/CD
   Integration](https://alexseymer.github.io/onedevR/articles/builds-workflow.md):
+- [Coming from
+  tod](https://alexseymer.github.io/onedevR/articles/coming-from-tod.md):
 - [Function Relationship Map & API Navigation
   Guide](https://alexseymer.github.io/onedevR/articles/function-map.md):
 - [Getting started with

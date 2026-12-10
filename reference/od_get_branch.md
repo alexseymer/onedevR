@@ -33,6 +33,7 @@ List with `refName` and `commitHash`.
 
 Other repository:
 [`od_get_commit()`](https://alexseymer.github.io/onedevR/reference/od_get_commit.md),
+[`od_get_commit_message_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_message_requirement.md),
 [`od_get_commit_statuses()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_statuses.md),
 [`od_get_default_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_default_branch.md),
 [`od_get_file()`](https://alexseymer.github.io/onedevR/reference/od_get_file.md),

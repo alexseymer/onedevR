@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -106,7 +107,7 @@
 <div class="section level2">
 <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a>
 </h2>
-<p><strong>v0.7.8</strong> — current release. Issue/build/PR workflows, boards, jobs, packages, repository helpers, tibbles by default, and Bearer + Basic Auth. 0.7.8 fixes artifact root listing (<code><a href="reference/od_list_build_artifacts.html">od_list_build_artifacts()</a></code>) and adds playground seed/smoke scripts for live export coverage. 0.7.0 added iteration names wherever iteration ids are accepted, credential-safe caching, query-string escaping, masked secrets when printing a connection, and automated security and vulnerability monitoring (see <a href="SECURITY.html"><code>SECURITY.md</code></a>). 0.7.1 adds <code><a href="reference/od_whoami.html">od_whoami()</a></code> (current user, with a fallback when <code>/users/me</code> is refused), automatic paging for <code>count</code> above 100, shorter error messages for HTML error pages, and a diagnosis script for the HTTP 500 on issue comments. 0.7.2 fixes that HTTP 500 by sending the current user as comment author, and makes <code><a href="reference/od_create_issue.html">od_create_issue()</a></code> return the created issue. 0.7.3 restores the argument order of <code><a href="reference/od_add_issue_comment.html">od_add_issue_comment()</a></code>, keeps the id when fetching a newly created issue fails, and keeps batch <code>numbers</code> aligned. 0.7.4 verifies query escaping and the iteration body against a live instance and sends iteration ids as a plain array. 0.7.5 fixes eight read functions (files, groups, issue and pull request links, boards) that called endpoints the server does not have, and marks the ones that OneDev does not offer. 0.7.6 sends the author with pull request comments, which OneDev otherwise rejects. 0.7.7 fixes issue titles and descriptions that were stored with literal quotes. See <a href="NEWS.html"><code>NEWS.md</code></a> for the full changelog.</p>
+<p><strong>v0.8.0</strong> — current release. Covers the features of the OneDev CLI <code>tod</code> except <code>tod stack</code>: issues, pull requests and code comments, builds, attachments and local Git checkouts. <strong>Update from any earlier version:</strong> older releases could hit another project’s item by number and could expose the access token. See <code><a href="articles/coming-from-tod.html">vignette("coming-from-tod")</a></code> and <a href="NEWS.html"><code>NEWS.md</code></a>. 0.7.8 fixes artifact root listing (<code><a href="reference/od_list_build_artifacts.html">od_list_build_artifacts()</a></code>) and adds playground seed/smoke scripts for live export coverage. 0.7.0 added iteration names wherever iteration ids are accepted, credential-safe caching, query-string escaping, masked secrets when printing a connection, and automated security and vulnerability monitoring (see <a href="SECURITY.html"><code>SECURITY.md</code></a>). 0.7.1 adds <code><a href="reference/od_whoami.html">od_whoami()</a></code> (current user, with a fallback when <code>/users/me</code> is refused), automatic paging for <code>count</code> above 100, shorter error messages for HTML error pages, and a diagnosis script for the HTTP 500 on issue comments. 0.7.2 fixes that HTTP 500 by sending the current user as comment author, and makes <code><a href="reference/od_create_issue.html">od_create_issue()</a></code> return the created issue. 0.7.3 restores the argument order of <code><a href="reference/od_add_issue_comment.html">od_add_issue_comment()</a></code>, keeps the id when fetching a newly created issue fails, and keeps batch <code>numbers</code> aligned. 0.7.4 verifies query escaping and the iteration body against a live instance and sends iteration ids as a plain array. 0.7.5 fixes eight read functions (files, groups, issue and pull request links, boards) that called endpoints the server does not have, and marks the ones that OneDev does not offer. 0.7.6 sends the author with pull request comments, which OneDev otherwise rejects. 0.7.7 fixes issue titles and descriptions that were stored with literal quotes. See <a href="NEWS.html"><code>NEWS.md</code></a> for the full changelog.</p>
 </div>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
@@ -219,11 +220,11 @@
 </h2>
 <ul>
 <li>
-<strong>Issue / build / PR numbers are UI numbers, not internal IDs.</strong> OneDev <code>#145</code> (what you see in the UI) is a different value from the internal REST <code>id</code>. The high-level API always takes the UI number; see §9 of the plan / <code>tod</code> ref formats. Resolution tries <code>projectPath#n</code>, then bare <code>#n</code> / <code>n</code> for OneDev versions that reject path-prefixed numbers.</li>
+<strong>Issue / build / PR numbers are UI numbers, not internal IDs.</strong> OneDev <code>#145</code> (what you see in the UI) is a different value from the internal REST <code>id</code>. The high-level API always takes the UI number; see §9 of the plan / <code>tod</code> ref formats. A number is looked up in one project only (the connection project, or the one named in <code>"group/project#145"</code> or <code>"PROJ-145"</code>).</li>
 <li>
-<strong>Some OneDev endpoints accept more than one payload shape</strong> depending on version/installation (e.g. issue creation, state transitions, iterations). <code>onedevr</code> tries known variants rather than picking one and failing silently on others — see §10 of the plan.</li>
+<strong>Request bodies:</strong> write functions send the one body shape of the OneDev REST API; a failed write is not retried in another shape.</li>
 <li>
-<strong>Query errors:</strong> <code>"Title" contains "…"</code> is often rejected with HTTP 406 “Invalid query”. Use fuzzy text <code>~text~</code> and board-exact state names; check <code>od_get_query_description("issue")</code>. Failing request-body variants are reported together, so the real cause is not hidden.</li>
+<strong>Query errors:</strong> <code>"Title" contains "…"</code> is often rejected with HTTP 406 “Invalid query”. Use fuzzy text <code>~text~</code> and board-exact state names; check <code>od_get_query_description("issue")</code>.</li>
 <li>
 <strong>Custom issue fields are installation-specific.</strong> There’s no fixed schema; <code>fields</code> is treated as a named list.</li>
 <li>

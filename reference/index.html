@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="../articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="../articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="../articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -89,7 +90,7 @@
       </dl></div><div class="section level2">
       <h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a></h2>
 
-      <div class="section-desc"><p>Query and mutate issues, fields, comments, boards, and iterations.</p></div>
+      <div class="section-desc"><p>Query and mutate issues, fields, comments, boards, and iterations. Attachment uploads (<code>attachments</code>) on create, description and comments are experimental and not verified live.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -119,10 +120,24 @@
 
         <dt>
 
+          <code><a href="od_get_issue_field_specs.html">od_get_issue_field_specs()</a></code>
+
+        </dt>
+        <dd>Issue fields a project accepts</dd>
+
+        <dt>
+
           <code><a href="od_get_issue_fields.html">od_get_issue_fields()</a></code>
 
         </dt>
         <dd>Get custom fields for an issue</dd>
+
+        <dt>
+
+          <code><a href="od_get_issue_link_names.html">od_get_issue_link_names()</a></code>
+
+        </dt>
+        <dd>Names of the issue links the server offers</dd>
 
         <dt>
 
@@ -154,6 +169,13 @@
 
         <dt>
 
+          <code><a href="od_issue_set_confidential.html">od_issue_set_confidential()</a></code>
+
+        </dt>
+        <dd>Make an issue confidential or public</dd>
+
+        <dt>
+
           <code><a href="od_issue_set_description.html">od_issue_set_description()</a></code>
 
         </dt>
@@ -165,6 +187,20 @@
 
         </dt>
         <dd>Set custom issue fields</dd>
+
+        <dt>
+
+          <code><a href="od_issue_set_iterations.html">od_issue_set_iterations()</a></code>
+
+        </dt>
+        <dd>Set the iterations of an issue</dd>
+
+        <dt>
+
+          <code><a href="od_issue_set_own_estimated_time.html">od_issue_set_own_estimated_time()</a></code>
+
+        </dt>
+        <dd>Set the estimated time of an issue</dd>
 
         <dt>
 
@@ -186,6 +222,41 @@
 
         </dt>
         <dd>Resolve a UI issue number to the internal REST id</dd>
+
+        <dt>
+
+          <code><a href="od_link_issues.html">od_link_issues()</a></code>
+
+        </dt>
+        <dd>Link two issues</dd>
+
+        <dt>
+
+          <code><a href="od_unlink_issues.html">od_unlink_issues()</a></code>
+
+        </dt>
+        <dd>Remove a link between two issues</dd>
+
+        <dt>
+
+          <code><a href="od_edit_issue_comment.html">od_edit_issue_comment()</a></code>
+
+        </dt>
+        <dd>Edit an issue comment</dd>
+
+        <dt>
+
+          <code><a href="od_log_issue_work.html">od_log_issue_work()</a></code>
+
+        </dt>
+        <dd>Log time spent on an issue</dd>
+
+        <dt>
+
+          <code><a href="od_ensure_issue_branch.html">od_ensure_issue_branch()</a></code>
+
+        </dt>
+        <dd>Create the branch of an issue on the server</dd>
 
         <dt>
 
@@ -268,6 +339,48 @@
 
         <dt>
 
+          <code><a href="od_get_build_code_problems.html">od_get_build_code_problems()</a></code>
+
+        </dt>
+        <dd>Get code problems reported in a build</dd>
+
+        <dt>
+
+          <code><a href="od_get_build_unit_test_report.html">od_get_build_unit_test_report()</a></code>
+
+        </dt>
+        <dd>Get a unit test report from a build</dd>
+
+        <dt>
+
+          <code><a href="od_download_unit_test_artifact.html">od_download_unit_test_artifact()</a></code>
+
+        </dt>
+        <dd>Download a unit test report artifact from a build</dd>
+
+        <dt>
+
+          <code><a href="od_get_build_changes_since_success.html">od_get_build_changes_since_success()</a></code>
+
+        </dt>
+        <dd>Get file changes since the previous successful similar build</dd>
+
+        <dt>
+
+          <code><a href="od_get_build_spec_schema.html">od_get_build_spec_schema()</a></code>
+
+        </dt>
+        <dd>Get the OneDev build-spec YAML schema</dd>
+
+        <dt>
+
+          <code><a href="od_check_build_spec.html">od_check_build_spec()</a></code>
+
+        </dt>
+        <dd>Validate and upgrade a build-spec YAML document</dd>
+
+        <dt>
+
           <code><a href="od_list_build_artifacts.html">od_list_build_artifacts()</a></code>
 
         </dt>
@@ -310,7 +423,7 @@
       </dl></div><div class="section level2">
       <h2 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a></h2>
 
-      <div class="section-desc"><p>List, review, and write pull requests.</p></div>
+      <div class="section-desc"><p>List, review, and write pull requests. Attachment uploads (<code>attachments</code>) on create, description, comments, reviews and code comments are experimental and not verified live.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -333,6 +446,20 @@
 
         <dt>
 
+          <code><a href="od_get_pull_request_builds.html">od_get_pull_request_builds()</a></code>
+
+        </dt>
+        <dd>Get the builds of a pull request</dd>
+
+        <dt>
+
+          <code><a href="od_get_pull_request_code_comments.html">od_get_pull_request_code_comments()</a></code>
+
+        </dt>
+        <dd>Get the code comments of a pull request</dd>
+
+        <dt>
+
           <code><a href="od_get_pull_request_comments.html">od_get_pull_request_comments()</a></code>
 
         </dt>
@@ -340,10 +467,24 @@
 
         <dt>
 
+          <code><a href="od_get_pull_request_description_requirement.html">od_get_pull_request_description_requirement()</a></code> <code><a href="od_get_pull_request_description_requirement.html">od_get_pull_request_commit_requirement()</a></code>
+
+        </dt>
+        <dd>Get the requirements for pull request texts</dd>
+
+        <dt>
+
           <code><a href="od_get_pull_request_issues.html">od_get_pull_request_issues()</a></code>
 
         </dt>
         <dd>Get the issues a pull request fixes</dd>
+
+        <dt>
+
+          <code><a href="od_get_pull_request_patch.html">od_get_pull_request_patch()</a></code>
+
+        </dt>
+        <dd>Get the patch for a pull request</dd>
 
         <dt>
 
@@ -358,6 +499,13 @@
 
         </dt>
         <dd>Create a pull request</dd>
+
+        <dt>
+
+          <code><a href="od_add_pull_request_code_comment.html">od_add_pull_request_code_comment()</a></code>
+
+        </dt>
+        <dd>Add a code comment to a pull request</dd>
 
         <dt>
 
@@ -396,10 +544,31 @@
 
         <dt>
 
+          <code><a href="od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code>
+
+        </dt>
+        <dd>Set the assignees of a pull request</dd>
+
+        <dt>
+
+          <code><a href="od_pull_request_set_auto_merge.html">od_pull_request_set_auto_merge()</a></code>
+
+        </dt>
+        <dd>Enable or disable auto-merge of a pull request</dd>
+
+        <dt>
+
           <code><a href="od_pull_request_set_description.html">od_pull_request_set_description()</a></code>
 
         </dt>
         <dd>Set a pull request description</dd>
+
+        <dt>
+
+          <code><a href="od_pull_request_set_merge_strategy.html">od_pull_request_set_merge_strategy()</a></code>
+
+        </dt>
+        <dd>Set the merge strategy of a pull request</dd>
 
         <dt>
 
@@ -410,10 +579,103 @@
 
         <dt>
 
+          <code><a href="od_pull_request_add_assignee.html">od_pull_request_add_assignee()</a></code> <code><a href="od_pull_request_add_assignee.html">od_pull_request_remove_assignee()</a></code> <code><a href="od_pull_request_add_assignee.html">od_pull_request_add_reviewer()</a></code> <code><a href="od_pull_request_add_assignee.html">od_pull_request_remove_reviewer()</a></code>
+
+        </dt>
+        <dd>Add or remove pull request assignees and reviewers</dd>
+
+        <dt>
+
+          <code><a href="od_pull_request_add_label.html">od_pull_request_add_label()</a></code> <code><a href="od_pull_request_add_label.html">od_pull_request_remove_label()</a></code>
+
+        </dt>
+        <dd>Add or remove a pull request label</dd>
+
+        <dt>
+
+          <code><a href="od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code>
+
+        </dt>
+        <dd>Edit a pull request comment</dd>
+
+        <dt>
+
+          <code><a href="od_reply_code_comment.html">od_reply_code_comment()</a></code>
+
+        </dt>
+        <dd>Reply to a code comment</dd>
+
+        <dt>
+
+          <code><a href="od_resolve_code_comment.html">od_resolve_code_comment()</a></code> <code><a href="od_resolve_code_comment.html">od_unresolve_code_comment()</a></code>
+
+        </dt>
+        <dd>Resolve or unresolve a code comment</dd>
+
+        <dt>
+
           <code><a href="od_resolve_pull_request_id.html">od_resolve_pull_request_id()</a></code>
 
         </dt>
         <dd>Resolve a UI pull request number to the internal REST id</dd>
+      </dl></div><div class="section level2">
+      <h2 id="local-git-checkouts">Local Git checkouts<a class="anchor" aria-label="anchor" href="#local-git-checkouts"></a></h2>
+
+      <div class="section-desc"><p>Infer the OneDev project, issue or pull request from a checkout, check out branches, and run a job against local changes.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="od_get_current_project.html">od_get_current_project()</a></code>
+
+        </dt>
+        <dd>Get the OneDev project of a local Git checkout</dd>
+
+        <dt>
+
+          <code><a href="od_get_git_remote.html">od_get_git_remote()</a></code>
+
+        </dt>
+        <dd>Get the git remote that points at the OneDev project</dd>
+
+        <dt>
+
+          <code><a href="od_get_current_issue_number.html">od_get_current_issue_number()</a></code>
+
+        </dt>
+        <dd>Get the issue number of the current branch</dd>
+
+        <dt>
+
+          <code><a href="od_get_current_pull_request_number.html">od_get_current_pull_request_number()</a></code>
+
+        </dt>
+        <dd>Get the pull request number of the current branch</dd>
+
+        <dt>
+
+          <code><a href="od_checkout_issue.html">od_checkout_issue()</a></code>
+
+        </dt>
+        <dd>Check out the branch of an issue</dd>
+
+        <dt>
+
+          <code><a href="od_checkout_pull_request.html">od_checkout_pull_request()</a></code>
+
+        </dt>
+        <dd>Check out a pull request</dd>
+
+        <dt>
+
+          <code><a href="od_run_job_local.html">od_run_job_local()</a></code>
+
+        </dt>
+        <dd>Run a job against local changes</dd>
       </dl></div><div class="section level2">
       <h2 id="projects">Projects<a class="anchor" aria-label="anchor" href="#projects"></a></h2>
 
@@ -614,6 +876,13 @@
 
         <dt>
 
+          <code><a href="od_get_commit_message_requirement.html">od_get_commit_message_requirement()</a></code>
+
+        </dt>
+        <dd>Get the commit message requirement of a branch</dd>
+
+        <dt>
+
           <code><a href="od_get_file.html">od_get_file()</a></code>
 
         </dt>
@@ -655,6 +924,27 @@
 
         </dt>
         <dd>Fetch OneDev query DSL description text</dd>
+
+        <dt>
+
+          <code><a href="od_get_server_version.html">od_get_server_version()</a></code>
+
+        </dt>
+        <dd>Get the OneDev server version</dd>
+
+        <dt>
+
+          <code><a href="od_get_valid_labels.html">od_get_valid_labels()</a></code>
+
+        </dt>
+        <dd>List valid label names on this OneDev server</dd>
+
+        <dt>
+
+          <code><a href="od_get_unix_timestamp.html">od_get_unix_timestamp()</a></code>
+
+        </dt>
+        <dd>Convert a natural-language datetime to Unix milliseconds</dd>
 
         <dt>
 

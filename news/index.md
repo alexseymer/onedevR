@@ -1,5 +1,365 @@
 # Changelog
 
+## onedevr 0.8.0
+
+**Update from any earlier version.** Earlier versions could read or
+change an item of another project when you named it by number
+([\#61](https://github.com/alexseymer/onedevR/issues/61)), and could
+expose the access token (see “Bug fixes”).
+
+### Upgrading from 0.7.8
+
+Calls that worked before can now behave differently:
+
+- A number is only found in the connection project, or the project named
+  in the reference
+  ([\#61](https://github.com/alexseymer/onedevR/issues/61)).
+- [`od_query_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_issues.md),
+  [`od_query_pull_requests()`](https://alexseymer.github.io/onedevR/reference/od_query_pull_requests.md),
+  [`od_query_builds()`](https://alexseymer.github.io/onedevR/reference/od_query_builds.md)
+  and
+  [`od_query_board_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_board_issues.md)
+  list only the connection project when it has one, as `tod` lists the
+  current project. `all_projects = TRUE` lists the whole instance as
+  before.
+- [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
+  targets the default branch of the target project when `target_branch`
+  is not given (before: `"main"`), and takes login names as well as ids
+  for reviewers and assignees.
+- [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
+  returns the pull request (one more request), not the internal id. Code
+  that used the result as the internal id needs `$id`; functions that
+  take a pull request expect `$number`.
+- [`od_connection()`](https://alexseymer.github.io/onedevR/reference/od_connection.md)
+  and
+  [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)
+  add `https://` to a host without a scheme; before, such a host was
+  contacted over plain `http`. For a server without TLS, write `http://`
+  in the host.
+- [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)
+  now reads `ONEDEV_TRUST_CERTS_FILE`, and a missing file is an error.
+- [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md)
+  and
+  [`od_request_pull_request_changes()`](https://alexseymer.github.io/onedevR/reference/od_request_pull_request_changes.md)
+  look up the latest update through `/~api/tod/*`, which needs a server
+  that offers it. `update_id` avoids that lookup.
+- An issue, build or pull request argument must be a single number or
+  reference. A vector (before: its first element was used) or a list is
+  an error. A one-cell tibble such as `issues[1, "number"]` still works.
+- [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md),
+  [`od_issue_transition_state()`](https://alexseymer.github.io/onedevR/reference/od_issue_transition_state.md),
+  the title and description setters and the comment functions reject
+  `NA` and vectors instead of sending them. Titles, states and comment
+  text must not be `NULL`; titles and states must not be empty. `fields`
+  must be a named list, not a named vector.
+- Artifact paths with `.` or `..` segments (such as `"./out.log"`) and
+  ids that are not numeric are rejected.
+
+### New features
+
+- Issue, build and pull request arguments also accept
+  `"group/project#145"` and `"PROJ-145"`, looked up in the named project
+  only ([\#62](https://github.com/alexseymer/onedevR/issues/62)).
+- [`od_query_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_issues.md),
+  [`od_query_pull_requests()`](https://alexseymer.github.io/onedevR/reference/od_query_pull_requests.md),
+  and
+  [`od_query_builds()`](https://alexseymer.github.io/onedevR/reference/od_query_builds.md)
+  gain `project` and `all_projects` arguments
+  ([\#63](https://github.com/alexseymer/onedevR/issues/63)).
+- New
+  [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md)
+  sets the complete list of assignees, as `tod pr edit --assignee` does.
+- [`od_get_server_version()`](https://alexseymer.github.io/onedevR/reference/od_get_server_version.md)
+  returns the OneDev server version
+  ([\#64](https://github.com/alexseymer/onedevR/issues/64)).
+- `od_connection(ca_file = )` and
+  [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)
+  (`ONEDEV_TRUST_CERTS_FILE`) trust the certificates of a PEM file in
+  addition to the system ones, as `tod` does, also for Git. Prefer this
+  over `insecure_ssl`
+  ([\#67](https://github.com/alexseymer/onedevR/issues/67)).
+- [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
+  gains `project`, `confidential` and `own_estimated_time`
+  ([\#68](https://github.com/alexseymer/onedevR/issues/68)). Time
+  tracking needs a OneDev subscription and is not verified live.
+- New setters
+  [`od_issue_set_confidential()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_confidential.md),
+  [`od_issue_set_own_estimated_time()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_own_estimated_time.md)
+  and
+  [`od_issue_set_iterations()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_iterations.md)
+  ([\#69](https://github.com/alexseymer/onedevR/issues/69)). Estimated
+  time needs a subscription and is not verified live.
+- [`od_issue_transition_state()`](https://alexseymer.github.io/onedevR/reference/od_issue_transition_state.md)
+  gains `comment` and `fields`
+  ([\#70](https://github.com/alexseymer/onedevR/issues/70)).
+- New
+  [`od_link_issues()`](https://alexseymer.github.io/onedevR/reference/od_link_issues.md),
+  [`od_unlink_issues()`](https://alexseymer.github.io/onedevR/reference/od_unlink_issues.md),
+  [`od_get_issue_link_names()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_link_names.md)
+  ([\#71](https://github.com/alexseymer/onedevR/issues/71)).
+- New
+  [`od_edit_issue_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_issue_comment.md)
+  and
+  [`od_edit_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_pull_request_comment.md)
+  ([\#72](https://github.com/alexseymer/onedevR/issues/72)).
+- New
+  [`od_log_issue_work()`](https://alexseymer.github.io/onedevR/reference/od_log_issue_work.md)
+  ([\#73](https://github.com/alexseymer/onedevR/issues/73)). Needs a
+  OneDev subscription; not verified live.
+- New
+  [`od_ensure_issue_branch()`](https://alexseymer.github.io/onedevR/reference/od_ensure_issue_branch.md)
+  ([\#74](https://github.com/alexseymer/onedevR/issues/74)) and
+  [`od_get_issue_field_specs()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_field_specs.md)
+  ([\#75](https://github.com/alexseymer/onedevR/issues/75)).
+- [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md)
+  and
+  [`od_request_pull_request_changes()`](https://alexseymer.github.io/onedevR/reference/od_request_pull_request_changes.md)
+  gain `summary` and `update_id`
+  ([\#76](https://github.com/alexseymer/onedevR/issues/76)).
+- [`od_merge_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_merge_pull_request.md)
+  gains `commit_message`;
+  [`od_discard_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_discard_pull_request.md)
+  gains `comment`
+  ([\#77](https://github.com/alexseymer/onedevR/issues/77)).
+- New
+  [`od_get_valid_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_valid_labels.md)
+  and
+  [`od_get_unix_timestamp()`](https://alexseymer.github.io/onedevR/reference/od_get_unix_timestamp.md)
+  ([\#78](https://github.com/alexseymer/onedevR/issues/78)).
+- New
+  [`od_pull_request_add_assignee()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md),
+  [`od_pull_request_remove_assignee()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md),
+  [`od_pull_request_add_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md),
+  [`od_pull_request_remove_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md)
+  ([\#81](https://github.com/alexseymer/onedevR/issues/81)).
+- New
+  [`od_get_pull_request_code_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_code_comments.md)
+  and
+  [`od_add_pull_request_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_code_comment.md)
+  ([\#82](https://github.com/alexseymer/onedevR/issues/82)).
+- New
+  [`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md),
+  [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md),
+  [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  ([\#83](https://github.com/alexseymer/onedevR/issues/83)).
+- New
+  [`od_get_pull_request_builds()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_builds.md)
+  ([\#84](https://github.com/alexseymer/onedevR/issues/84)).
+- New
+  [`od_get_pull_request_patch()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_patch.md)
+  ([\#85](https://github.com/alexseymer/onedevR/issues/85)).
+- New
+  [`od_get_pull_request_description_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md),
+  [`od_get_pull_request_commit_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md),
+  [`od_get_commit_message_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_message_requirement.md)
+  ([\#86](https://github.com/alexseymer/onedevR/issues/86)).
+- New
+  [`od_get_build_code_problems()`](https://alexseymer.github.io/onedevR/reference/od_get_build_code_problems.md)
+  ([\#87](https://github.com/alexseymer/onedevR/issues/87)).
+- New
+  [`od_get_build_unit_test_report()`](https://alexseymer.github.io/onedevR/reference/od_get_build_unit_test_report.md)
+  and
+  [`od_download_unit_test_artifact()`](https://alexseymer.github.io/onedevR/reference/od_download_unit_test_artifact.md)
+  ([\#88](https://github.com/alexseymer/onedevR/issues/88)).
+- New
+  [`od_get_build_changes_since_success()`](https://alexseymer.github.io/onedevR/reference/od_get_build_changes_since_success.md)
+  ([\#89](https://github.com/alexseymer/onedevR/issues/89)).
+- New
+  [`od_get_build_spec_schema()`](https://alexseymer.github.io/onedevR/reference/od_get_build_spec_schema.md)
+  and
+  [`od_check_build_spec()`](https://alexseymer.github.io/onedevR/reference/od_check_build_spec.md)
+  ([\#90](https://github.com/alexseymer/onedevR/issues/90)).
+- New
+  [`od_pull_request_add_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md),
+  [`od_pull_request_remove_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md),
+  [`od_pull_request_set_merge_strategy()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.md)
+  and
+  [`od_pull_request_set_auto_merge()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_auto_merge.md)
+  ([\#79](https://github.com/alexseymer/onedevR/issues/79)). The merge
+  strategy is verified live; labels and auto-merge are experimental.
+- [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
+  gains `labels` and `merge_strategy`
+  ([\#80](https://github.com/alexseymer/onedevR/issues/80)). The merge
+  strategy is verified live; labels are experimental.
+- `attachments` (local files, like `tod --attach`) for
+  [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md),
+  [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md),
+  [`od_issue_set_description()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_description.md),
+  [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md),
+  [`od_add_issue_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_comment.md),
+  [`od_add_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_comment.md),
+  [`od_edit_issue_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_issue_comment.md),
+  [`od_edit_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_pull_request_comment.md),
+  [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md),
+  [`od_request_pull_request_changes()`](https://alexseymer.github.io/onedevR/reference/od_request_pull_request_changes.md),
+  [`od_add_pull_request_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_code_comment.md),
+  [`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md),
+  [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  and
+  [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  ([\#66](https://github.com/alexseymer/onedevR/issues/66)). Verified
+  live for issue creation, issue and pull request comments, descriptions
+  and code comments; experimental on the other functions. With
+  `attachments` the request goes to `/~api/tod/*`; comments then do not
+  accept `user`,
+  [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
+  does not accept `own_estimated_time`, and replies may have another
+  shape.
+- [`od_get_current_project()`](https://alexseymer.github.io/onedevR/reference/od_get_current_project.md)
+  and
+  [`od_get_git_remote()`](https://alexseymer.github.io/onedevR/reference/od_get_git_remote.md)
+  infer the OneDev project and remote from a Git checkout, like
+  `tod project current` and `tod remote`
+  (`GET /~api/tod/get-clone-roots`)
+  ([\#91](https://github.com/alexseymer/onedevR/issues/91)).
+- [`od_get_current_issue_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_issue_number.md)
+  and
+  [`od_get_current_pull_request_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_pull_request_number.md)
+  read the current issue or pull request from the checked-out branch
+  ([\#92](https://github.com/alexseymer/onedevR/issues/92)).
+- [`od_checkout_issue()`](https://alexseymer.github.io/onedevR/reference/od_checkout_issue.md)
+  and
+  [`od_checkout_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_checkout_pull_request.md)
+  check out an issue branch or pull request without overwriting local
+  work (`/~api/tod/get-issue`, `ensure-issue-branch`,
+  `get-pull-request`)
+  ([\#93](https://github.com/alexseymer/onedevR/issues/93)).
+- [`od_run_job_local()`](https://alexseymer.github.io/onedevR/reference/od_run_job_local.md)
+  runs a job against uncommitted changes, like `tod build run --local`
+  (`POST /~api/tod/run-job`)
+  ([\#94](https://github.com/alexseymer/onedevR/issues/94)).
+- New vignette “Coming from tod”: the onedevr call for each `tod`
+  command and the differences between the two.
+- [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md)
+  and
+  [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md)
+  change the title and description of an existing pull request
+  (`POST /pulls/{requestId}/title` and `/description`, listed in the
+  instance’s API description). They send the plain text first, as
+  [`od_issue_set_title()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_title.md)
+  does, so the text is stored without literal quotes.
+
+### Bug fixes
+
+- [`od_query_board_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_board_issues.md)
+  returned matching issues of the whole instance; used with functions
+  that take an issue number, they addressed other issues of the
+  connection project. The result is now limited to `project` or the
+  connection project; `all_projects = TRUE` gives the old behaviour.
+
+- With the response cache on, a change made through the package now
+  empties the cache instead of leaving the old values until they expire.
+
+- `od_checkout_pull_request(for_write = TRUE)` re-points a git remote
+  only if it points to the OneDev server, and re-points its `pushurl`
+  too.
+
+- git operations trust `conn$ca_file`.
+
+- [`od_add_issue_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_comment.md)
+  and
+  [`od_add_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_comment.md)
+  reject content that is not a single string, instead of sending the
+  first element or `NA`.
+
+- `attachments` must be regular files; pipes and devices are rejected.
+
+- [`od_checkout_issue()`](https://alexseymer.github.io/onedevR/reference/od_checkout_issue.md)
+  and
+  [`od_checkout_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_checkout_pull_request.md)
+  no longer overwrite ignored files inside submodules, also with
+  `submodule.recurse` set.
+
+- `od_checkout_pull_request(for_write = TRUE)` re-points the git remote
+  of a fork only after the branch was checked out.
+
+- Error messages of git operations hide a URL password that contains `@`
+  completely.
+
+- [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md)
+  and
+  [`od_request_pull_request_changes()`](https://alexseymer.github.io/onedevR/reference/od_request_pull_request_changes.md)
+  posted to the pull request id instead of the update id, which could
+  review another revision
+  ([\#76](https://github.com/alexseymer/onedevR/issues/76)).
+
+- [`od_batch_create_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_create_issues.md)
+  with a table that has only a `title` column ignored the titles and
+  created “Issue 1”, “Issue 2”, and so on.
+
+- [`od_batch_create_issues()`](https://alexseymer.github.io/onedevR/reference/od_batch_create_issues.md)
+  with a tibble sent list columns (`fields`, `iteration_ids`) wrapped in
+  one list too many, and missing optional values as `NA`.
+
+- [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
+  returned the internal id that `POST /pulls` answers with. Passed on
+  (for example to
+  [`od_merge_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_merge_pull_request.md))
+  it named another pull request. It now returns the pull request itself;
+  if fetching it fails, it warns and returns `list(id = ...)`.
+
+- Ids and paths that go into a request URL are checked, so a value such
+  as `"../issues/283"` can no longer reach another endpoint.
+
+- Numbers are resolved without the response cache, a reply with another
+  number is rejected, and a fractional number is no longer rounded to a
+  whole one.
+
+- A numeric `project_path` is looked up as a path, and
+  [`od_add_issue_iterations()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_iterations.md)
+  looks up iteration names in the issue’s project.
+
+- [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)
+  returns an `od_connection`, so printing it masks the token and
+  password. A host without a scheme now uses `https`.
+
+- [`od_write_log_file()`](https://alexseymer.github.io/onedevR/reference/od_write_log_file.md)
+  keeps the existing file when the download fails.
+
+- **Functions that take an issue, build or pull request number could act
+  on an item of another project**
+  ([\#61](https://github.com/alexseymer/onedevR/issues/61)). OneDev
+  numbers are per project, and the lookup fell back to a query without a
+  project, using the first hit. The form scoped by path
+  (`"Number" is "group/project#5"`) is rejected by the verified server,
+  so the fallback was the normal case. Numbers are now looked up only in
+  the connection project (pull requests: its target project), and every
+  hit is checked against the project id. A number that does not exist
+  there is an error. **If you changed items by number with an earlier
+  version, check that the intended ones were changed.**
+
+- A configured `project_id` takes precedence over `project_path` for
+  these lookups, as it already does when creating items.
+
+- The title and description setters for issues and pull requests wrote
+  the text `NA` when given `NULL` or `NA`. Such values, and an empty
+  title, are now rejected before any request.
+
+- Numbers of 100000 and above given as numeric (`od_get_issue(100000)`)
+  were turned into `1e+05`.
+
+### Changes
+
+- The title and description setters send the plain text only; the JSON
+  body fallbacks are gone
+  ([\#65](https://github.com/alexseymer/onedevR/issues/65)).
+- Server replies are parsed with
+  [`jsonlite::parse_json()`](https://rdrr.io/pkg/jsonlite/man/read_json.html),
+  so a plain-text reply that looks like a file name or URL is never
+  read.
+- [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
+  sends only the documented `POST /issues` body (`projectId`) and looks
+  up iteration names in the project the issue is created in. The new
+  arguments follow `conn`, so positional calls still work
+  ([\#68](https://github.com/alexseymer/onedevR/issues/68)).
+- [`od_issue_transition_state()`](https://alexseymer.github.io/onedevR/reference/od_issue_transition_state.md)
+  sends only `{state, fields, comment}`. The new arguments follow `conn`
+  ([\#70](https://github.com/alexseymer/onedevR/issues/70)).
+- `curl` is now a direct dependency (it was already installed with
+  `httr2`). It is needed for multipart attachment uploads
+  ([\#66](https://github.com/alexseymer/onedevR/issues/66)); the
+  maintainer decided the addition on 2026-12-10.
+
 ## onedevr 0.7.8
 
 ### Bug fixes

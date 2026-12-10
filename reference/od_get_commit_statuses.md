@@ -54,6 +54,7 @@ Retrieves all statuses set on a commit from various systems.
 Other repository:
 [`od_get_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_branch.md),
 [`od_get_commit()`](https://alexseymer.github.io/onedevR/reference/od_get_commit.md),
+[`od_get_commit_message_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_message_requirement.md),
 [`od_get_default_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_default_branch.md),
 [`od_get_file()`](https://alexseymer.github.io/onedevR/reference/od_get_file.md),
 [`od_get_file_text()`](https://alexseymer.github.io/onedevR/reference/od_get_file_text.md),

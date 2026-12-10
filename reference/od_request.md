@@ -54,6 +54,9 @@ Other utilities:
 [`od_as_tibble()`](https://alexseymer.github.io/onedevR/reference/od_as_tibble.md),
 [`od_download()`](https://alexseymer.github.io/onedevR/reference/od_download.md),
 [`od_get_query_description()`](https://alexseymer.github.io/onedevR/reference/od_get_query_description.md),
+[`od_get_server_version()`](https://alexseymer.github.io/onedevR/reference/od_get_server_version.md),
+[`od_get_unix_timestamp()`](https://alexseymer.github.io/onedevR/reference/od_get_unix_timestamp.md),
+[`od_get_valid_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_valid_labels.md),
 [`od_paginate()`](https://alexseymer.github.io/onedevR/reference/od_paginate.md)
 
 ## Examples

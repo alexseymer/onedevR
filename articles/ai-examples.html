@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/ai-examples.html">AI-Optimized Examples: Patterns and Edge Cases</a></li>
     <li><a class="dropdown-item" href="../articles/builds-workflow.html">Builds Workflow - CI/CD Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/coming-from-tod.html">Coming from tod</a></li>
     <li><a class="dropdown-item" href="../articles/function-map.html">Function Relationship Map &amp; API Navigation Guide</a></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with onedevr</a></li>
     <li><a class="dropdown-item" href="../articles/issues-workflow.html">Issues Workflow - Advanced Patterns</a></li>
@@ -262,9 +263,9 @@ message:</p>
 <ul>
 <li>Error messages that contain an HTML page (for example HTTP 500
 “Interner Fehler”) are shortened to the page title.</li>
-<li>Some write endpoints accept more than one body shape. onedevr tries
-the known ones and reports every failure together, so the real cause is
-visible.</li>
+<li>Write functions send one request body and do not retry a failed
+write in another shape. After a failure, check on the server before
+repeating a create.</li>
 <li>
 <strong>Comments:</strong> <code>POST /issue-comments</code> has
 returned HTTP 500 on some instances, there together with HTTP 403 on
