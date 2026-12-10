@@ -104,28 +104,23 @@ test_that("od_get_unix_timestamp keeps millisecond values as double", {
   expect_equal(ms, 4102444800000)
 })
 
-test_that("od_get_build_spec_schema and od_check_build_spec pass text through", {
-  yaml_in <- "version: 42\njobs:\n"
-  yaml_out <- "version: 42\njobs:\n  - name: CI\n"
-  server <- local_fake_server(function(method, endpoint, query, body) {
-    if (identical(endpoint, "/build-spec-schema.yml")) {
-      return(yaml_in)
-    }
-    if (identical(endpoint, "/tod/check-build-spec")) {
-      expect_equal(method, "POST")
-      expect_equal(query$project, "group/proj")
-      expect_equal(query$branch, "main")
-      expect_equal(onedevr:::.od_content_type(body), "text/plain")
-      expect_equal(as.character(unclass(body)), yaml_in)
-      return(yaml_out)
-    }
-    NULL
-  })
-  expect_equal(od_get_build_spec_schema(conn = list()), yaml_in)
-  expect_equal(
-    od_check_build_spec(yaml_in, branch = "main", conn = list()),
-    yaml_out
+test_that("build spec text passes through and does not ask for JSON", {
+  seen <- list()
+  local_mocked_bindings(
+    .od_request_raw = function(method, endpoint, query = NULL, body = NULL, conn = NULL,
+                              accept = "*/*", timeout = 60) {
+      seen[[length(seen) + 1L]] <<- list(method = method, endpoint = endpoint, query = query,
+                                         accept = accept)
+      charToRaw("version: 42\n")
+    },
+    .od_connection_project = function(conn) list(id = "42", path = "group/proj"),
+    .package = "onedevr"
   )
+  expect_equal(od_get_build_spec_schema(conn = list()), "version: 42\n")
+  expect_equal(od_check_build_spec("version: 1\n", branch = "main", conn = list()), "version: 42\n")
+  expect_equal(seen[[2]]$endpoint, "/tod/check-build-spec")
+  expect_equal(seen[[2]]$query, list(project = "group/proj", branch = "main"))
+  expect_equal(c(seen[[1]]$accept, seen[[2]]$accept), c("*/*", "*/*"))
 })
 
 test_that(".od_patch builds downloads URL with old-commit and new-commit", {

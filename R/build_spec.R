@@ -14,8 +14,7 @@
 #' @export
 od_get_build_spec_schema <- function(conn = NULL) {
   conn <- .od_conn(conn)
-  payload <- od_request("GET", "/build-spec-schema.yml", conn = conn)
-  as.character(payload)[1]
+  .od_request_text("GET", "/build-spec-schema.yml", conn = conn)
 }
 
 #' Validate and upgrade a build-spec YAML document
@@ -50,12 +49,21 @@ od_check_build_spec <- function(content, branch, project = NULL, conn = NULL) {
     project <- .od_current_project(conn)
   }
 
-  payload <- .od_tod(
-    "check-build-spec",
+  .od_request_text(
+    "POST",
+    "/tod/check-build-spec",
     query = list(project = project, branch = branch),
-    body = content,
-    method = "POST",
+    body = .od_raw_text(content, type = "text/plain"),
     conn = conn
   )
-  as.character(payload)[1]
+}
+
+# A request whose reply is text (YAML): asking for JSON gets HTTP 406.
+.od_request_text <- function(method, endpoint, query = NULL, body = NULL, conn = NULL) {
+  raw <- .od_request_raw(
+    method, endpoint, query = query, body = body, conn = conn, accept = "*/*"
+  )
+  txt <- rawToChar(raw)
+  Encoding(txt) <- "UTF-8"
+  txt
 }

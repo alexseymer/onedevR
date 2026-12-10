@@ -34,7 +34,9 @@
       od_request(method, endpoint, query = query, body = body, conn = conn)
     },
     od_http_error = function(e) {
-      if (identical(as.integer(e$status), 404L)) {
+      # tod also answers 404 for a missing item, with a message that says so
+      if (identical(as.integer(e$status), 404L) &&
+            grepl("(HTTP 404 Not Found|\\[HTTP 404\\])$", conditionMessage(e))) {
         e$message <- paste0(
           conditionMessage(e),
           " (hint: your OneDev server may be too old for this operation,",
