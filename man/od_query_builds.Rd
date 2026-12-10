@@ -16,7 +16,7 @@ od_query_builds(
 \arguments{
 \item{query}{{character} Raw OneDev build query string (see \code{\link[=od_get_query_description]{od_get_query_description()}}
 with \code{kind = "build"}, or \verb{tod build get-query-description}). Example:
-\code{'"Number" is "group/project#100"'}. Default: \code{NULL}.}
+\code{'"Project" is "group/project" and "Number" is "#100"'}. Default: \code{NULL}.}
 
 \item{status}{{character} Optional status filter. OneDev uses keyword criteria - pass
 \code{"successful"}, \code{"failed"}, \code{"cancelled"}, \code{"timed out"}, \code{"finished"},

@@ -15,7 +15,8 @@ od_resolve_pull_request_id(pull_request_number, conn = NULL)
 {character} Character internal pull request id.
 }
 \description{
-Same Number-query variants as \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}}.
+Looked up among the pull requests that target the connection project, as
+\code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}} does for issues.
 }
 \examples{
 \dontrun{
