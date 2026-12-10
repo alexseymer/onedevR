@@ -4,12 +4,15 @@
 \alias{od_merge_pull_request}
 \title{Merge a pull request}
 \usage{
-od_merge_pull_request(pull_request_number, conn = NULL)
+od_merge_pull_request(pull_request_number, conn = NULL, commit_message = NULL)
 }
 \arguments{
 \item{pull_request_number}{{character|numeric} UI number.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{commit_message}{{character} Optional merge commit message; the server
+validates it (see \code{\link[=od_get_pull_request_commit_requirement]{od_get_pull_request_commit_requirement()}}). Default: \code{NULL}.}
 }
 \value{
 {list} Parsed API response (may be \code{NULL}).
@@ -21,7 +24,7 @@ That response is expected server behavior, not a client bug.
 }
 \examples{
 \dontrun{
-od_merge_pull_request(1)
+od_merge_pull_request(1, commit_message = "feat: add glow ring")
 }
 }
 \seealso{
@@ -30,11 +33,20 @@ Other pull requests:
 \code{\link[=od_approve_pull_request]{od_approve_pull_request()}},
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}},

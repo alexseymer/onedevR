@@ -10,7 +10,9 @@ od_query_issues(
   count = 100L,
   offset = 0L,
   as_tibble = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL,
+  all_projects = FALSE
 )
 }
 \arguments{
@@ -29,26 +31,27 @@ via \code{and}. When both are empty, falls back to \code{conn$default_issue_stat
 a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}; if \code{FALSE}, the raw list payload / items. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
+
+\item{project}{{character|numeric} Project path or id. Default: \code{NULL}, the
+connection project; with no project in the connection, the whole instance.}
+
+\item{all_projects}{{logical} \code{TRUE} lists the whole instance that the token
+may see; issue numbers are then not unique. Default: \code{FALSE}.}
 }
 \value{
 {tibble|list} A tibble of issues (default), or a list when \code{as_tibble = FALSE}.
 }
 \description{
-Not limited to the connection project: this returns the matching issues of
-the whole instance that the token may see. To scope it to one project, add
-\code{'"Project" is "group/name"'} to \code{query} (verified live: 85 of 85 issues of a
-project, all with that project's id). Issue numbers are per project.
-}
-\details{
-For fuzzy title/description search use OneDev text criteria such as
-\verb{~GeoJSON~} (see \code{\link[=od_get_query_description]{od_get_query_description()}} with \code{kind = "issue"}). Forms
-like \verb{"Title" contains "…"} are often rejected (HTTP 406) by the issue query
-parser — prefer the server grammar from \code{od_get_query_description("issue")}.
+Limited to the connection project unless \code{project} or \code{all_projects} says
+otherwise, as \code{tod} lists the current project.
+An \verb{order by ...} suffix in \code{query} stays outside any parentheses added for
+filters.
 }
 \examples{
 \dontrun{
 od_query_issues(state = "Open", count = 20L)
-od_query_issues(query = "~GeoJSON~")
+od_query_issues(project = "group/my-project", state = "Open")
+od_query_issues(query = '~GeoJSON~ order by "Number" desc')
 }
 }
 \seealso{
@@ -56,22 +59,32 @@ Other issues:
 \code{\link[=od_add_issue_comment]{od_add_issue_comment()}},
 \code{\link[=od_add_issue_iterations]{od_add_issue_iterations()}},
 \code{\link[=od_create_issue]{od_create_issue()}},
+\code{\link[=od_edit_issue_comment]{od_edit_issue_comment()}},
+\code{\link[=od_ensure_issue_branch]{od_ensure_issue_branch()}},
 \code{\link[=od_get_board]{od_get_board()}},
 \code{\link[=od_get_issue]{od_get_issue()}},
 \code{\link[=od_get_issue_comments]{od_get_issue_comments()}},
+\code{\link[=od_get_issue_field_specs]{od_get_issue_field_specs()}},
 \code{\link[=od_get_issue_fields]{od_get_issue_fields()}},
+\code{\link[=od_get_issue_link_names]{od_get_issue_link_names()}},
 \code{\link[=od_get_issue_pull_requests]{od_get_issue_pull_requests()}},
 \code{\link[=od_get_iteration]{od_get_iteration()}},
+\code{\link[=od_issue_set_confidential]{od_issue_set_confidential()}},
 \code{\link[=od_issue_set_description]{od_issue_set_description()}},
 \code{\link[=od_issue_set_fields]{od_issue_set_fields()}},
+\code{\link[=od_issue_set_iterations]{od_issue_set_iterations()}},
+\code{\link[=od_issue_set_own_estimated_time]{od_issue_set_own_estimated_time()}},
 \code{\link[=od_issue_set_title]{od_issue_set_title()}},
 \code{\link[=od_issue_transition_state]{od_issue_transition_state()}},
 \code{\link[=od_link_issue_to_pull_request]{od_link_issue_to_pull_request()}},
+\code{\link[=od_link_issues]{od_link_issues()}},
 \code{\link[=od_list_boards]{od_list_boards()}},
 \code{\link[=od_list_iterations]{od_list_iterations()}},
+\code{\link[=od_log_issue_work]{od_log_issue_work()}},
 \code{\link[=od_query_board_issues]{od_query_board_issues()}},
 \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}},
 \code{\link[=od_resolve_iteration_ids]{od_resolve_iteration_ids()}},
-\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}}
+\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}},
+\code{\link[=od_unlink_issues]{od_unlink_issues()}}
 }
 \concept{issues}

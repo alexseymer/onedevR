@@ -20,12 +20,12 @@ od_get_query_description <- function(
   kind <- match.arg(kind)
   endpoint <- switch(
     kind,
-    issue = "/tod/get-issue-query-description",
-    build = "/tod/get-build-query-description",
-    pull_request = "/tod/get-pull-request-query-description",
-    project = "/tod/get-project-query-description"
+    issue = "get-issue-query-description",
+    build = "get-build-query-description",
+    pull_request = "get-pull-request-query-description",
+    project = "get-project-query-description"
   )
-  payload <- od_request("GET", endpoint, conn = conn)
+  payload <- .od_tod(endpoint, conn = conn)
   as.character(payload)[1]
 }
 

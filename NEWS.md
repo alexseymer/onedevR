@@ -1,7 +1,117 @@
-# onedevr (development)
+# onedevr 0.8.0
+
+**Update from any earlier version.** Earlier versions could read or change an
+item of another project when you named it by number (#61), and could expose the
+access token (see "Bug fixes").
+
+## Upgrading from 0.7.8
+
+Calls that worked before can now behave differently:
+
+* A number is only found in the connection project, or the project named in the
+  reference (#61).
+* `od_query_issues()`, `od_query_pull_requests()`, `od_query_builds()` and
+  `od_query_board_issues()` list only the connection project when it has one,
+  as `tod` lists the current project. `all_projects = TRUE` lists the whole
+  instance as before.
+* `od_create_pull_request()` targets the default branch of the target project
+  when `target_branch` is not given (before: `"main"`), and takes login names as
+  well as ids for reviewers and assignees.
+* `od_create_pull_request()` returns the pull request (one more request), not
+  the internal id. Code that used the result as the internal id needs `$id`;
+  functions that take a pull request expect `$number`.
+* `od_connection()` and `od_get_config()` add `https://` to a host without a
+  scheme; before, such a host was contacted over plain `http`. For a server
+  without TLS, write `http://` in the host.
+* `od_get_config()` now reads `ONEDEV_TRUST_CERTS_FILE`, and a missing file is
+  an error.
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` look up
+  the latest update through `/~api/tod/*`, which needs a server that offers it.
+  `update_id` avoids that lookup.
+* An issue, build or pull request argument must be a single number or reference.
+  A vector (before: its first element was used) or a list is an error. A
+  one-cell tibble such as `issues[1, "number"]` still works.
+* `od_create_issue()`, `od_issue_transition_state()`, the title and description
+  setters and the comment functions reject `NA` and vectors instead of sending
+  them. Titles, states and comment text must not be `NULL`; titles and states
+  must not be empty. `fields` must be a named list, not a named vector.
+* Artifact paths with `.` or `..` segments (such as `"./out.log"`) and ids that
+  are not numeric are rejected.
 
 ## New features
 
+* Issue, build and pull request arguments also accept `"group/project#145"` and
+  `"PROJ-145"`, looked up in the named project only (#62).
+* `od_query_issues()`, `od_query_pull_requests()`, and `od_query_builds()` gain
+  `project` and `all_projects` arguments (#63).
+* New `od_pull_request_set_assignees()` sets the complete list of assignees, as
+  `tod pr edit --assignee` does.
+* `od_get_server_version()` returns the OneDev server version (#64).
+* `od_connection(ca_file = )` and `od_get_config()` (`ONEDEV_TRUST_CERTS_FILE`)
+  trust the certificates of a PEM file in addition to the system ones, as `tod`
+  does, also for Git. Prefer this over `insecure_ssl` (#67).
+* `od_create_issue()` gains `project`, `confidential` and `own_estimated_time`
+  (#68). Time tracking needs a OneDev subscription and is not verified live.
+* New setters `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()`
+  and `od_issue_set_iterations()` (#69). Estimated time needs a subscription and
+  is not verified live.
+* `od_issue_transition_state()` gains `comment` and `fields` (#70).
+* New `od_link_issues()`, `od_unlink_issues()`, `od_get_issue_link_names()` (#71).
+* New `od_edit_issue_comment()` and `od_edit_pull_request_comment()` (#72).
+* New `od_log_issue_work()` (#73). Needs a OneDev subscription; not verified live.
+* New `od_ensure_issue_branch()` (#74) and `od_get_issue_field_specs()` (#75).
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` gain
+  `summary` and `update_id` (#76).
+* `od_merge_pull_request()` gains `commit_message`; `od_discard_pull_request()`
+  gains `comment` (#77).
+* New `od_get_valid_labels()` and `od_get_unix_timestamp()` (#78).
+* New `od_pull_request_add_assignee()`, `od_pull_request_remove_assignee()`,
+  `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()` (#81).
+* New `od_get_pull_request_code_comments()` and
+  `od_add_pull_request_code_comment()` (#82).
+* New `od_reply_code_comment()`, `od_resolve_code_comment()`,
+  `od_unresolve_code_comment()` (#83).
+* New `od_get_pull_request_builds()` (#84).
+* New `od_get_pull_request_patch()` (#85).
+* New `od_get_pull_request_description_requirement()`,
+  `od_get_pull_request_commit_requirement()`,
+  `od_get_commit_message_requirement()` (#86).
+* New `od_get_build_code_problems()` (#87).
+* New `od_get_build_unit_test_report()` and `od_download_unit_test_artifact()`
+  (#88).
+* New `od_get_build_changes_since_success()` (#89).
+* New `od_get_build_spec_schema()` and `od_check_build_spec()` (#90).
+* New `od_pull_request_add_label()`, `od_pull_request_remove_label()`,
+  `od_pull_request_set_merge_strategy()` and `od_pull_request_set_auto_merge()`
+  (#79). The merge strategy is verified live; labels and auto-merge are
+  experimental.
+* `od_create_pull_request()` gains `labels` and `merge_strategy` (#80).
+  The merge strategy is verified live; labels are experimental.
+* `attachments` (local files, like `tod --attach`) for `od_create_issue()`,
+  `od_create_pull_request()`, `od_issue_set_description()`,
+  `od_pull_request_set_description()`, `od_add_issue_comment()`,
+  `od_add_pull_request_comment()`, `od_edit_issue_comment()`,
+  `od_edit_pull_request_comment()`, `od_approve_pull_request()`,
+  `od_request_pull_request_changes()`, `od_add_pull_request_code_comment()`,
+  `od_reply_code_comment()`, `od_resolve_code_comment()` and
+  `od_unresolve_code_comment()` (#66). Verified live for issue creation, issue
+  and pull request comments, descriptions and code comments; experimental on the
+  other functions. With
+  `attachments` the request goes to `/~api/tod/*`; comments then do not accept
+  `user`, `od_create_issue()` does not accept `own_estimated_time`, and replies
+  may have another shape.
+* `od_get_current_project()` and `od_get_git_remote()` infer the OneDev project
+  and remote from a Git checkout, like `tod project current` and `tod remote`
+  (`GET /~api/tod/get-clone-roots`) (#91).
+* `od_get_current_issue_number()` and `od_get_current_pull_request_number()`
+  read the current issue or pull request from the checked-out branch (#92).
+* `od_checkout_issue()` and `od_checkout_pull_request()` check out an issue
+  branch or pull request without overwriting local work
+  (`/~api/tod/get-issue`, `ensure-issue-branch`, `get-pull-request`) (#93).
+* `od_run_job_local()` runs a job against uncommitted changes, like
+  `tod build run --local` (`POST /~api/tod/run-job`) (#94).
+* New vignette "Coming from tod": the onedevr call for each `tod` command and
+  the differences between the two.
 * `od_pull_request_set_title()` and `od_pull_request_set_description()` change
   the title and description of an existing pull request
   (`POST /pulls/{requestId}/title` and `/description`, listed in the instance's
@@ -10,6 +120,48 @@
 
 ## Bug fixes
 
+* `od_query_board_issues()` returned matching issues of the whole instance; used
+  with functions that take an issue number, they addressed other issues of the
+  connection project. The result is now limited to `project` or the connection
+  project; `all_projects = TRUE` gives the old behaviour.
+* With the response cache on, a change made through the package now empties the
+  cache instead of leaving the old values until they expire.
+* `od_checkout_pull_request(for_write = TRUE)` re-points a git remote only if it
+  points to the OneDev server, and re-points its `pushurl` too.
+* git operations trust `conn$ca_file`.
+* `od_add_issue_comment()` and `od_add_pull_request_comment()` reject content
+  that is not a single string, instead of sending the first element or `NA`.
+* `attachments` must be regular files; pipes and devices are rejected.
+* `od_checkout_issue()` and `od_checkout_pull_request()` no longer overwrite
+  ignored files inside submodules, also with `submodule.recurse` set.
+* `od_checkout_pull_request(for_write = TRUE)` re-points the git remote of a
+  fork only after the branch was checked out.
+* Error messages of git operations hide a URL password that contains `@`
+  completely.
+
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` posted to
+  the pull request id instead of the update id, which could review another
+  revision (#76).
+* `od_batch_create_issues()` with a table that has only a `title` column
+  ignored the titles and created "Issue 1", "Issue 2", and so on.
+* `od_batch_create_issues()` with a tibble sent list columns (`fields`,
+  `iteration_ids`) wrapped in one list too many, and missing optional values as
+  `NA`.
+* `od_create_pull_request()` returned the internal id that `POST /pulls`
+  answers with. Passed on (for example to `od_merge_pull_request()`) it named
+  another pull request. It now returns the pull request itself; if fetching it
+  fails, it warns and returns `list(id = ...)`.
+
+
+* Ids and paths that go into a request URL are checked, so a value such as
+  `"../issues/283"` can no longer reach another endpoint.
+* Numbers are resolved without the response cache, a reply with another number
+  is rejected, and a fractional number is no longer rounded to a whole one.
+* A numeric `project_path` is looked up as a path, and
+  `od_add_issue_iterations()` looks up iteration names in the issue's project.
+* `od_get_config()` returns an `od_connection`, so printing it masks the token
+  and password. A host without a scheme now uses `https`.
+* `od_write_log_file()` keeps the existing file when the download fails.
 * **Functions that take an issue, build or pull request number could act on an
   item of another project** (#61). OneDev numbers are per project, and the
   lookup fell back to a query without a project, using the first hit. The form
@@ -21,9 +173,24 @@
   intended ones were changed.**
 * A configured `project_id` takes precedence over `project_path` for these
   lookups, as it already does when creating items.
+* The title and description setters for issues and pull requests wrote the text
+  `NA` when given `NULL` or `NA`. Such values, and an empty title, are now
+  rejected before any request.
+* Numbers of 100000 and above given as numeric (`od_get_issue(100000)`) were
+  turned into `1e+05`.
 
 ## Changes
 
+* The title and description setters send the plain text only; the JSON body
+  fallbacks are gone (#65).
+* Server replies are parsed with `jsonlite::parse_json()`, so a plain-text reply
+  that looks like a file name or URL is never read.
+* `od_create_issue()` sends only the documented `POST /issues` body
+  (`projectId`) and looks up iteration names in the project the issue is
+  created in. The new arguments follow `conn`, so positional calls still work
+  (#68).
+* `od_issue_transition_state()` sends only `{state, fields, comment}`. The new
+  arguments follow `conn` (#70).
 * `curl` is now a direct dependency (it was already installed with `httr2`). It
   is needed for multipart attachment uploads (#66); the maintainer decided the
   addition on 2026-12-10.

@@ -201,8 +201,8 @@ Things worth knowing:
 
 - Error messages that contain an HTML page (for example HTTP 500 "Interner
   Fehler") are shortened to the page title.
-- Some write endpoints accept more than one body shape. onedevr tries the known
-  ones and reports every failure together, so the real cause is visible.
+- Write functions send one request body and do not retry a failed write in
+  another shape. After a failure, check on the server before repeating a create.
 - **Comments:** `POST /issue-comments` has returned HTTP 500 on some instances,
   there together with HTTP 403 on `GET /users/me`. That points to a token
   without a user identity: pass the author explicitly with `user =` (a login

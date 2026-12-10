@@ -27,7 +27,7 @@ reference:
       - od_get_connection
       - od_get_config
   - title: Issues
-    desc: Query and mutate issues, fields, comments, boards, and iterations.
+    desc: Query and mutate issues, fields, comments, boards, and iterations. Attachment uploads (`attachments`) on create, description and comments are experimental and not verified live.
     contents:
       - starts_with("od_query_issues")
       - starts_with("od_get_issue")
@@ -35,13 +35,17 @@ reference:
       - starts_with("od_add_issue")
       - starts_with("od_issue_")
       - od_resolve_issue_id
+      - od_link_issues
+      - od_unlink_issues
+      - od_edit_issue_comment
+      - od_log_issue_work
+      - od_ensure_issue_branch
       - od_list_boards
       - od_get_board
       - od_query_board_issues
       - od_list_iterations
       - od_resolve_iteration_ids
       - od_get_iteration
-      - od_add_issue_iterations
   - title: Builds and jobs
     desc: Query builds, logs, artifacts, and run/rebuild/cancel jobs.
     contents:
@@ -49,6 +53,12 @@ reference:
       - od_get_build
       - od_get_build_params
       - od_get_build_log
+      - od_get_build_code_problems
+      - od_get_build_unit_test_report
+      - od_download_unit_test_artifact
+      - od_get_build_changes_since_success
+      - od_get_build_spec_schema
+      - od_check_build_spec
       - od_list_build_artifacts
       - od_download_build_artifact
       - od_resolve_build_id
@@ -56,7 +66,7 @@ reference:
       - od_rebuild_job
       - od_cancel_job
   - title: Pull requests
-    desc: List, review, and write pull requests.
+    desc: List, review, and write pull requests. Attachment uploads (`attachments`) on create, description, comments, reviews and code comments are experimental and not verified live.
     contents:
       - starts_with("od_query_pull")
       - starts_with("od_get_pull")
@@ -67,11 +77,28 @@ reference:
       - starts_with("od_merge_pull")
       - starts_with("od_discard_pull")
       - starts_with("od_pull_request_set")
+      - starts_with("od_pull_request_add")
+      - starts_with("od_pull_request_remove")
+      - od_edit_pull_request_comment
+      - od_reply_code_comment
+      - od_resolve_code_comment
+      - od_unresolve_code_comment
       - od_resolve_pull_request_id
+  - title: Local Git checkouts
+    desc: Infer the OneDev project, issue or pull request from a checkout, check out branches, and run a job against local changes.
+    contents:
+      - od_get_current_project
+      - od_get_git_remote
+      - od_get_current_issue_number
+      - od_get_current_pull_request_number
+      - od_checkout_issue
+      - od_checkout_pull_request
+      - od_run_job_local
   - title: Projects
     desc: Resolve and inspect OneDev projects.
     contents:
       - od_query_projects
+      - od_list_projects
       - od_get_project
       - od_get_project_setting
       - od_get_project_clone_url
@@ -101,6 +128,7 @@ reference:
       - od_get_tag
       - od_query_commits
       - od_get_commit
+      - od_get_commit_message_requirement
       - od_get_file
       - od_get_file_text
   - title: Utilities
@@ -109,6 +137,9 @@ reference:
       - od_as_tibble
       - od_paginate
       - od_get_query_description
+      - od_get_server_version
+      - od_get_valid_labels
+      - od_get_unix_timestamp
       - od_download
       - od_request
   - title: Groups

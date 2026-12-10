@@ -14,7 +14,7 @@
 #'
 #' @return {list} A named list with fields `host`, `api_base_url`, `token`, `username`,
 #'   `password`, `auth`, `repo_url`, `project_id`, `project_path`,
-#'   `default_issue_state`, and `insecure_ssl`.
+#'   `default_issue_state`, `ca_file`, and `insecure_ssl`.
 #'
 #' @examples
 #' \dontrun{
@@ -44,9 +44,10 @@ od_get_config <- function(validate = TRUE) {
   )
   project_id <- .od_trim_env("ONEDEV_PROJECT_ID")
   issue_state <- .od_trim_env("ONEDEV_ISSUE_STATE")
+  ca_file <- .od_trim_env("ONEDEV_TRUST_CERTS_FILE")
   insecure_ssl <- .od_parse_flag(.od_trim_env("ONEDEV_CURL_INSECURE"))
 
-  host <- sub("/+$", "", host)
+  host <- .od_normalize_host(host)
   auth_mode <- .od_infer_auth(auth, username, token, password)
 
   conn <- list(
@@ -60,8 +61,11 @@ od_get_config <- function(validate = TRUE) {
     project_id = project_id,
     project_path = project_path,
     default_issue_state = issue_state,
+    ca_file = ca_file,
     insecure_ssl = insecure_ssl
   )
+  # print() and str() of this class mask the token and password
+  class(conn) <- c("od_connection", "list")
 
   if (isTRUE(validate)) {
     if (!nzchar(conn$host)) {
@@ -79,6 +83,7 @@ od_get_config <- function(validate = TRUE) {
         stop(conditionMessage(e), call. = FALSE)
       }
     )
+    .od_validate_ca_file(conn$ca_file, context = "od_get_config()")
   }
 
   conn

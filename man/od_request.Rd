@@ -46,6 +46,9 @@ Other utilities:
 \code{\link[=od_as_tibble]{od_as_tibble()}},
 \code{\link[=od_download]{od_download()}},
 \code{\link[=od_get_query_description]{od_get_query_description()}},
+\code{\link[=od_get_server_version]{od_get_server_version()}},
+\code{\link[=od_get_unix_timestamp]{od_get_unix_timestamp()}},
+\code{\link[=od_get_valid_labels]{od_get_valid_labels()}},
 \code{\link[=od_paginate]{od_paginate()}}
 }
 \concept{utilities}

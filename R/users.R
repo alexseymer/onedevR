@@ -15,7 +15,7 @@
 od_resolve_user_id <- function(user, conn = NULL) {
   conn <- .od_conn(conn)
   user <- .od_coerce_string(user)
-  if (!nzchar(user)) {
+  if (is.na(user) || !nzchar(user)) {
     stop("`user` is missing or empty.", call. = FALSE)
   }
   if (grepl("^[0-9]+$", user)) {
@@ -339,7 +339,7 @@ od_add_user_ssh_key <- function(content, name = NULL, user = NULL, conn = NULL) 
 od_delete_user_ssh_key <- function(ssh_key_id, conn = NULL) {
   conn <- .od_conn(conn)
   ssh_key_id <- .od_coerce_string(ssh_key_id)
-  .od_require(ssh_key_id, "ssh_key_id")
+  ssh_key_id <- .od_check_id(ssh_key_id, "ssh_key_id")
   od_request(
     method = "DELETE",
     endpoint = paste0("/ssh-keys/", ssh_key_id),

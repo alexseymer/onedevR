@@ -35,14 +35,21 @@ od_promote_build(100, status = "production")
 \seealso{
 Other builds:
 \code{\link[=od_cancel_job]{od_cancel_job()}},
+\code{\link[=od_check_build_spec]{od_check_build_spec()}},
 \code{\link[=od_download_build_artifact]{od_download_build_artifact()}},
+\code{\link[=od_download_unit_test_artifact]{od_download_unit_test_artifact()}},
 \code{\link[=od_get_build]{od_get_build()}},
+\code{\link[=od_get_build_changes_since_success]{od_get_build_changes_since_success()}},
+\code{\link[=od_get_build_code_problems]{od_get_build_code_problems()}},
 \code{\link[=od_get_build_log]{od_get_build_log()}},
 \code{\link[=od_get_build_params]{od_get_build_params()}},
+\code{\link[=od_get_build_spec_schema]{od_get_build_spec_schema()}},
+\code{\link[=od_get_build_unit_test_report]{od_get_build_unit_test_report()}},
 \code{\link[=od_list_build_artifacts]{od_list_build_artifacts()}},
 \code{\link[=od_query_builds]{od_query_builds()}},
 \code{\link[=od_rebuild_job]{od_rebuild_job()}},
 \code{\link[=od_resolve_build_id]{od_resolve_build_id()}},
-\code{\link[=od_run_job]{od_run_job()}}
+\code{\link[=od_run_job]{od_run_job()}},
+\code{\link[=od_run_job_local]{od_run_job_local()}}
 }
 \concept{builds}

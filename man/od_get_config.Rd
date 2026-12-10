@@ -12,7 +12,7 @@ od_get_config(validate = TRUE)
 \value{
 {list} A named list with fields \code{host}, \code{api_base_url}, \code{token}, \code{username},
 \code{password}, \code{auth}, \code{repo_url}, \code{project_id}, \code{project_path},
-\code{default_issue_state}, and \code{insecure_ssl}.
+\code{default_issue_state}, \code{ca_file}, and \code{insecure_ssl}.
 }
 \description{
 Reads \verb{ONEDEV_*} variables (see \code{.Renviron.example} / \code{.env.example}) and

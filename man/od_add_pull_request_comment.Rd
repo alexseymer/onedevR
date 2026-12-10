@@ -8,7 +8,8 @@ od_add_pull_request_comment(
   pull_request_number,
   content,
   conn = NULL,
-  user = NULL
+  user = NULL,
+  attachments = NULL
 )
 }
 \arguments{
@@ -22,6 +23,11 @@ od_add_pull_request_comment(
 id, sent as \code{userId}. Default: \code{NULL}, which uses the current user. If the
 current user cannot be determined, no \code{userId} is sent. A \code{user} that is
 given but cannot be resolved is an error.}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
 {list} Parsed API response.
@@ -30,6 +36,11 @@ given but cannot be resolved is an error.}
 Posts to \code{POST /pull-request-comments} with \code{requestId}, \code{content} and
 \code{userId}. Without an author OneDev answers HTTP 500 (verified live, as for
 issue comments), so the current user is sent by default.
+}
+\details{
+With \code{attachments} the request goes to \verb{/~api/tod/*} instead of the REST
+API: \code{user} is then an error, \code{content} may be \code{""}, and the reply may have
+another shape.
 }
 \examples{
 \dontrun{
@@ -41,12 +52,21 @@ Other pull requests:
 \code{\link[=od_approve_pull_request]{od_approve_pull_request()}},
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}},

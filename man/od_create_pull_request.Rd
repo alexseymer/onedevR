@@ -7,13 +7,16 @@
 od_create_pull_request(
   title,
   source_branch,
-  target_branch = "main",
+  target_branch = NULL,
   description = "",
   source_project = NULL,
   target_project = NULL,
   reviewer_ids = NULL,
   assignee_ids = NULL,
-  conn = NULL
+  conn = NULL,
+  labels = NULL,
+  merge_strategy = NULL,
+  attachments = NULL
 )
 }
 \arguments{
@@ -21,7 +24,8 @@ od_create_pull_request(
 
 \item{source_branch}{{character} Source branch name.}
 
-\item{target_branch}{{character} Target branch name (default \code{"main"}). Default: \code{"main"}.}
+\item{target_branch}{{character} Target branch. Default: \code{NULL}, the default
+branch of the target project, as in \code{tod}.}
 
 \item{description}{{character} Optional Markdown description. Default: \code{""}.}
 
@@ -31,17 +35,43 @@ connection project. Default: \code{NULL}.}
 \item{target_project}{{character} Optional target project path/id; defaults to
 \code{source_project}. Default: \code{NULL}.}
 
-\item{reviewer_ids}{{numeric} Optional numeric user ids. Default: \code{NULL}.}
+\item{reviewer_ids}{{character|numeric} Reviewers: login names or user ids.
+Default: \code{NULL}.}
 
-\item{assignee_ids}{{numeric} Optional numeric user ids. Default: \code{NULL}.}
+\item{assignee_ids}{{character|numeric} Assignees: login names or user ids.
+Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{labels}{{character} Optional label names (see \code{\link[=od_get_valid_labels]{od_get_valid_labels()}}).
+Default: \code{NULL}.}
+
+\item{merge_strategy}{{character} Optional: \code{"CREATE_MERGE_COMMIT"},
+\code{"CREATE_MERGE_COMMIT_IF_NECESSARY"}, \code{"SQUASH_SOURCE_BRANCH_COMMITS"} or
+\code{"REBASE_SOURCE_BRANCH_COMMITS"}. Default: \code{NULL}, the project's default.}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
-{list} Parsed created PR, or \code{NULL} if the server returns an empty body.
+{list} The created pull request (\verb{$number} is the UI number). If it
+was created but fetching it failed, a warning is raised and the result is
+\verb{list(id = <internal id>)} without \code{number}; do not retry the creation.
+\code{NULL} if the server returns an empty body. With \code{attachments}, a reply
+that is neither an object nor an id is returned as \code{list(reply = ...)}.
 }
 \description{
-Create a pull request
+Labels are added after the pull request is created, one request each. If that
+fails, a warning names the pull request and the labels; do not create it
+again, add them with \code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}}.
+}
+\details{
+With \code{attachments} the pull request is created, labels included, through
+\verb{/~api/tod/create-pull-request}. That takes project paths and login names, so
+numeric project and user ids are looked up first. If such a call fails, check
+on the server before retrying.
 }
 \examples{
 \dontrun{
@@ -53,12 +83,21 @@ Other pull requests:
 \code{\link[=od_add_pull_request_comment]{od_add_pull_request_comment()}},
 \code{\link[=od_approve_pull_request]{od_approve_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}},

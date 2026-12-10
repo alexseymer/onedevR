@@ -62,17 +62,13 @@ test_that("unrecognized-field errors keep the server message (comment body 400)"
   expect_error(.od_http_error(resp, msg), "HTTP 400\\]: Unrecognized field")
 })
 
-test_that("a state transition that fails on every body reports all errors (Done -> 400)", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_issue_transition_state, "od_resolve_issue_id", function(...) "283")
-  mockery::stub(od_issue_transition_state, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
-    expect_length(body_variants, 3L)
-    stop("All request body variants failed:\n1. HTTP 400 StateTransitionData", call. = FALSE)
-  })
+test_that("a rejected state transition keeps the server error (Done -> 400)", {
+  server <- local_fake_server(function(...) stop("HTTP 400 StateTransitionData", call. = FALSE))
   expect_error(
     od_issue_transition_state(252, "Done", conn = list()),
-    "All request body variants failed"
+    "HTTP 400 StateTransitionData"
   )
+  expect_length(server$calls, 1L)
 })
 
 test_that("a named iteration that does not exist lists the available ones", {
@@ -97,3 +93,28 @@ test_that("an unknown query field gets the invalid-query hint (IsResolved -> 406
     "Invalid query.*od_get_query_description"
   )
 })
+
+test_that("a missing title or description is rejected before any request", {
+  local_mocked_bindings(
+    od_request = function(...) stop("no request expected"),
+    .package = "onedevr"
+  )
+  for (fn in list(od_issue_set_title, od_pull_request_set_title)) {
+    for (bad in list(NULL, NA_character_, character(0), "", "  ", c("a", "b"))) {
+      expect_error(fn(1, bad, conn = list()), "`title` must be")
+    }
+  }
+  for (fn in list(od_issue_set_description, od_pull_request_set_description)) {
+    for (bad in list(NULL, NA_character_, character(0))) {
+      expect_error(fn(1, bad, conn = list()), "`description` must be")
+    }
+  }
+  expect_identical(onedevr:::.od_check_text("", "description", allow_empty = TRUE), "")
+})
+
+test_that("large numbers are not turned into scientific notation", {
+  expect_identical(onedevr:::.od_strip_hash(100000), "100000")
+  expect_identical(onedevr:::.od_strip_hash(145), "145")
+  expect_identical(onedevr:::.od_strip_hash("#145"), "145")
+})
+

@@ -4,27 +4,39 @@
 \alias{od_issue_transition_state}
 \title{Transition an issue to a new state}
 \usage{
-od_issue_transition_state(issue_number, state, conn = NULL)
+od_issue_transition_state(
+  issue_number,
+  state,
+  conn = NULL,
+  comment = NULL,
+  fields = NULL
+)
 }
 \arguments{
-\item{issue_number}{{character|numeric} UI number.}
+\item{issue_number}{{character|numeric} UI number (\code{145} or \code{"#145"}).}
 
 \item{state}{{character} Target state name (e.g. \code{"Closed"}).}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{comment}{{character} Optional comment on the state change (Markdown).
+\code{NULL} or \code{""} sends none. Default: \code{NULL}.}
+
+\item{fields}{{list} Optional named list of fields to set with the
+transition. Give a multi-value field with a single value as
+\code{list("value")}. Default: \code{NULL}.}
 }
 \value{
-{list} Parsed API response.
+{list} Parsed API response (\code{NULL} for an empty reply).
 }
 \description{
-Tries the known body shapes (\code{list(state=)}, \code{list(transition=)}, raw
-string) - see \code{project_plan.md} sec 10 and \verb{tod issue change-state}.
 State names are installation- and board-specific (e.g. \code{"Closed"} vs
 \code{"Done"}); use a name that exists on the project's issue board.
 }
 \examples{
 \dontrun{
 od_issue_transition_state(145, "Closed")
+od_issue_transition_state(145, "Closed", comment = "Fixed in 1.2")
 }
 }
 \seealso{
@@ -32,22 +44,32 @@ Other issues:
 \code{\link[=od_add_issue_comment]{od_add_issue_comment()}},
 \code{\link[=od_add_issue_iterations]{od_add_issue_iterations()}},
 \code{\link[=od_create_issue]{od_create_issue()}},
+\code{\link[=od_edit_issue_comment]{od_edit_issue_comment()}},
+\code{\link[=od_ensure_issue_branch]{od_ensure_issue_branch()}},
 \code{\link[=od_get_board]{od_get_board()}},
 \code{\link[=od_get_issue]{od_get_issue()}},
 \code{\link[=od_get_issue_comments]{od_get_issue_comments()}},
+\code{\link[=od_get_issue_field_specs]{od_get_issue_field_specs()}},
 \code{\link[=od_get_issue_fields]{od_get_issue_fields()}},
+\code{\link[=od_get_issue_link_names]{od_get_issue_link_names()}},
 \code{\link[=od_get_issue_pull_requests]{od_get_issue_pull_requests()}},
 \code{\link[=od_get_iteration]{od_get_iteration()}},
+\code{\link[=od_issue_set_confidential]{od_issue_set_confidential()}},
 \code{\link[=od_issue_set_description]{od_issue_set_description()}},
 \code{\link[=od_issue_set_fields]{od_issue_set_fields()}},
+\code{\link[=od_issue_set_iterations]{od_issue_set_iterations()}},
+\code{\link[=od_issue_set_own_estimated_time]{od_issue_set_own_estimated_time()}},
 \code{\link[=od_issue_set_title]{od_issue_set_title()}},
 \code{\link[=od_link_issue_to_pull_request]{od_link_issue_to_pull_request()}},
+\code{\link[=od_link_issues]{od_link_issues()}},
 \code{\link[=od_list_boards]{od_list_boards()}},
 \code{\link[=od_list_iterations]{od_list_iterations()}},
+\code{\link[=od_log_issue_work]{od_log_issue_work()}},
 \code{\link[=od_query_board_issues]{od_query_board_issues()}},
 \code{\link[=od_query_issues]{od_query_issues()}},
 \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}},
 \code{\link[=od_resolve_iteration_ids]{od_resolve_iteration_ids()}},
-\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}}
+\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}},
+\code{\link[=od_unlink_issues]{od_unlink_issues()}}
 }
 \concept{issues}

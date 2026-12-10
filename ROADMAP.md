@@ -54,11 +54,11 @@ Tracking matrix and feature list: [`TOD-PARITY.md`](TOD-PARITY.md) (baseline
 tod v4.6.1); tracking issue:
 https://github.com/alexseymer/onedevR/issues/97
 
-- [ ] Phase 5.0: resolver bug and shared helpers (F0–F6)
-- [ ] Phase 5.1: issues (I1–I8)
-- [ ] Phase 5.2: pull requests and code comments (P1–P10)
-- [ ] Phase 5.3: builds and misc reads (B1–B4, M1)
-- [ ] Phase 5.4: local Git commands (L1–L4)
+- [x] Phase 5.0: resolver bug and shared helpers (F0–F6)
+- [x] Phase 5.1: issues (I1–I8)
+- [x] Phase 5.2: pull requests and code comments (P1–P10)
+- [x] Phase 5.3: builds and misc reads (B1–B4, M1)
+- [x] Phase 5.4: local Git commands (L1–L4)
 
 ## Settled questions (plan §17)
 
@@ -103,6 +103,8 @@ https://github.com/alexseymer/onedevR/issues/97
 - [x] Live verification of comment posting (2026-11-22, v0.7.2): all five
   probes of `scripts/diagnose-comments.R` succeed once the author is sent;
   all 18 live tests pass locally against the target instance
+- [x] tod feature parity except `tod stack`, number lookup scoped to the
+  connection project, hardening (v0.8.0, 2026-12-10)
 - [x] Playground smoke harness (v0.7.8, 2026-12-08): `scripts/seed-playground.R`,
   `scripts/smoke-exports.R`, npm seed helper, and Cursor skill; artifact root
   listing unwraps directory `children`

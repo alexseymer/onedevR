@@ -27,6 +27,23 @@
   }
 }
 
+#' Write raw bytes to a local file, creating parent directories as needed
+#'
+#' @param raw Raw vector to write.
+#' @param path Destination path.
+#' @return Normalized destination path, invisibly.
+#' @noRd
+.od_write_file <- function(raw, path) {
+  path <- as.character(path)[1]
+  .od_require(path, "path")
+  dir <- dirname(path)
+  if (!dir.exists(dir) && !identical(dir, ".")) {
+    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  }
+  writeBin(raw, path)
+  invisible(normalizePath(path, winslash = "/", mustWork = TRUE))
+}
+
 #' Download a markdown-referenced resource with OneDev auth
 #'
 #' Mirrors `tod download`: fetch an absolute or host-relative URL using the
@@ -56,10 +73,5 @@ od_download <- function(resource_url, path, conn = NULL) {
     conn = conn,
     accept = "*/*"
   )
-  dir <- dirname(path)
-  if (!dir.exists(dir) && !identical(dir, ".")) {
-    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  }
-  writeBin(raw, path)
-  invisible(normalizePath(path, winslash = "/", mustWork = TRUE))
+  .od_write_file(raw, path)
 }

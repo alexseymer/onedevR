@@ -39,6 +39,9 @@
 }
 
 .od_prepare_request <- function(method, url, conn, accept = "application/json") {
+  if (!identical(toupper(method), "GET")) {
+    .od_cache_drop()
+  }
   req <- httr2::request(url)
   req <- httr2::req_method(req, method)
   req <- httr2::req_headers(req, Accept = accept)
@@ -57,6 +60,12 @@
     )
   }
 
+  ca_file <- .od_validate_ca_file(conn$ca_file %||% "", context = ".od_prepare_request()")
+  if (nzchar(ca_file)) {
+    # as tod: in addition to the system bundle
+    req <- httr2::req_options(req, cainfo = .od_ca_bundle(ca_file))
+  }
+
   if (isTRUE(conn$insecure_ssl)) {
     .od_warn_insecure_once()
     req <- httr2::req_options(req, ssl_verifypeer = 0L, ssl_verifyhost = 0L)
@@ -71,7 +80,9 @@
     return(NULL)
   }
   tryCatch(
-    jsonlite::fromJSON(txt, simplifyVector = FALSE),
+    # parse_json(), not fromJSON(): fromJSON() would read a plain-text reply
+    # that looks like a file name or URL
+    jsonlite::parse_json(txt, simplifyVector = FALSE),
     error = function(e) txt
   )
 }
@@ -181,9 +192,14 @@
 #' with `Content-Type: application/json`.
 #'
 #' @param x {character} Text to send as is.
+#' @param type {character} `Content-Type` of the request.
 #' @noRd
-.od_raw_text <- function(x) {
-  structure(as.character(x)[1], class = "od_raw_text")
+.od_raw_text <- function(x, type = "application/json") {
+  structure(as.character(x)[1], class = "od_raw_text", content_type = type)
+}
+
+.od_content_type <- function(body) {
+  attr(body, "content_type", exact = TRUE) %||% "application/json"
 }
 
 #' Encode a request body
@@ -196,7 +212,7 @@
 #' @noRd
 .od_encode_body <- function(body) {
   if (inherits(body, "od_raw_text")) {
-    return(charToRaw(enc2utf8(as.character(unclass(body)))))
+    return(charToRaw(enc2utf8(as.vector(unclass(body), "character"))))
   }
   json_body <- jsonlite::toJSON(body, auto_unbox = TRUE, null = "null")
   charToRaw(enc2utf8(as.character(json_body)))
@@ -292,7 +308,7 @@ od_request <- function(method = "GET", endpoint, query = NULL, body = NULL, conn
   }
 
   if (!is.null(body)) {
-    req <- httr2::req_headers(req, "Content-Type" = "application/json")
+    req <- httr2::req_headers(req, "Content-Type" = .od_content_type(body))
     req <- httr2::req_body_raw(req, .od_encode_body(body))
   }
 
@@ -355,7 +371,7 @@ od_request <- function(method = "GET", endpoint, query = NULL, body = NULL, conn
   }
 
   if (!is.null(body)) {
-    req <- httr2::req_headers(req, "Content-Type" = "application/json")
+    req <- httr2::req_headers(req, "Content-Type" = .od_content_type(body))
     req <- httr2::req_body_raw(req, .od_encode_body(body))
   }
 

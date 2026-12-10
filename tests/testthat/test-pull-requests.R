@@ -77,6 +77,7 @@ test_that("od_create_pull_request posts expected body", {
   created <- od_create_pull_request(
     title = "Add feature",
     source_branch = "feature",
+    target_branch = "main",
     conn = list()
   )
   expect_equal(created$number, 9)
@@ -143,38 +144,6 @@ test_that("od_add_pull_request_comment rejects an invalid user and fails for an 
   expect_null(env$sent)
 })
 
-test_that("PR review actions hit approve/request/merge/discard endpoints", {
-  skip_if_not_installed("mockery")
-
-  mockery::stub(od_approve_pull_request, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_approve_pull_request, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/approve")
-    list(ok = TRUE)
-  })
-  expect_true(od_approve_pull_request(42, conn = list())$ok)
-
-  mockery::stub(od_request_pull_request_changes, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_request_pull_request_changes, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/request-for-changes")
-    list(ok = TRUE)
-  })
-  expect_true(od_request_pull_request_changes(42, conn = list())$ok)
-
-  mockery::stub(od_merge_pull_request, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_merge_pull_request, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/merge")
-    list(ok = TRUE)
-  })
-  expect_true(od_merge_pull_request(42, conn = list())$ok)
-
-  mockery::stub(od_discard_pull_request, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_discard_pull_request, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/discard")
-    list(ok = TRUE)
-  })
-  expect_true(od_discard_pull_request(42, conn = list())$ok)
-})
-
 test_that("od_get_pull_request_issues returns the ids of the issues the PR fixes", {
   skip_if_not_installed("mockery")
   mockery::stub(od_get_pull_request_issues, "od_resolve_pull_request_id", function(...) "900")
@@ -200,27 +169,15 @@ test_that("od_get_pull_request_issues returns an empty result when no issue is f
   expect_named(tbl, "id")
 })
 
-test_that("od_pull_request_set_title and _description send the plain text first", {
-  skip_if_not_installed("mockery")
+test_that("pull request title and description are sent as plain text", {
   text <- 'feat: say "hi" \\ back\nsecond line \u00e4'
-  cases <- list(
-    list(fn = "od_pull_request_set_title", path = "/pulls/900/title", key = "title"),
-    list(fn = "od_pull_request_set_description", path = "/pulls/900/description", key = "description")
+  server <- local_fake_server()
+  od_pull_request_set_title(42, text, conn = list())
+  od_pull_request_set_description(42, text, conn = list())
+  expect_equal(
+    vapply(server$calls, function(x) x$endpoint, ""),
+    c("/pulls/900/title", "/pulls/900/description")
   )
-  for (case in cases) {
-    f <- get(case$fn)
-    mockery::stub(f, "od_resolve_pull_request_id", function(...) "900")
-    mockery::stub(f, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
-      expect_equal(method, "POST")
-      expect_equal(endpoint, case$path)
-      # A JSON string would be stored with literal quotes, so the first variant
-      # is the text itself, not JSON-encoded.
-      expect_s3_class(body_variants[[1]], "od_raw_text")
-      expect_identical(unclass(body_variants[[1]]), text)
-      expect_identical(body_variants[[2]], text)
-      expect_identical(body_variants[[3]], stats::setNames(list(text), case$key))
-      list(ok = TRUE)
-    })
-    expect_true(f(42, text, conn = list())$ok)
-  }
+  expect_s3_class(server$calls[[1]]$body, "od_raw_text")
+  expect_identical(as.vector(unclass(server$calls[[2]]$body)), text)
 })

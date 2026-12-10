@@ -4,7 +4,12 @@
 \alias{od_pull_request_set_description}
 \title{Set a pull request description}
 \usage{
-od_pull_request_set_description(pull_request_number, description, conn = NULL)
+od_pull_request_set_description(
+  pull_request_number,
+  description,
+  conn = NULL,
+  attachments = NULL
+)
 }
 \arguments{
 \item{pull_request_number}{{character|numeric} UI number.}
@@ -12,13 +17,21 @@ od_pull_request_set_description(pull_request_number, description, conn = NULL)
 \item{description}{{character} New description (Markdown).}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
 {list} Parsed API response (may be \code{NULL}).
 }
 \description{
-Calls \code{POST /pulls/{requestId}/description}, with the same body order as
-\code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}}.
+Calls \code{POST /pulls/{requestId}/description} with the text unchanged.
+}
+\details{
+With \code{attachments} the request goes to \verb{/~api/tod/edit-pull-request}, whose
+reply may have another shape.
 }
 \examples{
 \dontrun{
@@ -31,11 +44,20 @@ Other pull requests:
 \code{\link[=od_approve_pull_request]{od_approve_pull_request()}},
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}},

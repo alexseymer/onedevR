@@ -55,7 +55,9 @@
     endpoint = endpoint,
     method = toupper(method),
     host = conn_host,
-    query = paste(names(query), query, sep = "=", collapse = "&"),
+    # deparse() keeps values apart: pasting them with "&" let two different
+    # queries share an entry
+    query = paste(deparse(query), collapse = ""),
     body = if (!is.null(body)) {
       paste(jsonlite::toJSON(body, auto_unbox = TRUE, null = "null"))
     } else {
@@ -82,6 +84,9 @@
 #' Configures global cache settings for the onedevR package. Cache stores
 #' GET requests (idempotent operations) and automatically expires entries
 #' based on TTL. Cache is per-connection (different hosts have separate caches).
+#'
+#' Any request that changes data (a `POST` or `DELETE` through this package)
+#' empties the cache. Changes made elsewhere are seen when the entry expires.
 #'
 #' @param ttl_seconds {numeric} Time to live for cache entries in seconds.
 #'   Default: `3600` (1 hour).
@@ -187,6 +192,14 @@ od_clear_cache <- function(pattern = NULL) {
 
 #' Internal: Clear all cached data
 #' @noRd
+# Called before every request that changes data: a cached read would otherwise
+# return the old state. The hit and miss counters are kept.
+.od_cache_drop <- function() {
+  rm(list = ls(.onedevr_cache_env$cache_data), envir = .onedevr_cache_env$cache_data)
+  rm(list = ls(.onedevr_cache_env$cache_metadata), envir = .onedevr_cache_env$cache_metadata)
+  invisible()
+}
+
 .od_cache_clear_all <- function() {
   count <- length(ls(.onedevr_cache_env$cache_data))
   # Clear both environments

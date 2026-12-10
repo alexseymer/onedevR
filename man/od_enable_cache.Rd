@@ -21,6 +21,10 @@ Configures global cache settings for the onedevR package. Cache stores
 GET requests (idempotent operations) and automatically expires entries
 based on TTL. Cache is per-connection (different hosts have separate caches).
 }
+\details{
+Any request that changes data (a \code{POST} or \code{DELETE} through this package)
+empties the cache. Changes made elsewhere are seen when the entry expires.
+}
 \examples{
 \dontrun{
 # Enable cache with default 1-hour TTL

@@ -43,9 +43,11 @@
 
 #' Query OneDev builds
 #'
-#' Not limited to the connection project: this returns the matching builds of the
-#' whole instance. To scope it to one project, add
-#' `'"Project" is "group/name"'` to `query` (verified live).
+#' Not limited to the connection project: with `project = NULL` (the default)
+#' this returns the matching builds of the whole instance. Pass `project`
+#' (path or numeric id) to add `'"Project" is "…"'` (verified live). An
+#' `order by ...` suffix in `query` stays outside any parentheses added for
+#' filters.
 #'
 #' @param query {character} Raw OneDev build query string (see [od_get_query_description()]
 #'   with `kind = "build"`, or `tod build get-query-description`). Example:
@@ -59,13 +61,17 @@
 #' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
 #'   a tibble via [od_as_tibble()]. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
-#'
+#' @param project {character|numeric} Project path or id. Default: `NULL`, the
+#'   connection project; with no project in the connection, the whole instance.
+#' @param all_projects {logical} `TRUE` lists the whole instance that the token
+#'   may see; issue numbers are then not unique. Default: `FALSE`.
 #' @return {tibble|list} A tibble of builds (default), or a list when `as_tibble = FALSE`.
 #' @endpoint GET /builds
 #' @family builds
 #' @examples
 #' \dontrun{
 #' od_query_builds(status = "successful", count = 10L)
+#' od_query_builds(project = "group/my-project", status = "successful")
 #' }
 #' @export
 od_query_builds <- function(
@@ -74,19 +80,15 @@ od_query_builds <- function(
   count = 100L,
   offset = 0L,
   as_tibble = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL,
+  all_projects = FALSE
 ) {
   conn <- .od_conn(conn)
   query <- .od_coerce_string(query)
   status_clause <- .od_build_status_clause(status)
-
-  if (nzchar(status_clause)) {
-    query <- if (nzchar(query)) {
-      paste0("(", query, ") and ", status_clause)
-    } else {
-      status_clause
-    }
-  }
+  project_clause <- .od_list_scope(project, all_projects, "Project", conn)
+  query <- .od_list_query(query, c(status_clause, project_clause))
 
   payload <- .od_get_list(
     "/builds",
