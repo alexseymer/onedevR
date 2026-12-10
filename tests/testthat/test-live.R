@@ -503,6 +503,23 @@ test_that("title and description round-trip unchanged (no literal quotes)", {
   expect_identical(got$description, "batch \"text\"")
 })
 
+test_that("pull request title round-trips unchanged (no literal quotes)", {
+  skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
+  # Writes to a real pull request, but only its current title back again.
+  skip_if(Sys.getenv("ONEDEV_LIVE_ALLOW_WRITES") != "1")
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
+
+  pulls <- od_query_pull_requests(count = 1L, as_tibble = FALSE)
+  skip_if(length(pulls) < 1L, "No pull requests available in project")
+  number <- pulls[[1]]$number
+  # Numbers are looked up in the connection project: use the PR's own.
+  conn <- live_conn(pulls[[1]]$targetProjectId)
+  title <- od_get_pull_request(number, conn = conn)$title
+  od_pull_request_set_title(number, title, conn = conn)
+  expect_identical(od_get_pull_request(number, conn = conn)$title, title)
+})
+
 test_that("number lookup stays inside the connection project", {
   skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
@@ -518,4 +535,3 @@ test_that("number lookup stays inside the connection project", {
 
   expect_error(od_resolve_issue_id(999999999), "was not found")
 })
-

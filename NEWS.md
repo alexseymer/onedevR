@@ -1,5 +1,13 @@
 # onedevr (development)
 
+## New features
+
+* `od_pull_request_set_title()` and `od_pull_request_set_description()` change
+  the title and description of an existing pull request
+  (`POST /pulls/{requestId}/title` and `/description`, listed in the instance's
+  API description). They send the plain text first, as
+  `od_issue_set_title()` does, so the text is stored without literal quotes.
+
 ## Bug fixes
 
 * **Functions that take an issue, build or pull request number could act on an
