@@ -366,6 +366,7 @@ od_discard_pull_request <- function(pull_request_number, conn = NULL) {
 #' }
 #' @export
 od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
+  title <- .od_check_text(title, "title")
   conn <- .od_conn(conn)
   request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
   .od_request_with_variants(
@@ -397,6 +398,7 @@ od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
 #' }
 #' @export
 od_pull_request_set_description <- function(pull_request_number, description, conn = NULL) {
+  description <- .od_check_text(description, "description", allow_empty = TRUE)
   conn <- .od_conn(conn)
   request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
   .od_request_with_variants(

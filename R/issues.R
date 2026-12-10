@@ -222,6 +222,7 @@ od_create_issue <- function(
 #' }
 #' @export
 od_issue_set_title <- function(issue_number, title, conn = NULL) {
+  title <- .od_check_text(title, "title")
   conn <- .od_conn(conn)
   issue_id <- od_resolve_issue_id(issue_number, conn = conn)
   .od_request_with_variants(
@@ -257,6 +258,7 @@ od_issue_set_title <- function(issue_number, title, conn = NULL) {
 #' }
 #' @export
 od_issue_set_description <- function(issue_number, description, conn = NULL) {
+  description <- .od_check_text(description, "description", allow_empty = TRUE)
   conn <- .od_conn(conn)
   issue_id <- od_resolve_issue_id(issue_number, conn = conn)
   .od_request_with_variants(

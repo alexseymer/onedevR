@@ -34,6 +34,10 @@
 #' Strip a leading `#` from a UI issue/build number
 #' @noRd
 .od_strip_hash <- function(x) {
+  # as.character(100000) is "1e+05"
+  if (is.numeric(x)) {
+    x <- format(x[1], scientific = FALSE, trim = TRUE)
+  }
   gsub("^#", "", trimws(as.character(x)[1]), perl = TRUE)
 }
 
@@ -82,4 +86,23 @@
   if (!nzchar(x)) {
     stop(paste0("`", name, "` is required."), call. = FALSE)
   }
+}
+
+#' Check a title or description before it is written to the server
+#'
+#' Without this, `NULL` or `NA` would be sent as the text "NA".
+#'
+#' @param x Value to check.
+#' @param name Argument name for the error message.
+#' @param allow_empty If `TRUE`, `""` is accepted (clears a description).
+#' @return `x` as a single string, otherwise unchanged.
+#' @noRd
+.od_check_text <- function(x, name, allow_empty = FALSE) {
+  if (length(x) != 1L || is.na(x) || (!allow_empty && !nzchar(trimws(x)))) {
+    stop(
+      "`", name, "` must be a single ", if (!allow_empty) "non-empty ", "string.",
+      call. = FALSE
+    )
+  }
+  as.character(x)
 }

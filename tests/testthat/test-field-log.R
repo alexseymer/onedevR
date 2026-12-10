@@ -97,3 +97,28 @@ test_that("an unknown query field gets the invalid-query hint (IsResolved -> 406
     "Invalid query.*od_get_query_description"
   )
 })
+
+test_that("a missing title or description is rejected before any request", {
+  local_mocked_bindings(
+    od_request = function(...) stop("no request expected"),
+    .package = "onedevr"
+  )
+  for (fn in list(od_issue_set_title, od_pull_request_set_title)) {
+    for (bad in list(NULL, NA_character_, character(0), "", "  ", c("a", "b"))) {
+      expect_error(fn(1, bad, conn = list()), "`title` must be")
+    }
+  }
+  for (fn in list(od_issue_set_description, od_pull_request_set_description)) {
+    for (bad in list(NULL, NA_character_, character(0))) {
+      expect_error(fn(1, bad, conn = list()), "`description` must be")
+    }
+  }
+  expect_identical(onedevr:::.od_check_text("", "description", allow_empty = TRUE), "")
+})
+
+test_that("large numbers are not turned into scientific notation", {
+  expect_identical(onedevr:::.od_strip_hash(100000), "100000")
+  expect_identical(onedevr:::.od_strip_hash(145), "145")
+  expect_identical(onedevr:::.od_strip_hash("#145"), "145")
+})
+
