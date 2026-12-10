@@ -11,7 +11,8 @@ od_query_pull_requests(
   offset = 0L,
   as_tibble = NULL,
   conn = NULL,
-  project = NULL
+  project = NULL,
+  all_projects = FALSE
 )
 }
 \arguments{
@@ -30,17 +31,18 @@ a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
 
-\item{project}{{character|numeric} Optional project path or id. Adds
-\code{'"Target Project" is "…"'}. \code{NULL} keeps instance-wide behaviour. Default: \code{NULL}.}
+\item{project}{{character|numeric} Project path or id. Default: \code{NULL}, the
+connection project; with no project in the connection, the whole instance.}
+
+\item{all_projects}{{logical} \code{TRUE} lists the whole instance that the token
+may see; issue numbers are then not unique. Default: \code{FALSE}.}
 }
 \value{
 {tibble|list} A tibble of pull requests (default), or a list when \code{as_tibble = FALSE}.
 }
 \description{
-Not limited to the connection project: with \code{project = NULL} (the default)
-this returns the matching pull requests of the whole instance. Pass
-\code{project} (path or numeric id) to add \code{'"Target Project" is "…"'} (verified
-live). The field \code{"Project"} is rejected with HTTP 500 for pull requests.
+Limited to the connection project unless \code{project} or \code{all_projects} says
+otherwise, as \code{tod} lists the current project.
 An \verb{order by ...} suffix in \code{query} stays outside any parentheses added for
 filters.
 }
@@ -67,6 +69,7 @@ Other pull requests:
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
 \code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
 \code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
 \code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
 \code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},

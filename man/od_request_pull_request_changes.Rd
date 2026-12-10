@@ -57,6 +57,7 @@ Other pull requests:
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
 \code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
 \code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
 \code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
 \code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},

@@ -136,7 +136,8 @@ test_that(".od_prepare_request applies cainfo from ca_file", {
     insecure_ssl = FALSE
   )
   req <- .od_prepare_request("GET", "https://git.example.test/~api/x", conn)
-  expect_equal(req$options$cainfo, ca)
+  # added to the system bundle, as tod does
+  expect_equal(tail(readLines(req$options$cainfo), 3), readLines(ca))
 
   bad <- conn
   bad$ca_file <- file.path(tempdir(), "missing-prepare-ca.pem")

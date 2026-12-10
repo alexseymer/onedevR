@@ -7,7 +7,7 @@ resolve_with <- function(resolver, query_fn, hits, number, conn = list(project_i
       list(id = 42L, path = "group/proj")
     }
   )
-  bindings[[query_fn]] <- function(query, count, offset, as_tibble = NULL, conn = NULL) {
+  bindings[[query_fn]] <- function(query, count, offset, as_tibble = NULL, conn = NULL, ...) {
     seen$queries <- c(seen$queries, query)
     hits
   }

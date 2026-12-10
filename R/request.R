@@ -62,8 +62,8 @@
 
   ca_file <- .od_validate_ca_file(conn$ca_file %||% "", context = ".od_prepare_request()")
   if (nzchar(ca_file)) {
-    # curl cainfo replaces the system bundle (tod appends instead).
-    req <- httr2::req_options(req, cainfo = ca_file)
+    # as tod: in addition to the system bundle
+    req <- httr2::req_options(req, cainfo = .od_ca_bundle(ca_file))
   }
 
   if (isTRUE(conn$insecure_ssl)) {

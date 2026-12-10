@@ -11,7 +11,7 @@ test_that("od_get_issue live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE)
+  issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(issues) < 1L, "No issues available in project")
   issue_number <- issues[[1]]$number
   issue <- od_get_issue(issue_number, conn = live_conn(issues[[1]]$projectId))
@@ -34,7 +34,7 @@ test_that("od_get_issue_fields live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE)
+  issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(issues) < 1L, "No issues available in project")
   fields <- od_get_issue_fields(issues[[1]]$number, conn = live_conn(issues[[1]]$projectId))
   expect_true(is.list(fields))
@@ -45,7 +45,7 @@ test_that("od_query_builds live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  builds <- od_query_builds(count = 5L)
+  builds <- od_query_builds(count = 5L, all_projects = TRUE)
   expect_s3_class(builds, "tbl_df")
 })
 
@@ -54,7 +54,7 @@ test_that("od_query_pull_requests live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  pulls <- od_query_pull_requests(count = 5L)
+  pulls <- od_query_pull_requests(count = 5L, all_projects = TRUE)
   expect_s3_class(pulls, "tbl_df")
 })
 
@@ -63,7 +63,7 @@ test_that("od_get_build live resolve", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
+  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(builds) < 1L, "No builds available in project")
   build <- od_get_build(builds[[1]]$number, conn = live_conn(builds[[1]]$projectId))
   expect_equal(as.character(build$number), as.character(builds[[1]]$number))
@@ -74,7 +74,7 @@ test_that("od_get_pull_request live resolve", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  pulls <- od_query_pull_requests(count = 1L, offset = 0L, as_tibble = FALSE)
+  pulls <- od_query_pull_requests(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(pulls) < 1L, "No pull requests available in project")
   pr <- od_get_pull_request(pulls[[1]]$number, conn = live_conn(pulls[[1]]$targetProjectId))
   expect_equal(as.character(pr$number), as.character(pulls[[1]]$number))
@@ -85,7 +85,7 @@ test_that("od_get_issue_comments live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE)
+  issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(issues) < 1L, "No issues available in project")
   comments <- od_get_issue_comments(issues[[1]]$number, conn = live_conn(issues[[1]]$projectId))
   expect_s3_class(comments, "tbl_df")
@@ -96,7 +96,7 @@ test_that("od_get_build_params and log live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
+  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(builds) < 1L, "No builds available in project")
   conn <- live_conn(builds[[1]]$projectId)
   params <- od_get_build_params(builds[[1]]$number, conn = conn)
@@ -128,7 +128,7 @@ test_that("od_list_build_artifacts live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
+  builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(builds) < 1L, "No builds available in project")
   artifacts <- tryCatch(
     od_list_build_artifacts(builds[[1]]$number, conn = live_conn(builds[[1]]$projectId)),
@@ -159,10 +159,10 @@ test_that("build status keyword live", {
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  builds <- od_query_builds(status = "successful", count = 3L)
+  builds <- od_query_builds(status = "successful", count = 3L, all_projects = TRUE)
   expect_s3_class(builds, "tbl_df")
 
-  pulls <- od_query_pull_requests(status = "open", count = 5L)
+  pulls <- od_query_pull_requests(status = "open", count = 5L, all_projects = TRUE)
   expect_s3_class(pulls, "tbl_df")
 
   desc <- tryCatch(od_get_query_description("build"), error = function(e) NULL)
@@ -181,7 +181,8 @@ test_that("od_stream_query_results live", {
     callback = function(chunk, page, has_more) {
       collected_chunks[[length(collected_chunks) + 1L]] <<- chunk
     },
-    chunk_size = 10L
+    chunk_size = 10L,
+    all_projects = TRUE
   )
 
   expect_true(result$total_count >= 0)
@@ -198,7 +199,8 @@ test_that("od_chunked_foreach live", {
 
   chunks <- od_chunked_foreach(
     od_query_issues,
-    chunk_size = 10L
+    chunk_size = 10L,
+    all_projects = TRUE
   )
 
   expect_true(is.list(chunks))
@@ -217,7 +219,7 @@ test_that("od_stream_build_log and od_write_log_file live: every line reaches th
   # The function returns NULL on success, so an earlier version of this test
   # read success as "not available" and always skipped. Pick a build that has
   # log text and compare with od_get_build_log().
-  builds <- od_query_builds(count = 40L, as_tibble = FALSE)
+  builds <- od_query_builds(count = 40L, as_tibble = FALSE, all_projects = TRUE)
   skip_if(length(builds) < 1L, "No builds available")
   number <- NULL
   for (b in builds) {
@@ -467,13 +469,13 @@ test_that("issue and pull request links live: pulls and fixed-issue-ids answer",
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
   skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
 
-  issues <- od_query_issues(count = 1L)
+  issues <- od_query_issues(count = 1L, all_projects = TRUE)
   skip_if(nrow(issues) < 1L, "No issues available in project")
   expect_no_error(od_get_issue_pull_requests(
     issues$number[[1]], as_tibble = FALSE, conn = live_conn(issues$projectId[[1]])
   ))
 
-  pulls <- od_query_pull_requests(count = 1L)
+  pulls <- od_query_pull_requests(count = 1L, all_projects = TRUE)
   skip_if(nrow(pulls) < 1L, "No pull requests available in project")
   fixed <- od_get_pull_request_issues(pulls$number[[1]], conn = live_conn(pulls$targetProjectId[[1]]))
   expect_s3_class(fixed, "tbl_df")

@@ -249,3 +249,30 @@
   }
   as.character(x)
 }
+
+#' Project clause of a list query: the named project, else the connection
+#' project, else none
+#'
+#' Like `tod`, which lists the current project and everything only outside a
+#' checkout. `all_projects = TRUE` lists the whole instance.
+#' @noRd
+.od_list_scope <- function(project, all_projects, criterion, conn) {
+  if (!isTRUE(all_projects) && !isFALSE(all_projects)) {
+    stop("`all_projects` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (isTRUE(all_projects)) {
+    if (!is.null(project)) {
+      stop("Give either `project` or `all_projects = TRUE`, not both.", call. = FALSE)
+    }
+    return("")
+  }
+  if (!is.null(project)) {
+    return(.od_project_list_clause(project, criterion = criterion, conn = conn))
+  }
+  configured <- nzchar(conn$project_id %||% "") ||
+    nzchar(conn$project_path %||% "") || nzchar(conn$repo_url %||% "")
+  if (!configured) {
+    return("")
+  }
+  paste0('"', criterion, '" is ', .od_quote_query_value(.od_connection_project(conn)$path))
+}

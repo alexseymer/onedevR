@@ -1,3 +1,10 @@
+# These tests are about the request; the target branch default is tested in
+# test-tod-defaults.R.
+local_mocked_bindings(
+  od_get_default_branch = function(project = NULL, conn = NULL) "main",
+  .package = "onedevr"
+)
+
 wave2_conn <- function() {
   list(
     host = "https://git.example.test",

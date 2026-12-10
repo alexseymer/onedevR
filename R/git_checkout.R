@@ -52,8 +52,7 @@
 
 #' Configuration that makes git trust `conn$ca_file` for the connection host
 #'
-#' As in curl, the file replaces the system bundle. The path is made absolute,
-#' as git runs in the directory of the checkout.
+#' As in `tod`, the file is added to the system bundle.
 #'
 #' @noRd
 .od_git_ca_config <- function(conn) {
@@ -62,7 +61,7 @@
     return(list())
   }
   host <- sub("/+$", "", .od_coerce_string(conn$host))
-  list(c(paste0("http.", host, "/.sslCAInfo"), normalizePath(ca_file)))
+  list(c(paste0("http.", host, "/.sslCAInfo"), .od_ca_bundle(ca_file)))
 }
 
 #' Git configuration as environment variables

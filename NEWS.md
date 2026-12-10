@@ -10,16 +10,21 @@ Calls that worked before can now behave differently:
 
 * A number is only found in the connection project, or the project named in the
   reference (#61).
-* `od_query_board_issues()` is limited to one project (`all_projects = TRUE`
-  for the old result).
+* `od_query_issues()`, `od_query_pull_requests()`, `od_query_builds()` and
+  `od_query_board_issues()` list only the connection project when it has one,
+  as `tod` lists the current project. `all_projects = TRUE` lists the whole
+  instance as before.
+* `od_create_pull_request()` targets the default branch of the target project
+  when `target_branch` is not given (before: `"main"`), and takes login names as
+  well as ids for reviewers and assignees.
 * `od_create_pull_request()` returns the pull request (one more request), not
   the internal id. Code that used the result as the internal id needs `$id`;
   functions that take a pull request expect `$number`.
 * `od_connection()` and `od_get_config()` add `https://` to a host without a
   scheme; before, such a host was contacted over plain `http`. For a server
   without TLS, write `http://` in the host.
-* `od_get_config()` now reads `ONEDEV_TRUST_CERTS_FILE`. The file replaces the
-  system CA bundle (`tod` adds to it), and a missing file is an error.
+* `od_get_config()` now reads `ONEDEV_TRUST_CERTS_FILE`, and a missing file is
+  an error.
 * `od_approve_pull_request()` and `od_request_pull_request_changes()` look up
   the latest update through `/~api/tod/*`, which needs a server that offers it.
   `update_id` avoids that lookup.
@@ -38,13 +43,13 @@ Calls that worked before can now behave differently:
 * Issue, build and pull request arguments also accept `"group/project#145"` and
   `"PROJ-145"`, looked up in the named project only (#62).
 * `od_query_issues()`, `od_query_pull_requests()`, and `od_query_builds()` gain
-  a `project = NULL` argument that scopes the list (`"Project" is "…"` for
-  issues and builds; `"Target Project" is "…"` for pull requests). `NULL` keeps
-  the previous instance-wide behaviour (#63).
+  `project` and `all_projects` arguments (#63).
+* New `od_pull_request_set_assignees()` sets the complete list of assignees, as
+  `tod pr edit --assignee` does.
 * `od_get_server_version()` returns the OneDev server version (#64).
 * `od_connection(ca_file = )` and `od_get_config()` (`ONEDEV_TRUST_CERTS_FILE`)
-  apply a custom CA PEM via curl `cainfo`. Prefer this over `insecure_ssl`
-  (#67).
+  trust the certificates of a PEM file in addition to the system ones, as `tod`
+  does, also for Git. Prefer this over `insecure_ssl` (#67).
 * `od_create_issue()` gains `project`, `confidential` and `own_estimated_time`
   (#68). Time tracking needs a OneDev subscription and is not verified live.
 * New setters `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()`

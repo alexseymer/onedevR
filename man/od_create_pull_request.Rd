@@ -7,7 +7,7 @@
 od_create_pull_request(
   title,
   source_branch,
-  target_branch = "main",
+  target_branch = NULL,
   description = "",
   source_project = NULL,
   target_project = NULL,
@@ -24,7 +24,8 @@ od_create_pull_request(
 
 \item{source_branch}{{character} Source branch name.}
 
-\item{target_branch}{{character} Target branch name (default \code{"main"}). Default: \code{"main"}.}
+\item{target_branch}{{character} Target branch. Default: \code{NULL}, the default
+branch of the target project, as in \code{tod}.}
 
 \item{description}{{character} Optional Markdown description. Default: \code{""}.}
 
@@ -34,9 +35,11 @@ connection project. Default: \code{NULL}.}
 \item{target_project}{{character} Optional target project path/id; defaults to
 \code{source_project}. Default: \code{NULL}.}
 
-\item{reviewer_ids}{{numeric} Optional numeric user ids. Default: \code{NULL}.}
+\item{reviewer_ids}{{character|numeric} Reviewers: login names or user ids.
+Default: \code{NULL}.}
 
-\item{assignee_ids}{{numeric} Optional numeric user ids. Default: \code{NULL}.}
+\item{assignee_ids}{{character|numeric} Assignees: login names or user ids.
+Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
 
@@ -91,6 +94,7 @@ Other pull requests:
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
 \code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
 \code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_assignees]{od_pull_request_set_assignees()}},
 \code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
 \code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},

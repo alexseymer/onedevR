@@ -77,6 +77,7 @@ test_that("od_create_pull_request posts expected body", {
   created <- od_create_pull_request(
     title = "Add feature",
     source_branch = "feature",
+    target_branch = "main",
     conn = list()
   )
   expect_equal(created$number, 9)

@@ -154,21 +154,7 @@ od_query_board_issues <- function(
     ""
   }
 
-  # Issue numbers are per project: a board query alone returns issues of the
-  # whole instance, whose numbers would then be read in the connection project.
-  project_clause <- ""
-  if (!isTRUE(all_projects)) {
-    configured <- nzchar(conn$project_id %||% "") ||
-      nzchar(conn$project_path %||% "") || nzchar(conn$repo_url %||% "")
-    if (!is.null(project)) {
-      project_clause <- .od_project_list_clause(project, criterion = "Project", conn = conn)
-    } else if (configured) {
-      project_clause <- paste0(
-        '"Project" is ', .od_quote_query_value(.od_connection_project(conn)$path)
-      )
-    }
-  }
-  query <- .od_list_query(base, c(iter_clause, project_clause))
+  query <- .od_list_query(base, iter_clause)
 
   # Avoid od_query_issues injecting conn$default_issue_state when the board
   # query is empty (match-all / no baseQuery).
@@ -183,6 +169,8 @@ od_query_board_issues <- function(
     count = count,
     offset = offset,
     as_tibble = as_tibble,
-    conn = call_conn
+    conn = call_conn,
+    project = project,
+    all_projects = all_projects
   )
 }
