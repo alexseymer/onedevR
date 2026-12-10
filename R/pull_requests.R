@@ -526,6 +526,7 @@ od_create_pull_request <- function(
 od_add_pull_request_comment <- function(pull_request_number, content, conn = NULL, user = NULL,
                                         attachments = NULL) {
   files <- .od_attachment_files(attachments)
+  content <- .od_check_text(content, "content", allow_empty = TRUE)
   if (length(files)) {
     return(.od_comment_with_attachments(
       "add-pull-request-comment", pull_request_number, "pull request",
@@ -536,7 +537,7 @@ od_add_pull_request_comment <- function(pull_request_number, content, conn = NUL
   request_id <- as.integer(od_resolve_pull_request_id(pull_request_number, conn = conn))
   body <- list(
     requestId = request_id,
-    content = as.character(content)[1]
+    content = content
   )
   user_id <- .od_comment_user_id(user, conn, get_me = od_get_me, whoami = od_whoami, resolve = od_resolve_user_id)
   if (!is.null(user_id) && nzchar(as.character(user_id)[1])) {

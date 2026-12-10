@@ -29,7 +29,7 @@ fast-forwards the local branch, then updates retrieved submodules.
 Nothing is done if the working tree has uncommitted or untracked files, or
 if the local branch has diverged. The access token is handed to git through
 \verb{GIT_CONFIG_*} environment variables (git 2.31 or later); it is not put on a
-command line or stored in the repository.
+command line or stored in the repository. git also gets \code{conn$ca_file}.
 
 \strong{Experimental:} not verified against a live server.
 }

@@ -176,3 +176,130 @@ test_that("a password containing @ is removed from messages completely", {
   )
   expect_equal(.od_git_scrub("http://host.test/a@b"), "http://host.test/a@b")
 })
+
+# --- follow-up items --------------------------------------------------------
+
+# A clone of the server with a pull request from the fork group/fork
+fork_world <- function(env = parent.frame()) {
+  world <- lg$local_git_world(env)
+  fork <- world$new_project("group/fork")
+  other <- file.path(world$root, "forkwork")
+  lg$git(world$root, "clone", "-q", fork, other)
+  lg$git(other, "checkout", "-q", "-b", "feature")
+  head <- lg$commit_file(other, "f.txt", "feature")
+  lg$git(other, "push", "-q", "origin", "feature")
+  lg$pr_server("OPEN", "group/fork", head, env = env)
+  world
+}
+
+repo_state <- function(dir) {
+  list(
+    config = readLines(file.path(dir, ".git", "config")),
+    refs = lg$git(dir, "for-each-ref"),
+    head = lg$git(dir, "symbolic-ref", "HEAD"),
+    fetched = file.exists(file.path(dir, ".git", "FETCH_HEAD"))
+  )
+}
+
+test_that("a fork checkout does not re-point a remote of another host", {
+  world <- fork_world()
+  lg$git(world$work, "remote", "set-url", "origin", "https://github.example.test/group/proj.git")
+  before <- repo_state(world$work)
+
+  expect_error(
+    od_checkout_pull_request(3, world$work, for_write = TRUE, conn = world$conn),
+    "does not point to the configured OneDev server.*Nothing was changed"
+  )
+  expect_equal(repo_state(world$work), before)
+})
+
+test_that("a fork checkout does not re-point a pushurl of another host", {
+  world <- fork_world()
+  lg$git(world$work, "config", "remote.origin.pushurl", "git@github.example.test:group/proj.git")
+  before <- repo_state(world$work)
+
+  expect_error(
+    od_checkout_pull_request(3, world$work, for_write = TRUE, conn = world$conn),
+    "does not point to the configured OneDev server"
+  )
+  expect_equal(repo_state(world$work), before)
+
+  server_url <- paste0(lg$ssh_root, "/group/proj")
+  lg$git(world$work, "config", "remote.origin.pushurl", server_url)
+  lg$git(world$work, "config", "--add", "remote.origin.pushurl", server_url)
+  expect_error(
+    od_checkout_pull_request(3, world$work, for_write = TRUE, conn = world$conn),
+    "several push URLs"
+  )
+})
+
+test_that("a fork checkout re-points pushurl together with the remote", {
+  world <- fork_world()
+  lg$git(world$work, "config", "remote.origin.pushurl", paste0(lg$ssh_root, "/group/proj"))
+
+  suppressMessages(
+    od_checkout_pull_request(3, world$work, for_write = TRUE, conn = world$conn)
+  )
+  expect_equal(
+    lg$git(world$work, "config", "--get-all", "remote.origin.pushurl"),
+    paste0(lg$ssh_root, "/group/fork")
+  )
+  expect_equal(
+    lg$git(world$work, "remote", "get-url", "origin"),
+    paste0(lg$ssh_root, "/group/fork.git")
+  )
+})
+
+test_that("git is told to trust the CA file of the connection", {
+  skip_if(!nzchar(Sys.which("git")), "git not available")
+  withr::local_envvar(GIT_CONFIG_COUNT = NA, GIT_SSL_CAINFO = NA)
+  dir <- withr::local_tempdir()
+  writeLines("certificate", file.path(dir, "ca.pem"))
+  conn <- list(host = lg$host, token = lg$token, ca_file = "ca.pem")
+  repo <- withr::local_tempdir()
+
+  withr::with_dir(dir, env <- .od_git_auth_env(conn))
+  lookup <- function(url) {
+    .od_git(
+      c("config", "--get-urlmatch", "http.sslCAInfo", url), repo,
+      env = env, check = FALSE
+    )$out
+  }
+  lg$git(repo, "init", "-q")
+  expect_equal(lookup(paste0(lg$host, "/group/proj")), normalizePath(file.path(dir, "ca.pem")))
+  expect_equal(lookup("https://elsewhere.example.test/x"), "")
+
+  conn$ca_file <- file.path(dir, "missing.pem")
+  expect_error(.od_git_auth_env(conn), "CA certificate file not found")
+})
+
+test_that("comment content must be a single string", {
+  server <- local_fake_server()
+  local_mocked_bindings(.od_comment_user_id = function(...) NULL)
+  for (add in list(od_add_issue_comment, od_add_pull_request_comment)) {
+    for (bad in list(c("a", "b"), NA, NA_character_, NULL, character())) {
+      expect_error(add(5, bad, conn = list()), "`content` must be a single string")
+    }
+  }
+  expect_length(server$calls, 0L)
+
+  # As before, empty text is left to the server
+  od_add_issue_comment(5, "", conn = list())
+  od_add_pull_request_comment(5, "", conn = list())
+  expect_equal(lapply(server$calls, function(x) x$body$content), list("", ""))
+})
+
+test_that("attachments must be regular files", {
+  skip_on_os("windows")
+  dir <- withr::local_tempdir()
+  fifo <- file.path(dir, "pipe")
+  skip_if(system2("mkfifo", shQuote(fifo)) != 0L, "mkfifo not available")
+  file <- file.path(dir, "a b'.txt")
+  writeLines("x", file)
+  link <- file.path(dir, "link")
+  file.symlink(file, link)
+
+  expect_error(.od_attachment_files(fifo), "regular file")
+  expect_error(.od_attachment_files("/dev/null"), "regular file")
+  expect_equal(.od_attachment_files(c(file, link)), c(file, link))
+})

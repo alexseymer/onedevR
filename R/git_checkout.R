@@ -35,7 +35,10 @@
   } else {
     paste("Authorization: Bearer", conn$token %||% "")
   }
-  config <- list(c(paste0("http.", host, "/.extraHeader"), header))
+  config <- c(
+    list(c(paste0("http.", host, "/.extraHeader"), header)),
+    .od_git_ca_config(conn)
+  )
   if (isTRUE(conn$insecure_ssl)) {
     .od_warn_insecure_once()
     config <- c(config, list(c(paste0("http.", host, "/.sslVerify"), "false")))
@@ -45,6 +48,21 @@
     .od_git_config_env(config),
     list(GIT_TERMINAL_PROMPT = "0", GIT_TRACE_REDACT = "1")
   )
+}
+
+#' Configuration that makes git trust `conn$ca_file` for the connection host
+#'
+#' As in curl, the file replaces the system bundle. The path is made absolute,
+#' as git runs in the directory of the checkout.
+#'
+#' @noRd
+.od_git_ca_config <- function(conn) {
+  ca_file <- .od_validate_ca_file(conn$ca_file %||% "", context = "git")
+  if (!nzchar(ca_file)) {
+    return(list())
+  }
+  host <- sub("/+$", "", .od_coerce_string(conn$host))
+  list(c(paste0("http.", host, "/.sslCAInfo"), normalizePath(ca_file)))
 }
 
 #' Git configuration as environment variables
@@ -183,8 +201,7 @@
 #' (`none`, `merge`, `rebase`) is kept.
 #'
 #' @noRd
-.od_git_submodule_env <- function(dir) {
-  config <- list()
+.od_git_submodule_env <- function(dir, config = list()) {
   for (submodule in .od_git_submodule_names(dir)) {
     key <- paste0("submodule.", submodule$name, ".update")
     mode <- .od_git(c("config", "--get", key), submodule$dir, check = FALSE)$out
@@ -197,10 +214,10 @@
 
 #' Move retrieved submodules to the commits of the current checkout
 #' @noRd
-.od_git_update_submodules <- function(dir) {
+.od_git_update_submodules <- function(dir, conn) {
   done <- .od_git(
     c("submodule", "update", "--recursive"), dir,
-    env = .od_git_submodule_env(dir), check = FALSE
+    env = .od_git_submodule_env(dir, .od_git_ca_config(conn)), check = FALSE
   )
   if (done$status != 0L) {
     stop(
@@ -220,7 +237,7 @@
 #'
 #' @param before_submodules Function run once the branch is checked out.
 #' @noRd
-.od_checkout_fetched <- function(dir, remote, branch, commit,
+.od_checkout_fetched <- function(dir, remote, branch, commit, conn,
                                  before_submodules = function() NULL) {
   checkout <- c("checkout", "--no-overwrite-ignore", "--no-recurse-submodules")
   if (.od_git_has_branch(dir, branch)) {
@@ -234,7 +251,7 @@
   .od_git(c("config", paste0("branch.", branch, ".remote"), remote), dir)
   .od_git(c("config", paste0("branch.", branch, ".merge"), paste0("refs/heads/", branch)), dir)
   before_submodules()
-  .od_git_update_submodules(dir)
+  .od_git_update_submodules(dir, conn)
 }
 
 #' Check out the branch of an issue
@@ -246,7 +263,7 @@
 #' Nothing is done if the working tree has uncommitted or untracked files, or
 #' if the local branch has diverged. The access token is handed to git through
 #' `GIT_CONFIG_*` environment variables (git 2.31 or later); it is not put on a
-#' command line or stored in the repository.
+#' command line or stored in the repository. git also gets `conn$ca_file`.
 #'
 #' **Experimental:** not verified against a live server.
 #'
@@ -309,33 +326,92 @@ od_checkout_issue <- function(issue_number, dir = ".", for_write = FALSE, conn =
   # Again: the working tree may have changed during the fetch
   .od_git_require_clean(dir)
   .od_git_check_fast_forward(dir, branch, commit)
-  .od_checkout_fetched(dir, found$remote, branch, commit)
+  .od_checkout_fetched(dir, found$remote, branch, commit, conn)
   invisible(list(
     project = found$project, remote = found$remote, branch = branch, commit = commit
   ))
 }
 
-#' Point a remote at another project on the same server
+#' Push URLs of a remote, empty unless `pushurl` is configured
+#' @noRd
+.od_git_push_urls <- function(dir, remote) {
+  key <- paste0("remote.", remote, ".pushurl")
+  if (.od_git(c("config", "--get-all", key), dir, check = FALSE)$status != 0L) {
+    return(character())
+  }
+  urls <- .od_git(c("remote", "get-url", "--push", "--all", "--", remote), dir)$out
+  strsplit(urls, "\r?\n")[[1]]
+}
+
+#' Refuse to re-point a remote that is not on the OneDev server
+#'
+#' Rewriting the project path of another host would send later pushes to
+#' whoever owns that path there.
+#'
+#' @noRd
+.od_git_check_repointable <- function(dir, remote, url, conn) {
+  roots <- .od_tod("get-clone-roots", conn = conn)
+  roots <- list(conn$host, roots$http, roots$ssh)
+  push <- .od_git_push_urls(dir, remote)
+  if (length(push) > 1L) {
+    stop(
+      "Git remote '", remote, "' has several push URLs, so it cannot be ",
+      "re-pointed to the source project of the pull request. Nothing was changed.",
+      call. = FALSE
+    )
+  }
+  for (candidate in c(url, push)) {
+    if (!.od_git_url_matches(candidate, roots)) {
+      stop(
+        "Git remote '", remote, "' does not point to the configured OneDev ",
+        "server (", .od_git_scrub(candidate, .od_git_secrets(conn)), "), so it ",
+        "is not re-pointed to the source project of the pull request. ",
+        "Nothing was changed.",
+        call. = FALSE
+      )
+    }
+  }
+  invisible()
+}
+
+#' The URL of the same server for another project
 #'
 #' Credentials in the old URL are kept, unless they are the access token or
 #' password of the connection: those would be on the command line of
 #' `git remote set-url`.
 #'
 #' @noRd
-.od_git_switch_remote <- function(dir, remote, url, project, conn) {
+.od_git_other_project_url <- function(url, project, conn) {
   parts <- .od_git_url_parts(url)
   secret <- any(vapply(
     .od_git_secrets(conn), grepl, logical(1), x = parts$authority, fixed = TRUE
   ))
-  new_url <- paste0(
+  paste0(
     parts$scheme, if (secret) parts$host else parts$authority, "/", project,
     if (grepl("\\.git/?$", url)) ".git"
   )
-  if (!identical(new_url, url)) {
-    .od_git(
-      c("remote", "set-url", "--", remote, new_url), dir,
-      secrets = .od_git_secrets(conn)
-    )
+}
+
+#' Point a remote, and its `pushurl` if set, at another project
+#' @noRd
+.od_git_switch_remote <- function(dir, remote, url, project, conn) {
+  push <- .od_git_push_urls(dir, remote)
+  changed <- FALSE
+  set_url <- function(old, option = character()) {
+    new <- .od_git_other_project_url(old, project, conn)
+    if (!identical(new, old)) {
+      .od_git(
+        c("remote", "set-url", option, "--", remote, new), dir,
+        secrets = .od_git_secrets(conn)
+      )
+      changed <<- TRUE
+    }
+  }
+  set_url(url)
+  if (length(push) == 1L) {
+    set_url(push, "--push")
+  }
+  if (changed) {
     message("Git remote '", remote, "' now points to project '", project, "'.")
   }
   invisible()
@@ -349,7 +425,9 @@ od_checkout_issue <- function(issue_number, dir = ".", for_write = FALSE, conn =
 #' HEAD is detached at that commit. With `for_write`, the source branch is
 #' checked out, and for a pull request from a fork the git remote is re-pointed
 #' to the source project (reported with a message) so that `git push` updates
-#' the pull request.
+#' the pull request. A configured `pushurl` is re-pointed too. This is refused,
+#' with nothing changed, unless the URLs of the remote point to the OneDev server
+#' (connection host or clone roots).
 #'
 #' Safety and authentication are as for [od_checkout_issue()].
 #'
@@ -404,6 +482,10 @@ od_checkout_pull_request <- function(pull_request_number, dir = ".", for_write =
   }
   branch <- if (use_branch) .od_git_check_branch(pr$sourceBranch, dir) else NA_character_
   commit <- .od_git_check_hash(pr$headCommitHash)
+  switch_remote <- isTRUE(for_write) && !identical(project, source)
+  if (switch_remote) {
+    .od_git_check_repointable(dir, found$remote, found$url, conn)
+  }
 
   fetch_from <- if (isTRUE(for_write)) source else target
   .od_git_remote_call(
@@ -414,9 +496,8 @@ od_checkout_pull_request <- function(pull_request_number, dir = ".", for_write =
   .od_git_require_clean(dir)
   if (use_branch) {
     .od_git_check_fast_forward(dir, branch, commit)
-    switch_remote <- isTRUE(for_write) && !identical(project, source)
     # Only after the checkout, so that a failed one leaves the remote alone
-    .od_checkout_fetched(dir, found$remote, branch, commit, function() {
+    .od_checkout_fetched(dir, found$remote, branch, commit, conn, function() {
       if (switch_remote) {
         .od_git_switch_remote(dir, found$remote, found$url, source, conn)
       }
@@ -432,7 +513,7 @@ od_checkout_pull_request <- function(pull_request_number, dir = ".", for_write =
       ),
       dir
     )
-    .od_git_update_submodules(dir)
+    .od_git_update_submodules(dir, conn)
   }
   invisible(list(project = project, remote = found$remote, branch = branch, commit = commit))
 }
