@@ -109,7 +109,7 @@ test_that("references are parsed", {
   expect_equal(ref("PROJ-7")$key, "PROJ")
   expect_equal(ref("PROJ-7")$number, "7")
   expect_error(ref("PROJ-"), "must look like")
-  expect_error(ref(NA), "must look like")
+  expect_error(ref(NA), "single number")
 })
 
 test_that("path#n is looked up in that project and checked against it", {
@@ -139,6 +139,12 @@ test_that("KEY-n only accepts a hit whose project has that key", {
   expect_equal(od_resolve_issue_id("proj-5", conn = list()), "7")
   hit_key <- "OTHER"
   expect_error(od_resolve_issue_id("PROJ-5", conn = list()), "was not found in the project with key")
+})
+
+test_that("an item object or a vector is not read as a number", {
+  expect_error(od_resolve_pull_request_id(list(id = 36L), conn = list()), "single number")
+  expect_error(od_resolve_issue_id(c(1, 2), conn = list()), "single number")
+  expect_error(od_get_build(list(id = 5), conn = list(), use_internal_id = TRUE), "single number")
 })
 
 test_that("od_resolve_project_path uses conn fields", {

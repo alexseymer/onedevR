@@ -1,6 +1,7 @@
 #' Coerce a build/PR reference for tod query parameters
 #' @noRd
 .od_tod_reference <- function(x, name) {
+  .od_check_scalar(x, name)
   ref <- if (is.numeric(x)) {
     format(x[1], scientific = FALSE, trim = TRUE)
   } else {

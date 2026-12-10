@@ -52,7 +52,18 @@
 #' @param name Argument name for the error message.
 #' @return `x` as a string of digits.
 #' @noRd
+.od_check_scalar <- function(x, label) {
+  if (!is.atomic(x) || length(x) != 1L || is.na(x)) {
+    stop(
+      "The ", label, " reference must be a single number or string.",
+      call. = FALSE
+    )
+  }
+  invisible(x)
+}
+
 .od_check_id <- function(x, name) {
+  .od_check_scalar(x, name)
   x <- .od_strip_hash(x)
   if (!grepl("^[0-9]+$", x)) {
     stop("`", name, "` must be a numeric id.", call. = FALSE)

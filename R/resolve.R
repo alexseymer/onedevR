@@ -29,6 +29,8 @@
 #' @return List with `number` and at most one of `path` and `key`.
 #' @noRd
 .od_ref <- function(x, label = "item") {
+  # as.character() would take the first element of list(id = 36) as the number
+  .od_check_scalar(x, label)
   text <- .od_strip_hash(x)
   if (grepl("^[0-9]+$", text)) {
     return(list(number = text, path = NULL, key = NULL))
