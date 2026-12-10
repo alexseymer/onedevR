@@ -43,6 +43,32 @@
   (#88).
 * New `od_get_build_changes_since_success()` (#89).
 * New `od_get_build_spec_schema()` and `od_check_build_spec()` (#90).
+* New `od_pull_request_add_label()`, `od_pull_request_remove_label()`,
+  `od_pull_request_set_merge_strategy()` and `od_pull_request_set_auto_merge()`
+  (#79). Experimental; not verified live.
+* `od_create_pull_request()` gains `labels` and `merge_strategy` (#80).
+  Experimental; not verified live.
+* `attachments` (local files, like `tod --attach`) for `od_create_issue()`,
+  `od_create_pull_request()`, `od_issue_set_description()`,
+  `od_pull_request_set_description()`, `od_add_issue_comment()`,
+  `od_add_pull_request_comment()`, `od_edit_issue_comment()`,
+  `od_edit_pull_request_comment()`, `od_approve_pull_request()`,
+  `od_request_pull_request_changes()`, `od_add_pull_request_code_comment()`,
+  `od_reply_code_comment()`, `od_resolve_code_comment()` and
+  `od_unresolve_code_comment()` (#66). Experimental; not verified live. With
+  `attachments` the request goes to `/~api/tod/*`; comments then do not accept
+  `user`, `od_create_issue()` does not accept `own_estimated_time`, and replies
+  may have another shape.
+* `od_get_current_project()` and `od_get_git_remote()` infer the OneDev project
+  and remote from a Git checkout, like `tod project current` and `tod remote`
+  (`GET /~api/tod/get-clone-roots`) (#91).
+* `od_get_current_issue_number()` and `od_get_current_pull_request_number()`
+  read the current issue or pull request from the checked-out branch (#92).
+* `od_checkout_issue()` and `od_checkout_pull_request()` check out an issue
+  branch or pull request without overwriting local work
+  (`/~api/tod/get-issue`, `ensure-issue-branch`, `get-pull-request`) (#93).
+* `od_run_job_local()` runs a job against uncommitted changes, like
+  `tod build run --local` (`POST /~api/tod/run-job`) (#94).
 
 ## Bug fixes
 
@@ -52,6 +78,10 @@
 * `od_batch_create_issues()` with a tibble sent list columns (`fields`,
   `iteration_ids`) wrapped in one list too many, and missing optional values as
   `NA`.
+* `od_create_pull_request()` returned the internal id that `POST /pulls`
+  answers with. Passed on (for example to `od_merge_pull_request()`) it named
+  another pull request. It now returns the pull request itself; if fetching it
+  fails, it warns and returns `list(id = ...)`.
 
 ## Changes
 
