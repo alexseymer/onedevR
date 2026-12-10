@@ -47,7 +47,7 @@ outermost superproject is built. The access token is handed to git as for
 \examples{
 \dontrun{
 build <- od_run_job_local("CI")
-od_get_build_log(build$number)
+od_wait_for_build(build, callback = message)
 }
 }
 \seealso{

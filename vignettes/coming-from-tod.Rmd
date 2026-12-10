@@ -288,7 +288,7 @@ not accept `user`, and `od_create_issue()` does not accept `own_estimated_time`.
 ## Where behaviour still differs
 
 * `od_run_job()` and `od_run_job_local()` return once the build is queued. `tod`
-  streams the log; pass the result to `od_wait_for_build` to follow it. Interrupting it does
+  streams the log; pass the result to `od_wait_for_build()` to follow it. Interrupting it does
   not cancel the build.
 * `tod issue get` includes the custom fields; here call `od_get_issue_fields()`.
   `tod pr get` includes assignees and labels of a pull request; here they are

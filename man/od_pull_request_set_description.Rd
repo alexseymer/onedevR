@@ -6,7 +6,7 @@
 \usage{
 od_pull_request_set_description(
   pull_request_number,
-  description,
+  description = NULL,
   conn = NULL,
   attachments = NULL
 )
@@ -14,7 +14,8 @@ od_pull_request_set_description(
 \arguments{
 \item{pull_request_number}{{character|numeric} UI number.}
 
-\item{description}{{character} New description (Markdown).}
+\item{description}{{character} New description (Markdown). It replaces the old
+one. \code{NULL} (only with \code{attachments}) sends no description. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
 
@@ -31,11 +32,15 @@ Calls \code{POST /pulls/{requestId}/description} with the text unchanged.
 }
 \details{
 With \code{attachments} the request goes to \verb{/~api/tod/edit-pull-request}, whose
-reply may have another shape.
+reply may have another shape. Leave \code{description} out (\code{NULL}) to keep the
+text and have the files appended to it, as \verb{tod pr edit --attach} does. \code{""}
+empties the description.
 }
 \examples{
 \dontrun{
 od_pull_request_set_description(109, "Updated body")
+# Keep the description and append a file
+od_pull_request_set_description(109, attachments = "build.log")
 }
 }
 \seealso{
@@ -46,10 +51,12 @@ Other pull requests:
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
 \code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_assignees]{od_get_pull_request_assignees()}},
 \code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
 \code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_labels]{od_get_pull_request_labels()}},
 \code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},

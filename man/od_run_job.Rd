@@ -55,7 +55,8 @@ Returns the internal build id (numeric). Use \code{\link[=od_get_build]{od_get_b
 }
 \examples{
 \dontrun{
-od_run_job("CI", branch = "main")
+id <- od_run_job("CI", branch = "main")
+od_wait_for_build(id, callback = message, use_internal_id = TRUE)
 }
 }
 \seealso{

@@ -4,12 +4,19 @@
 \alias{od_edit_issue_comment}
 \title{Edit an issue comment}
 \usage{
-od_edit_issue_comment(comment_id, content, conn = NULL, attachments = NULL)
+od_edit_issue_comment(
+  comment_id,
+  content = NULL,
+  conn = NULL,
+  attachments = NULL
+)
 }
 \arguments{
 \item{comment_id}{{character|numeric} Comment id.}
 
-\item{content}{{character} New comment text (Markdown), sent unchanged.}
+\item{content}{{character} New comment text (Markdown), sent unchanged. It
+replaces the old text. \code{NULL} (only with \code{attachments}) sends no text.
+Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
 
@@ -26,13 +33,17 @@ Replaces the text of a comment. The comment id is the \code{id} of an element of
 \code{\link[=od_get_issue_comments]{od_get_issue_comments()}}, not the issue number.
 }
 \details{
-With \code{attachments} the request goes to \verb{/~api/tod/edit-issue-comment}, and
-\code{content} may be \code{""}.
+With \code{attachments} the request goes to \verb{/~api/tod/edit-issue-comment}. Leave
+\code{content} out (\code{NULL}) to keep the text and have the files appended to it, as
+\verb{tod issue edit-comment --attach} does. \code{""} empties the text: only the files
+remain.
 }
 \examples{
 \dontrun{
 id <- od_get_issue_comments(145)$id[1]
 od_edit_issue_comment(id, "Corrected text")
+# Keep the text and append a file
+od_edit_issue_comment(id, attachments = "build.log")
 }
 }
 \seealso{

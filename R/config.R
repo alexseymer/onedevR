@@ -39,7 +39,7 @@
     }
   )
   section <- ""
-  for (line in trimws(sub("^﻿", "", lines))) {
+  for (line in trimws(sub("^\ufeff", "", lines))) {
     if (grepl("^\\[.*\\]", line)) {
       section <- sub("^\\[(.*)\\].*$", "\\1", line)
     } else if (section %in% c("", "DEFAULT") && grepl("^[^#;=:][^=:]*[=:]", line)) {

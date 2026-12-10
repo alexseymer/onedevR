@@ -6,7 +6,7 @@
 \usage{
 od_edit_pull_request_comment(
   comment_id,
-  content,
+  content = NULL,
   conn = NULL,
   attachments = NULL
 )
@@ -14,7 +14,9 @@ od_edit_pull_request_comment(
 \arguments{
 \item{comment_id}{{character|numeric} Comment id.}
 
-\item{content}{{character} New comment text (Markdown), sent unchanged.}
+\item{content}{{character} New comment text (Markdown), sent unchanged. It
+replaces the old text. \code{NULL} (only with \code{attachments}) sends no text.
+Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
 
@@ -31,13 +33,17 @@ Replaces the text of a comment. The comment id is the \code{id} of an element of
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}}, not the pull request number.
 }
 \details{
-With \code{attachments} the request goes to \verb{/~api/tod/edit-pull-request-comment}, and
-\code{content} may be \code{""}.
+With \code{attachments} the request goes to \verb{/~api/tod/edit-pull-request-comment}.
+Leave \code{content} out (\code{NULL}) to keep the text and have the files appended to
+it, as \verb{tod pr edit-comment --attach} does. \code{""} empties the text: only the
+files remain.
 }
 \examples{
 \dontrun{
 id <- od_get_pull_request_comments(1)$id[1]
 od_edit_pull_request_comment(id, "Corrected text")
+# Keep the text and append a file
+od_edit_pull_request_comment(id, attachments = "build.log")
 }
 }
 \seealso{
@@ -47,10 +53,12 @@ Other pull requests:
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_assignees]{od_get_pull_request_assignees()}},
 \code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
 \code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_labels]{od_get_pull_request_labels()}},
 \code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},

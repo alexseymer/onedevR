@@ -6,7 +6,7 @@
 \usage{
 od_issue_set_description(
   issue_number,
-  description,
+  description = NULL,
   conn = NULL,
   attachments = NULL
 )
@@ -14,7 +14,8 @@ od_issue_set_description(
 \arguments{
 \item{issue_number}{{character|numeric} UI number.}
 
-\item{description}{{character} New description (Markdown).}
+\item{description}{{character} New description (Markdown). It replaces the old
+one. \code{NULL} (only with \code{attachments}) sends no description. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
 
@@ -32,11 +33,15 @@ non-ASCII in CLI wrappers.
 }
 \details{
 With \code{attachments} the request goes to \verb{/~api/tod/edit-issue}, whose reply
-may have another shape.
+may have another shape. Leave \code{description} out (\code{NULL}) to keep the text and
+have the files appended to it, as \verb{tod issue edit --attach} does. \code{""} empties
+the description.
 }
 \examples{
 \dontrun{
 od_issue_set_description(145, "Updated body")
+# Keep the description and append a file
+od_issue_set_description(145, attachments = "build.log")
 }
 }
 \seealso{
