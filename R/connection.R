@@ -94,14 +94,14 @@
 #'   that is unset. Default: `NULL`.
 #' @param default_issue_state {character} Optional default for [od_query_issues()] when no
 #'   query/state is given. Default: `NULL`.
+#' @param insecure_ssl {logical} If `TRUE`, skip TLS certificate verification.
+#'   Prefer `ca_file` when possible. Default: `FALSE`.
+#' @param validate {logical} If `TRUE` (default), error when host/credentials are missing. Default: `TRUE`.
 #' @param ca_file {character} Path to a PEM file of extra CA certificates (tod
 #'   `trust-certs-file` / `ONEDEV_TRUST_CERTS_FILE`). Prefer this over
 #'   `insecure_ssl`. Unlike tod (which appends to the system trust store), curl's
 #'   `cainfo` **replaces** the system bundle: put both system and custom certs in
 #'   the file if you still need public CAs. Default: `NULL`.
-#' @param insecure_ssl {logical} If `TRUE`, skip TLS certificate verification.
-#'   Prefer `ca_file` when possible. Default: `FALSE`.
-#' @param validate {logical} If `TRUE` (default), error when host/credentials are missing. Default: `TRUE`.
 #'
 #' @return {list} A named list with connection fields, classed as `od_connection`.
 #'
@@ -134,9 +134,9 @@ od_connection <- function(
   project_id = NULL,
   repo_url = NULL,
   default_issue_state = NULL,
-  ca_file = NULL,
   insecure_ssl = FALSE,
-  validate = TRUE
+  validate = TRUE,
+  ca_file = NULL
 ) {
   host <- .od_normalize_host(.od_coerce_string(host))
   token <- .od_coerce_string(token)

@@ -16,9 +16,9 @@ od_connection(
   project_id = NULL,
   repo_url = NULL,
   default_issue_state = NULL,
-  ca_file = NULL,
   insecure_ssl = FALSE,
-  validate = TRUE
+  validate = TRUE,
+  ca_file = NULL
 )
 
 \method{print}{od_connection}(x, ...)
@@ -48,16 +48,16 @@ that is unset. Default: \code{NULL}.}
 \item{default_issue_state}{{character} Optional default for \code{\link[=od_query_issues]{od_query_issues()}} when no
 query/state is given. Default: \code{NULL}.}
 
+\item{insecure_ssl}{{logical} If \code{TRUE}, skip TLS certificate verification.
+Prefer \code{ca_file} when possible. Default: \code{FALSE}.}
+
+\item{validate}{{logical} If \code{TRUE} (default), error when host/credentials are missing. Default: \code{TRUE}.}
+
 \item{ca_file}{{character} Path to a PEM file of extra CA certificates (tod
 \code{trust-certs-file} / \code{ONEDEV_TRUST_CERTS_FILE}). Prefer this over
 \code{insecure_ssl}. Unlike tod (which appends to the system trust store), curl's
 \code{cainfo} \strong{replaces} the system bundle: put both system and custom certs in
 the file if you still need public CAs. Default: \code{NULL}.}
-
-\item{insecure_ssl}{{logical} If \code{TRUE}, skip TLS certificate verification.
-Prefer \code{ca_file} when possible. Default: \code{FALSE}.}
-
-\item{validate}{{logical} If \code{TRUE} (default), error when host/credentials are missing. Default: \code{TRUE}.}
 
 \item{x, object}{{od_connection} Connection object to print. \code{print()} and
 \code{str()} show the connection with \code{token} and \code{password} masked; use
