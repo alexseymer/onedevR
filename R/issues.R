@@ -348,10 +348,13 @@ od_issue_set_title <- function(issue_number, title, conn = NULL) {
 #' non-ASCII in CLI wrappers.
 #'
 #' With `attachments` the request goes to `/~api/tod/edit-issue`, whose reply
-#' may have another shape.
+#' may have another shape. Leave `description` out (`NULL`) to keep the text and
+#' have the files appended to it, as `tod issue edit --attach` does. `""` empties
+#' the description.
 #'
 #' @param issue_number {character|numeric} UI number.
-#' @param description {character} New description (Markdown).
+#' @param description {character} New description (Markdown). It replaces the old
+#'   one. `NULL` (only with `attachments`) sends no description. Default: `NULL`.
 #' @param conn {list} Connection list. Default: `NULL`.
 #' @param attachments {character} Paths of local files to upload. Place a file with
 #'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
@@ -364,11 +367,15 @@ od_issue_set_title <- function(issue_number, title, conn = NULL) {
 #' @examples
 #' \dontrun{
 #' od_issue_set_description(145, "Updated body")
+#' # Keep the description and append a file
+#' od_issue_set_description(145, attachments = "build.log")
 #' }
 #' @export
-od_issue_set_description <- function(issue_number, description, conn = NULL, attachments = NULL) {
+od_issue_set_description <- function(issue_number, description = NULL, conn = NULL, attachments = NULL) {
   files <- .od_attachment_files(attachments)
-  description <- .od_check_text(description, "description", allow_empty = TRUE)
+  if (!is.null(description) || !length(files)) {
+    description <- .od_check_text(description, "description", allow_empty = TRUE)
+  }
   conn <- .od_conn(conn)
   if (length(files)) {
     return(.od_markdown_post(

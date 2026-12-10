@@ -791,10 +791,13 @@ od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
 #' Calls `POST /pulls/{requestId}/description` with the text unchanged.
 #'
 #' With `attachments` the request goes to `/~api/tod/edit-pull-request`, whose
-#' reply may have another shape.
+#' reply may have another shape. Leave `description` out (`NULL`) to keep the
+#' text and have the files appended to it, as `tod pr edit --attach` does. `""`
+#' empties the description.
 #'
 #' @param pull_request_number {character|numeric} UI number.
-#' @param description {character} New description (Markdown).
+#' @param description {character} New description (Markdown). It replaces the old
+#'   one. `NULL` (only with `attachments`) sends no description. Default: `NULL`.
 #' @param conn {list} Connection list. Default: `NULL`.
 #' @param attachments {character} Paths of local files to upload. Place a file with
 #'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
@@ -807,12 +810,16 @@ od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
 #' @examples
 #' \dontrun{
 #' od_pull_request_set_description(109, "Updated body")
+#' # Keep the description and append a file
+#' od_pull_request_set_description(109, attachments = "build.log")
 #' }
 #' @export
-od_pull_request_set_description <- function(pull_request_number, description, conn = NULL,
+od_pull_request_set_description <- function(pull_request_number, description = NULL, conn = NULL,
                                             attachments = NULL) {
   files <- .od_attachment_files(attachments)
-  description <- .od_check_text(description, "description", allow_empty = TRUE)
+  if (!is.null(description) || !length(files)) {
+    description <- .od_check_text(description, "description", allow_empty = TRUE)
+  }
   conn <- .od_conn(conn)
   if (length(files)) {
     return(.od_markdown_post(
