@@ -1,6 +1,6 @@
-# onedevr (development)
+# onedevr 0.9.0
 
-## Upgrading
+## Upgrading from 0.8.0
 
 * `od_create_pull_request()` without `target_project` now targets the project
   the source project was forked from, as `tod` does, and takes that project's

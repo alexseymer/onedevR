@@ -143,7 +143,7 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 2. **Labels on edit.** [#110](https://github.com/alexseymer/onedevR/issues/110). Add and remove only; check whether
    `tod pr edit --label` replaces the set before adding a setter.
 
-Closed after 0.8.0, on branch `sprint/gaps`: fork target ([#105](https://github.com/alexseymer/onedevR/issues/105)), reading
+Closed in 0.9.0: fork target ([#105](https://github.com/alexseymer/onedevR/issues/105)), reading
 assignees and labels ([#106](https://github.com/alexseymer/onedevR/issues/106)), waiting for a build ([#107](https://github.com/alexseymer/onedevR/issues/107)), appending
 attachments ([#108](https://github.com/alexseymer/onedevR/issues/108)), current branch ([#109](https://github.com/alexseymer/onedevR/issues/109)), tod configuration
 ([#111](https://github.com/alexseymer/onedevR/issues/111)).
