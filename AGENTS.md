@@ -23,7 +23,7 @@ source over inventing OneDev API shapes.
 
 **Project goal — tod parity:** onedevr must cover the full functionality of
 `tod`. [`TOD-PARITY.md`](TOD-PARITY.md) is the command-by-command matrix
-(status, gap, endpoint source) and the ordered backlog. Every change that
+(parity and verification status) with the ordered open gaps. Every change that
 closes or narrows a gap updates its row in the same PR; that is part of the
 Definition of Done.
 
