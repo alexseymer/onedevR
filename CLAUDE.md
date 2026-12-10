@@ -16,9 +16,9 @@ entry, at least one offline test, a `NEWS.md` entry, no new
 
 ## Stack
 
-- R package (`DESCRIPTION`), R 4.6. Runtime deps: `httr2`, `jsonlite`,
-  `rlang`, `tibble`, `vctrs` (fixed dependency budget, enforced by
-  `tests/testthat/test-principles.R`).
+- R package (`DESCRIPTION`), R 4.6. Runtime deps: `curl`, `digest`,
+  `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs` (fixed dependency
+  budget, enforced by `tests/testthat/test-principles.R`).
 - Dev: `testthat`, `mockery`, `withr`, `devtools`, `roxygen2`, `knitr`,
   `rmarkdown`, `pkgdown`.
 - External: a OneDev instance, only for live tests. pkgdown site on

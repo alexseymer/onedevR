@@ -92,8 +92,8 @@ In short:
     Custom classes only for the connection and for errors
     (`od_http_error`).
 4.  **Small is beautiful.** The dependency budget is fixed (`digest`,
-    `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs`). Anything beyond
-    the core is experimental or belongs in its own package.
+    `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs`, `curl`). Anything
+    beyond the core is experimental or belongs in its own package.
 5.  **No captive interface.** Library code never prompts and never
     writes to stdout: data via return values, diagnostics via
     [`message()`](https://rdrr.io/r/base/message.html) and conditions.

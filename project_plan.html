@@ -121,7 +121,7 @@
 <td>Ergebnisse sind Tibbles oder einfache Listen in JSON-Form, keine eigenen Klassen. Ausnahmen sind die Verbindung (<code>od_connection</code>) und Fehlerbedingungen (<code>od_http_error</code>). <code>as_tibble = FALSE</code> liefert das rohe, geparste JSON; <code><a href="reference/od_request.html">od_request()</a></code> ist der Ausweg für alles andere.</td>
 <td>Test „plain data interface“</td>
 </tr><tr><td>Small is beautiful</td>
-<td>Festes Abhängigkeitsbudget: <code>digest</code>, <code>httr2</code>, <code>jsonlite</code>, <code>rlang</code>, <code>tibble</code>, <code>vctrs</code>. Funktionen bleiben kurz. Neues außerhalb des Kerns ist experimentell oder gehört in ein eigenes Paket.</td>
+<td>Festes Abhängigkeitsbudget: <code>curl</code>, <code>digest</code>, <code>httr2</code>, <code>jsonlite</code>, <code>rlang</code>, <code>tibble</code>, <code>vctrs</code>. Funktionen bleiben kurz. Neues außerhalb des Kerns ist experimentell oder gehört in ein eigenes Paket.</td>
 <td>Test „dependency budget“</td>
 </tr><tr><td>Prototyp so früh wie möglich</td>
 <td>Zuerst die einfachste Lösung, die gegen eine echte Instanz funktioniert; ungeprüftes ist als „experimentell“ gekennzeichnet, bis ein Live-Test es belegt.</td>
