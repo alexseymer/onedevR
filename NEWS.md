@@ -1,4 +1,7 @@
-# onedevr (development)
+# onedevr 0.7.9
+
+**Update soon:** earlier versions could read or change an item of another
+project when you named it by number (#61).
 
 ## New features
 
@@ -21,6 +24,11 @@
   intended ones were changed.**
 * A configured `project_id` takes precedence over `project_path` for these
   lookups, as it already does when creating items.
+* The title and description setters for issues and pull requests wrote the text
+  `NA` when given `NULL` or `NA`. Such values, and an empty title, are now
+  rejected before any request.
+* Numbers of 100000 and above given as numeric (`od_get_issue(100000)`) were
+  turned into `1e+05`.
 
 ## Changes
 

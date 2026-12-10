@@ -1,6 +1,6 @@
 Package: onedevr
 Title: Access to the OneDev REST API
-Version: 0.7.8
+Version: 0.7.9
 Authors@R: c(
     person("Alex", "Seymer", email = "alex@seymer.at", role = c("aut", "cre"))
   )

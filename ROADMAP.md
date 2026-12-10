@@ -103,6 +103,8 @@ https://github.com/alexseymer/onedevR/issues/97
 - [x] Live verification of comment posting (2026-11-22, v0.7.2): all five
   probes of `scripts/diagnose-comments.R` succeed once the author is sent;
   all 18 live tests pass locally against the target instance
+- [x] Number lookup scoped to the connection project (v0.7.9, 2026-12-10, #61);
+  pull request title and description setters
 - [x] Playground smoke harness (v0.7.8, 2026-12-08): `scripts/seed-playground.R`,
   `scripts/smoke-exports.R`, npm seed helper, and Cursor skill; artifact root
   listing unwraps directory `children`

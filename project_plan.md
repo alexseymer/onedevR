@@ -1,6 +1,6 @@
 # onedevr — Plan für ein R-Paket (OneDev REST API Client)
 
-**Stand:** 2026-12-08 (Paketversion 0.7.8)  
+**Stand:** 2026-12-10 (Paketversion 0.7.9)  
 **Status:** Phasen 0–4 abgeschlossen, Paket auf GitHub veröffentlicht. Dieses Dokument ist die **Spezifikation** (Ziel, Konventionen, bekannte API-Quirks). **Maßgeblich für den Ist-Stand sind** `R/*.R`, `NAMESPACE`, `DESCRIPTION`, `NEWS.md` und `ROADMAP.md`; Test- und CI-Beispiele in §13–§14 sind Entwurfsvorlagen und können abweichen.  
 **Ziel:** Eigenständiges R-Paket `onedevr` (Display-Name: **onedevR**), analog zu [gitlabr](https://thinkr-open.github.io/gitlabr/), das die OneDev-REST-API kapselt.
 
@@ -177,6 +177,7 @@ Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb m
 | 0.7.6 | PR-Kommentare senden den Autor (`userId`), sonst HTTP 500; Issue/PR-Verknüpfung live mit Daten geprüft; Doku zum Projektbezug der Abfragen |
 | 0.7.7 | Titel und Beschreibung ohne wörtliche Anführungszeichen; Batch-Status-Zählung; Batch, Cache und Streaming live geprüft und aus dem Experimentell-Status; „parallele“ Helfer veraltet |
 | 0.7.8 | Artifact-Root-Listing (`children`); Seed-/Smoke-Skripte und Skill für Live-Export-Coverage; Doku zu `od_query_issues()`-Scope |
+| 0.7.9 | Nummern werden nur noch im Projekt der Verbindung aufgelöst (#61); Titel/Beschreibung von PRs setzbar; `curl` als Abhängigkeit; Ziel tod-Parität (`TOD-PARITY.md`) |
 
 Zusätzlich vorhanden: Batch-Operationen, Parallel/Concurrent-Helfer, Streaming (Build-Logs, Query-Resultate) und optionaler Response-Cache (`R/batch.R`, `R/concurrent.R`, `R/streaming.R`, `R/cache.R`).
 
