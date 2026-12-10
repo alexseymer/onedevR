@@ -65,7 +65,7 @@ tod >= 4.6.1). Source of the command list: tod `cli.md` and `*_commands.go`.
 | `pr create` | `od_create_pull_request()` | partial | no `labels`, `merge_strategy` |
 | `pr get-title-and-description-requirement` | — | missing | |
 | `pr get-commit-message-requirement` | — | missing | |
-| `pr edit` | `od_pull_request_set_title()`, `od_pull_request_set_description()` (branch `feat/pull-request-set-title`) | partial | no assignees, add/remove reviewer, labels, merge strategy, auto-merge (all in REST `/pulls/{id}/…`) |
+| `pr edit` | `od_pull_request_set_title()`, `od_pull_request_set_description()` | partial | no assignees, add/remove reviewer, labels, merge strategy, auto-merge (all in REST `/pulls/{id}/…`) |
 | `pr approve <update-id>` | `od_approve_pull_request()` | partial | no review summary; **suspected bug:** REST path is `/pulls/{updateId}/approve`, onedevr sends the request id |
 | `pr request-changes <update-id>` | `od_request_pull_request_changes()` | partial | same as approve |
 | `pr merge` | `od_merge_pull_request()` | partial | no commit message |
@@ -135,7 +135,7 @@ Implementation plans live in the issues; the tracking issue is
 
 | ID | Issue | Feature | tod | R | Depends on |
 |---|---|---|---|---|---|
-| F0 | [#61](https://github.com/alexseymer/onedevR/issues/61) | Number resolution can return an item from another project | all commands that take `<ref>` | `od_resolve_issue_id()`, `od_resolve_build_id()`, `od_resolve_pull_request_id()` | — |
+| F0 | [#61](https://github.com/alexseymer/onedevR/issues/61) | **done** (PR #98): number resolution could return an item from another project | all commands that take `<ref>` | `od_resolve_issue_id()`, `od_resolve_build_id()`, `od_resolve_pull_request_id()` | — |
 | F1 | [#62](https://github.com/alexseymer/onedevR/issues/62) | Reference parser: accept `n`, `#n`, `project#n`, `KEY-n` everywhere | `<ref>` of `issue`, `pr`, `build` commands | internal `.od_ref()`, `.od_ref_path()` | F0 |
 | F2 | [#63](https://github.com/alexseymer/onedevR/issues/63) | One list-query builder and a `project` argument for issue, PR and build lists | `issue list`, `pr list`, `build list` (`--project --query --offset --count`) | `od_query_issues()`, `od_query_pull_requests()`, `od_query_builds()` gain `project = NULL` | F1 |
 | F3 | [#64](https://github.com/alexseymer/onedevR/issues/64) | Shared transport for `/~api/tod/*` and server compatibility check | `check-version`, `version` | internal `.od_tod()`; exported `od_get_server_version()` | — |
@@ -179,6 +179,5 @@ Build these once and use them everywhere: `.od_ref()` / `.od_ref_id()` /
 
 ## Order
 
-Phase by phase, `F0` first: unscoped number lookups can write to another
-project's item. Until F0 is fixed, run write live tests only against an
-instance without other people's data.
+Phase by phase. `F0` (unscoped number lookups) is done; `F1` builds on it and
+comes next in phase 0. `P1` (#76) is a suspected bug and may be taken early.
