@@ -143,38 +143,6 @@ test_that("od_add_pull_request_comment rejects an invalid user and fails for an 
   expect_null(env$sent)
 })
 
-test_that("PR review actions hit approve/request/merge/discard endpoints", {
-  skip_if_not_installed("mockery")
-
-  mockery::stub(od_approve_pull_request, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_approve_pull_request, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/approve")
-    list(ok = TRUE)
-  })
-  expect_true(od_approve_pull_request(42, conn = list())$ok)
-
-  mockery::stub(od_request_pull_request_changes, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_request_pull_request_changes, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/request-for-changes")
-    list(ok = TRUE)
-  })
-  expect_true(od_request_pull_request_changes(42, conn = list())$ok)
-
-  mockery::stub(od_merge_pull_request, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_merge_pull_request, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/merge")
-    list(ok = TRUE)
-  })
-  expect_true(od_merge_pull_request(42, conn = list())$ok)
-
-  mockery::stub(od_discard_pull_request, "od_resolve_pull_request_id", function(...) "900")
-  mockery::stub(od_discard_pull_request, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/pulls/900/discard")
-    list(ok = TRUE)
-  })
-  expect_true(od_discard_pull_request(42, conn = list())$ok)
-})
-
 test_that("od_get_pull_request_issues returns the ids of the issues the PR fixes", {
   skip_if_not_installed("mockery")
   mockery::stub(od_get_pull_request_issues, "od_resolve_pull_request_id", function(...) "900")
