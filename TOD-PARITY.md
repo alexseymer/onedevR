@@ -137,24 +137,24 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 
 ## Open gaps
 
-In the suggested order. Each should get an issue before work starts.
+In the suggested order.
 
-1. **Time estimates.** tod takes hours, with fractions. onedevr takes a whole
+1. **Time estimates.** [#104](https://github.com/alexseymer/onedevR/issues/104). tod takes hours, with fractions. onedevr takes a whole
    number and sends it unchanged to the REST API, which probably counts in
    another unit. Needs a subscription to check.
-2. **Pull request from a fork.** tod targets the project the fork came from;
+2. **Pull request from a fork.** [#105](https://github.com/alexseymer/onedevR/issues/105). tod targets the project the fork came from;
    `od_create_pull_request()` targets the fork.
-3. **Reading a pull request.** Assignees and labels cannot be read.
-4. **Running a job.** No log and no final status; compose with
+3. **Reading a pull request.** [#106](https://github.com/alexseymer/onedevR/issues/106). Assignees and labels cannot be read.
+4. **Running a job.** [#107](https://github.com/alexseymer/onedevR/issues/107). No log and no final status; compose with
    `od_get_build()` and `od_stream_build_log()`, or add a waiting function.
-5. **Attachments without new text.** `tod issue edit --attach` and
+5. **Attachments without new text.** [#108](https://github.com/alexseymer/onedevR/issues/108). `tod issue edit --attach` and
    `edit-comment --attach` append to the existing text. In onedevr, passing `""`
    with `attachments` replaces it (seen in the code, not tried).
-6. **Branch from Git.** Create pull request and the three requirement functions
+6. **Branch from Git.** [#109](https://github.com/alexseymer/onedevR/issues/109). Create pull request and the three requirement functions
    need the branch as an argument.
-7. **Labels on edit.** Add and remove only; check whether `tod pr edit --label`
+7. **Labels on edit.** [#110](https://github.com/alexseymer/onedevR/issues/110). Add and remove only; check whether `tod pr edit --label`
    replaces the set before adding a setter.
-8. **Config.** tod's config file and its environment variable names.
+8. **Config.** [#111](https://github.com/alexseymer/onedevR/issues/111). tod's config file and its environment variable names.
 
 ## Open checks
 
