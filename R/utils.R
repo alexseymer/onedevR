@@ -190,7 +190,15 @@
 #' @return {character} Clause or `""`.
 #' @noRd
 .od_project_list_clause <- function(project, criterion = "Project", conn = NULL) {
-  project <- .od_coerce_string(project)
+  if (!is.null(project) && (length(project) != 1L || is.na(project))) {
+    stop("`project` must be a single project path or id.", call. = FALSE)
+  }
+  # as.character(100000) is "1e+05"
+  project <- if (is.numeric(project)) {
+    .od_strip_hash(project)
+  } else {
+    .od_coerce_string(project)
+  }
   if (!nzchar(project)) {
     return("")
   }
@@ -218,7 +226,7 @@
 #' @return `NULL` invisibly on success (or stops).
 #' @noRd
 .od_require <- function(x, name) {
-  if (!nzchar(x)) {
+  if (isTRUE(is.na(x)) || !nzchar(x)) {
     stop(paste0("`", name, "` is required."), call. = FALSE)
   }
 }

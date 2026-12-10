@@ -46,7 +46,8 @@ od_batch_create_issues <- function(
     n <- nrow(issues)
     specs <- vector("list", n)
     for (i in seq_len(n)) {
-      spec <- as.list(issues[i, , drop = TRUE])
+      # drop = TRUE would lose the name of a one-column table
+      spec <- as.list(issues[i, , drop = FALSE])
       # A list column arrives wrapped in one more list
       spec <- lapply(spec, function(x) {
         if (is.list(x) && length(x) == 1L && is.null(names(x))) x[[1]] else x

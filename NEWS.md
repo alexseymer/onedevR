@@ -4,6 +4,35 @@
 item of another project when you named it by number (#61), and could expose the
 access token (see "Bug fixes").
 
+## Upgrading from 0.7.8
+
+Calls that worked before can now behave differently:
+
+* A number is only found in the connection project, or the project named in the
+  reference (#61).
+* `od_query_board_issues()` is limited to one project (`all_projects = TRUE`
+  for the old result).
+* `od_create_pull_request()` returns the pull request (one more request), not
+  the internal id. Code that used the result as the internal id needs `$id`;
+  functions that take a pull request expect `$number`.
+* `od_connection()` and `od_get_config()` add `https://` to a host without a
+  scheme; before, such a host was contacted over plain `http`. For a server
+  without TLS, write `http://` in the host.
+* `od_get_config()` now reads `ONEDEV_TRUST_CERTS_FILE`. The file replaces the
+  system CA bundle (`tod` adds to it), and a missing file is an error.
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` look up
+  the latest update through `/~api/tod/*`, which needs a server that offers it.
+  `update_id` avoids that lookup.
+* An issue, build or pull request argument must be a single number or reference.
+  A vector (before: its first element was used), a list or a one-cell tibble
+  such as `issues[1, "number"]` is an error; use `issues$number[1]`.
+* `od_create_issue()`, `od_issue_transition_state()`, the title and description
+  setters and the comment functions reject `NA` and vectors instead of sending
+  them. Titles, states and comment text must not be `NULL`; titles and states
+  must not be empty. `fields` must be a named list, not a named vector.
+* Artifact paths with `.` or `..` segments (such as `"./out.log"`) and ids that
+  are not numeric are rejected.
+
 ## New features
 
 * Issue, build and pull request arguments also accept `"group/project#145"` and
@@ -108,6 +137,8 @@ access token (see "Bug fixes").
 * `od_approve_pull_request()` and `od_request_pull_request_changes()` posted to
   the pull request id instead of the update id, which could review another
   revision (#76).
+* `od_batch_create_issues()` with a table that has only a `title` column
+  ignored the titles and created "Issue 1", "Issue 2", and so on.
 * `od_batch_create_issues()` with a tibble sent list columns (`fields`,
   `iteration_ids`) wrapped in one list too many, and missing optional values as
   `NA`.
@@ -151,9 +182,10 @@ access token (see "Bug fixes").
   that looks like a file name or URL is never read.
 * `od_create_issue()` sends only the documented `POST /issues` body
   (`projectId`) and looks up iteration names in the project the issue is
-  created in. `conn` comes after the new arguments: pass it by name (#68).
-* `od_issue_transition_state()` sends only `{state, fields, comment}`; `conn`
-  is now the fifth argument: pass it by name (#70).
+  created in. The new arguments follow `conn`, so positional calls still work
+  (#68).
+* `od_issue_transition_state()` sends only `{state, fields, comment}`. The new
+  arguments follow `conn` (#70).
 * `curl` is now a direct dependency (it was already installed with `httr2`). It
   is needed for multipart attachment uploads (#66); the maintainer decided the
   addition on 2026-12-10.
