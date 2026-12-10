@@ -5,8 +5,8 @@
 #'
 #' With `attachments` the request goes to `/~api/tod/edit-issue-comment`. Leave
 #' `content` out (`NULL`) to keep the text and have the files appended to it, as
-#' `tod issue edit-comment --attach` does. `""` empties the text: only the files
-#' remain.
+#' `tod issue edit-comment --attach` does. `""` does not empty a comment: the
+#' server keeps the old text.
 #'
 #' @param comment_id {character|numeric} Comment id.
 #' @param content {character} New comment text (Markdown), sent unchanged. It
@@ -43,8 +43,8 @@ od_edit_issue_comment <- function(comment_id, content = NULL, conn = NULL, attac
 #'
 #' With `attachments` the request goes to `/~api/tod/edit-pull-request-comment`.
 #' Leave `content` out (`NULL`) to keep the text and have the files appended to
-#' it, as `tod pr edit-comment --attach` does. `""` empties the text: only the
-#' files remain.
+#' it, as `tod pr edit-comment --attach` does. `""` does not empty a comment: the
+#' server keeps the old text.
 #'
 #' @inheritParams od_edit_issue_comment
 #' @return {list} Parsed API response (`NULL` for an empty reply).

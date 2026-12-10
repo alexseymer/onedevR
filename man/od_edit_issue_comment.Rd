@@ -35,8 +35,8 @@ Replaces the text of a comment. The comment id is the \code{id} of an element of
 \details{
 With \code{attachments} the request goes to \verb{/~api/tod/edit-issue-comment}. Leave
 \code{content} out (\code{NULL}) to keep the text and have the files appended to it, as
-\verb{tod issue edit-comment --attach} does. \code{""} empties the text: only the files
-remain.
+\verb{tod issue edit-comment --attach} does. \code{""} does not empty a comment: the
+server keeps the old text.
 }
 \examples{
 \dontrun{

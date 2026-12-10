@@ -293,8 +293,8 @@ not accept `user`, and `od_create_issue()` does not accept `own_estimated_time`.
 * `tod issue get` includes the custom fields; here call `od_get_issue_fields()`.
   `tod pr get` includes assignees and labels of a pull request; here they are
   read separately.
-* To attach files to an existing text, pass the whole text again: `""` with
-  `attachments` replaces it.
+* Editing with `attachments` and no text appends the files, as `tod` does. A
+  description given as `""` is emptied first; a comment keeps its text.
 * onedevr also reads `tod`'s config file and its `ONEDEV_SERVER_URL` and
   `ONEDEV_ACCESS_TOKEN`, after `ONEDEV_HOST`. Unlike `tod`, it never combines the
   server of one of these with the token of another (see `od_get_config()`).

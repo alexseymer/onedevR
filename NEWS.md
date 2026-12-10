@@ -1,14 +1,13 @@
 # onedevr (development)
 
-## Upgrading from 0.8.0
+## Upgrading
 
 * `od_create_pull_request()` without `target_project` now targets the project
   the source project was forked from, as `tod` does, and takes that project's
   default branch. Pass `target_project` to stay inside a fork. `""` or `NA` is
   an error (#105).
-* `od_edit_issue_comment()` and `od_edit_pull_request_comment()`: `""` together
-  with `attachments` now empties the text before the files are added. Leave the
-  text out to append.
+* A description given as `""` with `attachments` empties the text before the
+  files are added. For comments the server keeps the old text either way.
 
 ## New features
 
