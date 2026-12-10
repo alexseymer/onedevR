@@ -38,6 +38,7 @@ od_set_commit_status <- function(
   conn <- .od_conn(conn)
   commit_hash <- .od_coerce_string(commit_hash)
   .od_require(commit_hash, "commit_hash")
+  .od_check_commit(commit_hash)
   state <- .od_coerce_string(state)
   .od_require(state, "state")
   context <- .od_coerce_string(context)
@@ -96,6 +97,7 @@ od_get_commit_statuses <- function(
   conn <- .od_conn(conn)
   commit_hash <- .od_coerce_string(commit_hash)
   .od_require(commit_hash, "commit_hash")
+  .od_check_commit(commit_hash)
 
   project_id <- od_resolve_project_id(project = project, conn = conn)
   payload <- .od_request_unlisted(

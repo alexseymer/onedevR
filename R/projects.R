@@ -48,7 +48,8 @@ od_resolve_project_id <- function(project = NULL, conn = NULL) {
     if (nzchar(conn$project_id %||% "")) {
       return(as.character(conn$project_id))
     }
-    project <- od_resolve_project_path(conn = conn)
+    # the configured path is a path even if it looks like a number
+    return(.od_project_id_from_path(od_resolve_project_path(conn = conn), conn))
   }
 
   project <- .od_coerce_string(project)
@@ -57,6 +58,13 @@ od_resolve_project_id <- function(project = NULL, conn = NULL) {
     return(project)
   }
 
+  .od_project_id_from_path(project, conn)
+}
+
+#' Look up the id of a project path with `GET /projects/ids/{path}`
+#' @noRd
+.od_project_id_from_path <- function(project, conn) {
+  project <- .od_check_segments(.od_coerce_string(project), "project")
   encoded <- paste(vapply(
     strsplit(project, "/", fixed = TRUE)[[1]],
     utils::URLencode, character(1), reserved = TRUE
@@ -260,7 +268,7 @@ od_list_webhooks <- function(project = NULL, as_tibble = NULL, conn = NULL) {
 od_get_webhook <- function(webhook_id, project = NULL, conn = NULL) {
   conn <- .od_conn(conn)
   webhook_id <- .od_coerce_string(webhook_id)
-  .od_require(webhook_id, "webhook_id")
+  webhook_id <- .od_check_id(webhook_id, "webhook_id")
   project_id <- od_resolve_project_id(project = project, conn = conn)
   .od_request_unlisted(
     "GET",
@@ -341,7 +349,7 @@ od_create_webhook <- function(url, events = NULL, project = NULL, conn = NULL) {
 od_delete_webhook <- function(webhook_id, project = NULL, conn = NULL) {
   conn <- .od_conn(conn)
   webhook_id <- .od_coerce_string(webhook_id)
-  .od_require(webhook_id, "webhook_id")
+  webhook_id <- .od_check_id(webhook_id, "webhook_id")
   project_id <- od_resolve_project_id(project = project, conn = conn)
   .od_request_unlisted(
     method = "DELETE",

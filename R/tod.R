@@ -16,6 +16,12 @@
                     conn = NULL, changes_data = FALSE) {
   conn <- .od_conn(conn)
   endpoint <- paste0("/tod/", operation)
+  if (any(lengths(query) > 1L)) {
+    stop("Each tod query parameter must be a single value.", call. = FALSE)
+  }
+  if (is.character(body) && length(body) != 1L) {
+    stop("A tod text body must be a single string.", call. = FALSE)
+  }
   keep <- vapply(query, function(v) length(v) == 1L && !is.na(v) && nzchar(v), logical(1))
   query <- query[keep]
   if (is.character(body)) {

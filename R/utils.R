@@ -18,6 +18,19 @@
   x %in% c("1", "true", "yes", "on")
 }
 
+#' Normalize a configured host
+#'
+#' Without a scheme curl would use plain `http` and send the credentials
+#' unencrypted.
+#' @noRd
+.od_normalize_host <- function(host) {
+  host <- sub("/+$", "", host)
+  if (nzchar(host) && !grepl("://", host, fixed = TRUE)) {
+    host <- paste0("https://", host)
+  }
+  host
+}
+
 #' Derive a OneDev project path from a git remote URL
 #' @noRd
 .od_derive_project_path <- function(repo_url) {
@@ -31,12 +44,38 @@
   trimws(path)
 }
 
+#' Require a numeric id before it becomes part of a request path
+#'
+#' curl resolves `..` in a URL, so any other text could reach another endpoint.
+#'
+#' @param x Id to check.
+#' @param name Argument name for the error message.
+#' @return `x` as a string of digits.
+#' @noRd
+.od_check_id <- function(x, name) {
+  x <- .od_strip_hash(x)
+  if (!grepl("^[0-9]+$", x)) {
+    stop("`", name, "` must be a numeric id.", call. = FALSE)
+  }
+  x
+}
+
+#' Refuse `.` and `..` segments in a slash-separated path
+#' @noRd
+.od_check_segments <- function(x, name) {
+  if (any(strsplit(x, "/", fixed = TRUE)[[1]] %in% c(".", ".."))) {
+    stop("`", name, "` must not contain `.` or `..` segments.", call. = FALSE)
+  }
+  x
+}
+
 #' Strip a leading `#` from a UI issue/build number
 #' @noRd
 .od_strip_hash <- function(x) {
   # as.character(100000) is "1e+05"
   if (is.numeric(x)) {
-    x <- format(x[1], scientific = FALSE, trim = TRUE)
+    # 15 digits: the default 7 would round 1234567.5 to another number
+    x <- format(x[1], scientific = FALSE, trim = TRUE, digits = 15)
   }
   gsub("^#", "", trimws(as.character(x)[1]), perl = TRUE)
 }

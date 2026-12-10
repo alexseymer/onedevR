@@ -64,6 +64,11 @@
 #' @noRd
 .od_resolve_number_id <- function(kind, number, conn, label) {
   ref <- .od_ref(number, label)
+  # A moved or deleted item keeps its old hit in the response cache, so a
+  # number is always resolved against the server.
+  cache_enabled <- .onedevr_cache_env$cache_options$enabled
+  .onedevr_cache_env$cache_options$enabled <- FALSE
+  on.exit(.onedevr_cache_env$cache_options$enabled <- cache_enabled)
   # Pull requests have a source and a target project; the number belongs to
   # the target.
   criterion <- if (kind == "pull") "Target Project" else "Project"
@@ -80,7 +85,7 @@
     project <- if (is.null(ref$path)) {
       .od_connection_project(conn)
     } else {
-      list(id = od_resolve_project_id(project = ref$path, conn = conn), path = ref$path)
+      list(id = .od_project_id_from_path(ref$path, conn), path = ref$path)
     }
     where <- paste0("project '", project$path, "'")
     query <- paste0(
@@ -105,7 +110,11 @@
   items <- .od_normalize_collection(
     search(query = query, count = 2L, offset = 0L, as_tibble = FALSE, conn = conn)
   )
-  items <- Filter(function(x) is.list(x) && belongs(x), items)
+  # The query asks for one number; a reply with another one is not the item.
+  same_number <- function(x) {
+    is.null(x[["number"]]) || isTRUE(as.numeric(x[["number"]]) == as.numeric(ref$number))
+  }
+  items <- Filter(function(x) is.list(x) && same_number(x) && belongs(x), items)
 
   if (length(items) != 1L || is.null(items[[1]]$id)) {
     stop(
@@ -151,7 +160,7 @@
 #' @noRd
 .od_post_value <- function(ref, kind, suffix, value, conn = NULL, array = FALSE) {
   body <- if (isTRUE(array)) {
-    as.list(value)
+    as.list(unname(value))
   } else if (is.character(value)) {
     .od_raw_text(value)
   } else {
@@ -234,7 +243,7 @@ od_resolve_pull_request_id <- function(pull_request_number, conn = NULL) {
 #' @noRd
 .od_resolve_entity_id <- function(number, resolver, use_internal_id = FALSE, conn = NULL) {
   if (isTRUE(use_internal_id)) {
-    .od_strip_hash(number)
+    .od_check_id(number, "internal id")
   } else {
     resolver(number, conn = conn)
   }

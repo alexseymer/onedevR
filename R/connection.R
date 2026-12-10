@@ -107,7 +107,7 @@ od_connection <- function(
   insecure_ssl = FALSE,
   validate = TRUE
 ) {
-  host <- sub("/+$", "", .od_coerce_string(host))
+  host <- .od_normalize_host(.od_coerce_string(host))
   token <- .od_coerce_string(token)
   username <- .od_coerce_string(username)
   password <- .od_coerce_string(password)
@@ -119,7 +119,7 @@ od_connection <- function(
   project_id <- if (is.null(project_id) || !nzchar(as.character(project_id)[1])) {
     ""
   } else {
-    .od_coerce_string(project_id)
+    .od_strip_hash(project_id)
   }
   default_issue_state <- .od_coerce_string(default_issue_state)
   auth_mode <- .od_infer_auth(auth, username, token, password)

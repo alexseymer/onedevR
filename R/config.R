@@ -46,7 +46,7 @@ od_get_config <- function(validate = TRUE) {
   issue_state <- .od_trim_env("ONEDEV_ISSUE_STATE")
   insecure_ssl <- .od_parse_flag(.od_trim_env("ONEDEV_CURL_INSECURE"))
 
-  host <- sub("/+$", "", host)
+  host <- .od_normalize_host(host)
   auth_mode <- .od_infer_auth(auth, username, token, password)
 
   conn <- list(
@@ -62,6 +62,8 @@ od_get_config <- function(validate = TRUE) {
     default_issue_state = issue_state,
     insecure_ssl = insecure_ssl
   )
+  # print() and str() of this class mask the token and password
+  class(conn) <- c("od_connection", "list")
 
   if (isTRUE(validate)) {
     if (!nzchar(conn$host)) {

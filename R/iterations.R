@@ -121,8 +121,24 @@ od_add_issue_iterations <- function(issue_number, iteration_ids, conn = NULL) {
   if (is.null(iteration_ids) || length(iteration_ids) < 1L) {
     stop("`iteration_ids` must contain at least one id.", call. = FALSE)
   }
-  ids <- as.list(od_resolve_iteration_ids(iteration_ids, conn = conn))
   issue_id <- od_resolve_issue_id(issue_number, conn = conn)
+  # Names are looked up where the issue is, which need not be the connection
+  # project.
+  project <- NULL
+  if (!all(grepl("^[0-9]+$", iteration_ids))) {
+    ref <- .od_ref(issue_number, "issue")
+    project <- ref$path
+    if (!is.null(ref$key)) {
+      project <- as.character(
+        od_request("GET", paste0("/issues/", issue_id), conn = conn)$projectId
+      )
+    }
+  }
+  ids <- as.list(if (is.null(project)) {
+    od_resolve_iteration_ids(iteration_ids, conn = conn)
+  } else {
+    od_resolve_iteration_ids(iteration_ids, project = project, conn = conn)
+  })
 
   od_request(
     method = "POST",

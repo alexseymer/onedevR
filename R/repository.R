@@ -4,6 +4,14 @@
   c("PARENTS", "AUTHOR", "COMMITTER", "COMMIT_DATE", "SUBJECT", "BODY")
 }
 
+#' Refuse a commit hash that would change the request path
+#' @noRd
+.od_check_commit <- function(x) {
+  if (!grepl("^[A-Za-z0-9_.-]+$", x) || x %in% c(".", "..")) {
+    stop("`commit_hash` is not a valid commit hash.", call. = FALSE)
+  }
+}
+
 #' Attach repeated `field` query params for commit endpoints
 #' @noRd
 .od_repo_commit_query <- function(query = NULL, count = NULL, fields = NULL) {
@@ -203,6 +211,7 @@ od_get_commit <- function(
   conn <- .od_conn(conn)
   commit_hash <- .od_coerce_string(commit_hash)
   .od_require(commit_hash, "commit_hash")
+  .od_check_commit(commit_hash)
   project_id <- od_resolve_project_id(project = project, conn = conn)
   od_request(
     method = "GET",
