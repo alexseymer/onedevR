@@ -49,18 +49,18 @@ test_that("od_get_issue resolves UI number then GETs internal id", {
   expect_equal(issue$title, "hello")
 })
 
-test_that("od_create_issue uses project id and tries variants", {
+test_that("od_create_issue posts one body with the project id", {
   skip_if_not_installed("mockery")
   mockery::stub(od_create_issue, "od_resolve_project_id", function(project = NULL, conn = NULL) "20")
 
-  mockery::stub(od_create_issue, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
+  mockery::stub(od_create_issue, "od_request", function(method, endpoint, body = NULL, conn = NULL) {
     expect_equal(method, "POST")
     expect_equal(endpoint, "/issues")
-    expect_equal(body_variants[[1]]$projectId, 20L)
-    expect_equal(body_variants[[1]]$title, "API test")
-    expect_equal(body_variants[[1]]$fields$Priority, "Normal")
-    expect_null(body_variants[[1]]$iterationIds)
-    expect_equal(body_variants[[2]]$project$id, 20L)
+    expect_equal(
+      body,
+      list(projectId = 20L, title = "API test", description = "Created from R",
+           fields = list(Priority = "Normal"))
+    )
     list(id = 1, number = 10, title = "API test")
   })
 
@@ -76,9 +76,8 @@ test_that("od_create_issue uses project id and tries variants", {
 test_that("od_create_issue includes iterationIds when given", {
   skip_if_not_installed("mockery")
   mockery::stub(od_create_issue, "od_resolve_project_id", function(...) "20")
-  mockery::stub(od_create_issue, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
-    expect_equal(body_variants[[1]]$iterationIds, list(17L, 18L))
-    expect_equal(body_variants[[2]]$iterationIds, list(17L, 18L))
+  mockery::stub(od_create_issue, "od_request", function(method, endpoint, body = NULL, conn = NULL) {
+    expect_equal(body$iterationIds, list(17L, 18L))
     list(id = 2, number = 11)
   })
 
@@ -93,7 +92,7 @@ test_that("od_create_issue includes iterationIds when given", {
 test_that("od_create_issue fetches the issue when OneDev answers with the internal id", {
   skip_if_not_installed("mockery")
   mockery::stub(od_create_issue, "od_resolve_project_id", function(...) "20")
-  mockery::stub(od_create_issue, ".od_request_with_variants", function(...) 101L)
+  mockery::stub(od_create_issue, "od_request", function(...) 101L)
   fetched <- NULL
   mockery::stub(od_create_issue, "od_get_issue", function(issue_number, conn = NULL, use_internal_id = FALSE) {
     fetched <<- list(id = issue_number, internal = use_internal_id)
@@ -109,7 +108,7 @@ test_that("od_create_issue fetches the issue when OneDev answers with the intern
 test_that("od_create_issue warns and returns the id when fetching the created issue fails", {
   skip_if_not_installed("mockery")
   mockery::stub(od_create_issue, "od_resolve_project_id", function(...) "20")
-  mockery::stub(od_create_issue, ".od_request_with_variants", function(...) 101L)
+  mockery::stub(od_create_issue, "od_request", function(...) 101L)
   mockery::stub(od_create_issue, "od_get_issue", function(...) stop("HTTP 504"))
 
   expect_warning(
@@ -124,7 +123,7 @@ test_that("od_create_issue does not fetch for a response that is not an internal
   mockery::stub(od_create_issue, "od_resolve_project_id", function(...) "20")
   mockery::stub(od_create_issue, "od_get_issue", function(...) stop("must not be called"))
   for (answer in list("", "abc", NA_character_)) {
-    mockery::stub(od_create_issue, ".od_request_with_variants", function(...) answer)
+    mockery::stub(od_create_issue, "od_request", function(...) answer)
     expect_identical(od_create_issue(title = "API test", conn = list()), answer)
   }
 })
@@ -158,27 +157,6 @@ test_that("issue title and description are sent as plain text", {
   # not JSON-encoded: a JSON string would be stored with literal quotes
   expect_s3_class(server$calls[[1]]$body, "od_raw_text")
   expect_identical(as.vector(unclass(server$calls[[2]]$body)), "Updated body")
-})
-
-test_that("od_issue_transition_state tries three body variants", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_issue_transition_state, "od_resolve_issue_id", function(...) "283")
-  mockery::stub(
-    od_issue_transition_state,
-    ".od_request_with_variants",
-    function(method, endpoint, body_variants, conn = NULL) {
-      expect_equal(method, "POST")
-      expect_equal(endpoint, "/issues/283/state-transitions")
-      expect_equal(body_variants[[1]], list(state = "Closed"))
-      expect_equal(body_variants[[2]], list(transition = "Closed"))
-      expect_equal(body_variants[[3]], "Closed")
-      list(ok = TRUE)
-    }
-  )
-  expect_equal(
-    od_issue_transition_state(145, "Closed", conn = list())$ok,
-    TRUE
-  )
 })
 
 test_that("od_issue_set_fields requires named list", {

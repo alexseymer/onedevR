@@ -47,8 +47,13 @@ od_batch_create_issues <- function(
     specs <- vector("list", n)
     for (i in seq_len(n)) {
       spec <- as.list(issues[i, , drop = TRUE])
-      # Flatten empty lists
-      spec <- spec[vapply(spec, function(x) !is.null(x) && length(x) > 0, logical(1))]
+      # A list column arrives wrapped in one more list
+      spec <- lapply(spec, function(x) {
+        if (is.list(x) && length(x) == 1L && is.null(names(x))) x[[1]] else x
+      })
+      # Drop empty lists and missing optional values
+      keep <- vapply(spec, function(x) length(x) > 0 && !(is.atomic(x) && all(is.na(x))), logical(1))
+      spec <- spec[keep | names(spec) == "title"]
       specs[[i]] <- spec
     }
     issues <- specs
