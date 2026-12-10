@@ -42,6 +42,7 @@ od_get_commit_statuses("abc123def456")
 Other repository:
 \code{\link[=od_get_branch]{od_get_branch()}},
 \code{\link[=od_get_commit]{od_get_commit()}},
+\code{\link[=od_get_commit_message_requirement]{od_get_commit_message_requirement()}},
 \code{\link[=od_get_default_branch]{od_get_default_branch()}},
 \code{\link[=od_get_file]{od_get_file()}},
 \code{\link[=od_get_file_text]{od_get_file_text()}},

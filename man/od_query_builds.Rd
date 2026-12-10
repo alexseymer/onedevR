@@ -10,7 +10,8 @@ od_query_builds(
   count = 100L,
   offset = 0L,
   as_tibble = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL
 )
 }
 \arguments{
@@ -31,31 +32,44 @@ with \code{kind = "build"}, or \verb{tod build get-query-description}). Example:
 a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
+
+\item{project}{{character|numeric} Optional project path or id. Adds
+\code{'"Project" is "…"'}. \code{NULL} keeps instance-wide behaviour. Default: \code{NULL}.}
 }
 \value{
 {tibble|list} A tibble of builds (default), or a list when \code{as_tibble = FALSE}.
 }
 \description{
-Not limited to the connection project: this returns the matching builds of the
-whole instance. To scope it to one project, add
-\code{'"Project" is "group/name"'} to \code{query} (verified live).
+Not limited to the connection project: with \code{project = NULL} (the default)
+this returns the matching builds of the whole instance. Pass \code{project}
+(path or numeric id) to add \code{'"Project" is "…"'} (verified live). An
+\verb{order by ...} suffix in \code{query} stays outside any parentheses added for
+filters.
 }
 \examples{
 \dontrun{
 od_query_builds(status = "successful", count = 10L)
+od_query_builds(project = "group/my-project", status = "successful")
 }
 }
 \seealso{
 Other builds:
 \code{\link[=od_cancel_job]{od_cancel_job()}},
+\code{\link[=od_check_build_spec]{od_check_build_spec()}},
 \code{\link[=od_download_build_artifact]{od_download_build_artifact()}},
+\code{\link[=od_download_unit_test_artifact]{od_download_unit_test_artifact()}},
 \code{\link[=od_get_build]{od_get_build()}},
+\code{\link[=od_get_build_changes_since_success]{od_get_build_changes_since_success()}},
+\code{\link[=od_get_build_code_problems]{od_get_build_code_problems()}},
 \code{\link[=od_get_build_log]{od_get_build_log()}},
 \code{\link[=od_get_build_params]{od_get_build_params()}},
+\code{\link[=od_get_build_spec_schema]{od_get_build_spec_schema()}},
+\code{\link[=od_get_build_unit_test_report]{od_get_build_unit_test_report()}},
 \code{\link[=od_list_build_artifacts]{od_list_build_artifacts()}},
 \code{\link[=od_promote_build]{od_promote_build()}},
 \code{\link[=od_rebuild_job]{od_rebuild_job()}},
 \code{\link[=od_resolve_build_id]{od_resolve_build_id()}},
-\code{\link[=od_run_job]{od_run_job()}}
+\code{\link[=od_run_job]{od_run_job()}},
+\code{\link[=od_run_job_local]{od_run_job_local()}}
 }
 \concept{builds}

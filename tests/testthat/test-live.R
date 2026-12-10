@@ -247,7 +247,11 @@ test_that("od_stream_build_log and od_write_log_file live: every line reaches th
   file <- withr::local_tempfile(fileext = ".log")
   meta <- od_write_log_file(number, file, conn = conn)
   expect_equal(meta$line_count, length(expected))
-  expect_equal(readLines(file, warn = FALSE), expected)
+  # Progress lines in a log contain "\r", which readLines() splits: compare
+  # with the same lines written and read the same way.
+  reference <- withr::local_tempfile()
+  writeLines(expected, reference)
+  expect_equal(readLines(file, warn = FALSE), readLines(reference, warn = FALSE))
 })
 
 test_that("batch update and transition live: counts match, no rollback", {

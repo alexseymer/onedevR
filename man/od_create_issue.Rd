@@ -9,7 +9,11 @@ od_create_issue(
   description = "",
   fields = list(),
   iteration_ids = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL,
+  confidential = NULL,
+  own_estimated_time = NULL,
+  attachments = NULL
 )
 }
 \arguments{
@@ -17,12 +21,30 @@ od_create_issue(
 
 \item{description}{{character} Issue description (Markdown). Default: \code{""}.}
 
-\item{fields}{{list} Named list of custom fields (installation-specific). Default: \code{list()}.}
+\item{fields}{{list} Named list of custom fields (installation-specific, see
+\code{\link[=od_get_issue_field_specs]{od_get_issue_field_specs()}}). Give a multi-value field with a single value
+as \code{list("value")} so that it is sent as an array. Default: \code{list()}.}
 
 \item{iteration_ids}{{numeric|character} Optional iteration ids or names (see
-\code{\link[=od_resolve_iteration_ids]{od_resolve_iteration_ids()}}); sent as \code{iterationIds} in the create body. Default: \code{NULL}.}
+\code{\link[=od_resolve_iteration_ids]{od_resolve_iteration_ids()}}); names are looked up in the project the issue
+is created in. Sent as \code{iterationIds}. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
+
+\item{project}{{character} Optional project path or numeric id to create the
+issue in. Default: \code{NULL}, the connection project.}
+
+\item{confidential}{{logical} Optional; \code{TRUE} creates a confidential issue.
+Default: \code{NULL}.}
+
+\item{own_estimated_time}{{numeric} Optional estimated time of this issue
+only, a non-negative whole number; see
+\code{\link[=od_issue_set_own_estimated_time]{od_issue_set_own_estimated_time()}} for the unit. Default: \code{NULL}.}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
 {list} Parsed created issue. If the issue was created but fetching it
@@ -30,40 +52,63 @@ failed, a warning is raised and the result is \verb{list(id = <internal id>)}
 without \code{number}; do not retry the creation in that case.
 }
 \description{
-Tries both common create body shapes (\code{projectId} scalar and
-\code{project = list(id = ...)}) via the internal request-variants helper.
+Posts the documented \code{POST /issues} body with \code{projectId}. Options left at
+\code{NULL} are not sent, so the server applies its defaults. All input is checked
+before the first request.
 }
 \details{
 Pass UTF-8 strings from R. On Windows, \code{cmd.exe} / legacy codepages may
 corrupt non-ASCII characters in CLI wrappers; prefer calling from R
 directly or stick to ASCII in shell-driven scripts.
+
+Time tracking needs a OneDev subscription; without one the server answers
+HTTP 406 (so this part is not verified live).
+
+With \code{attachments} the issue is created through \verb{/~api/tod/create-issue},
+which takes project paths and iteration names (ids are mapped back to names).
+The reply is returned as the server sends it and is not necessarily the issue
+object; a reply that is not an object is returned as \code{list(reply = ...)}.
+\code{own_estimated_time} cannot be combined with \code{attachments}, because \code{tod}
+counts it in another unit. If such a call fails, check on the server before
+retrying, to avoid a duplicate.
 }
 \examples{
 \dontrun{
 od_create_issue(title = "API test", description = "From R")
+od_create_issue("Rotate the key", project = "group/ops", confidential = TRUE)
 }
 }
 \seealso{
 Other issues:
 \code{\link[=od_add_issue_comment]{od_add_issue_comment()}},
 \code{\link[=od_add_issue_iterations]{od_add_issue_iterations()}},
+\code{\link[=od_edit_issue_comment]{od_edit_issue_comment()}},
+\code{\link[=od_ensure_issue_branch]{od_ensure_issue_branch()}},
 \code{\link[=od_get_board]{od_get_board()}},
 \code{\link[=od_get_issue]{od_get_issue()}},
 \code{\link[=od_get_issue_comments]{od_get_issue_comments()}},
+\code{\link[=od_get_issue_field_specs]{od_get_issue_field_specs()}},
 \code{\link[=od_get_issue_fields]{od_get_issue_fields()}},
+\code{\link[=od_get_issue_link_names]{od_get_issue_link_names()}},
 \code{\link[=od_get_issue_pull_requests]{od_get_issue_pull_requests()}},
 \code{\link[=od_get_iteration]{od_get_iteration()}},
+\code{\link[=od_issue_set_confidential]{od_issue_set_confidential()}},
 \code{\link[=od_issue_set_description]{od_issue_set_description()}},
 \code{\link[=od_issue_set_fields]{od_issue_set_fields()}},
+\code{\link[=od_issue_set_iterations]{od_issue_set_iterations()}},
+\code{\link[=od_issue_set_own_estimated_time]{od_issue_set_own_estimated_time()}},
 \code{\link[=od_issue_set_title]{od_issue_set_title()}},
 \code{\link[=od_issue_transition_state]{od_issue_transition_state()}},
 \code{\link[=od_link_issue_to_pull_request]{od_link_issue_to_pull_request()}},
+\code{\link[=od_link_issues]{od_link_issues()}},
 \code{\link[=od_list_boards]{od_list_boards()}},
 \code{\link[=od_list_iterations]{od_list_iterations()}},
+\code{\link[=od_log_issue_work]{od_log_issue_work()}},
 \code{\link[=od_query_board_issues]{od_query_board_issues()}},
 \code{\link[=od_query_issues]{od_query_issues()}},
 \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}},
 \code{\link[=od_resolve_iteration_ids]{od_resolve_iteration_ids()}},
-\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}}
+\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}},
+\code{\link[=od_unlink_issues]{od_unlink_issues()}}
 }
 \concept{issues}

@@ -16,6 +16,7 @@ od_connection(
   project_id = NULL,
   repo_url = NULL,
   default_issue_state = NULL,
+  ca_file = NULL,
   insecure_ssl = FALSE,
   validate = TRUE
 )
@@ -47,7 +48,14 @@ that is unset. Default: \code{NULL}.}
 \item{default_issue_state}{{character} Optional default for \code{\link[=od_query_issues]{od_query_issues()}} when no
 query/state is given. Default: \code{NULL}.}
 
-\item{insecure_ssl}{{logical} If \code{TRUE}, skip TLS certificate verification. Default: \code{FALSE}.}
+\item{ca_file}{{character} Path to a PEM file of extra CA certificates (tod
+\code{trust-certs-file} / \code{ONEDEV_TRUST_CERTS_FILE}). Prefer this over
+\code{insecure_ssl}. Unlike tod (which appends to the system trust store), curl's
+\code{cainfo} \strong{replaces} the system bundle: put both system and custom certs in
+the file if you still need public CAs. Default: \code{NULL}.}
+
+\item{insecure_ssl}{{logical} If \code{TRUE}, skip TLS certificate verification.
+Prefer \code{ca_file} when possible. Default: \code{FALSE}.}
 
 \item{validate}{{logical} If \code{TRUE} (default), error when host/credentials are missing. Default: \code{TRUE}.}
 
@@ -76,7 +84,8 @@ explicitly.
 conn <- od_connection(
   host = "https://git.example.test",
   token = Sys.getenv("ONEDEV_API_TOKEN"),
-  project_path = "group/my-project"
+  project_path = "group/my-project",
+  ca_file = "/path/to/trust-certs.pem"
 )
 od_get_issue(145, conn = conn)
 

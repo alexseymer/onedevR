@@ -100,7 +100,7 @@
 #'   `cainfo` **replaces** the system bundle: put both system and custom certs in
 #'   the file if you still need public CAs. Default: `NULL`.
 #' @param insecure_ssl {logical} If `TRUE`, skip TLS certificate verification.
-#'   Prefer [ca_file] when possible. Default: `FALSE`.
+#'   Prefer `ca_file` when possible. Default: `FALSE`.
 #' @param validate {logical} If `TRUE` (default), error when host/credentials are missing. Default: `TRUE`.
 #'
 #' @return {list} A named list with connection fields, classed as `od_connection`.

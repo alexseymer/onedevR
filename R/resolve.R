@@ -59,7 +59,7 @@
 #' the server answers it with HTTP 406 "Invalid number" (verified live).
 #'
 #' @param kind One of `"issue"`, `"build"`, `"pull"`.
-#' @param number Reference, see [.od_ref()].
+#' @param number Reference, see `.od_ref()`.
 #' @param conn Connection list.
 #' @param label Human label for errors (`"issue"`, `"build"`, ...).
 #' @return Character internal id.
@@ -131,7 +131,7 @@
 
 #' REST path of the item behind a reference
 #'
-#' @param ref Reference, see [.od_ref()].
+#' @param ref Reference, see `.od_ref()`.
 #' @param kind `"issue"`, `"build"` or `"pull"`.
 #' @param suffix Path below the item, e.g. `"/title"`.
 #' @param conn Connection list.
@@ -155,7 +155,7 @@
 #' logicals and numbers as JSON scalars, and with `array = TRUE` the value stays
 #' a JSON array even if it has one element.
 #'
-#' @param ref,kind,suffix,conn See [.od_ref_path()].
+#' @param ref,kind,suffix,conn See `.od_ref_path()`.
 #' @param value Value to send.
 #' @param array Send `value` as a JSON array.
 #' @return Parsed response.

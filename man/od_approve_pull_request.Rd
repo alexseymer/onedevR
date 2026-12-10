@@ -4,22 +4,47 @@
 \alias{od_approve_pull_request}
 \title{Approve a pull request}
 \usage{
-od_approve_pull_request(pull_request_number, conn = NULL)
+od_approve_pull_request(
+  pull_request_number,
+  conn = NULL,
+  summary = NULL,
+  update_id = NULL,
+  attachments = NULL
+)
 }
 \arguments{
-\item{pull_request_number}{{character|numeric} UI number.}
+\item{pull_request_number}{{character|numeric} UI number or reference
+(\code{42}, \code{"#42"}, \code{"group/project#42"}, \code{"PROJ-42"}).}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{summary}{{character} Optional review summary (Markdown). Default: \code{NULL}.}
+
+\item{update_id}{{character|numeric} Optional id of the reviewed update. It
+must belong to this pull request. Default: \code{NULL} (the latest update).}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
 {list} Parsed API response (may be \code{NULL}).
 }
 \description{
-Approve a pull request
+OneDev takes a review for one \emph{update} (revision) of a pull request, not for
+the pull request: the path holds the update id. By default the latest update
+is looked up. To approve exactly the revision you have read, record the
+\code{latestUpdateId} before reading it and pass it as \code{update_id}; otherwise
+commits pushed in the meantime are approved too.
+}
+\details{
+With \code{attachments} the review goes to \verb{/~api/tod/approve-pull-request}
+(for the same update id), and \code{summary} may be \code{""}.
 }
 \examples{
 \dontrun{
-od_approve_pull_request(1)
+od_approve_pull_request(1, summary = "Looks good.")
 }
 }
 \seealso{
@@ -27,12 +52,20 @@ Other pull requests:
 \code{\link[=od_add_pull_request_comment]{od_add_pull_request_comment()}},
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}},

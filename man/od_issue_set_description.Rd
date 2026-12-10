@@ -4,7 +4,12 @@
 \alias{od_issue_set_description}
 \title{Set an issue description}
 \usage{
-od_issue_set_description(issue_number, description, conn = NULL)
+od_issue_set_description(
+  issue_number,
+  description,
+  conn = NULL,
+  attachments = NULL
+)
 }
 \arguments{
 \item{issue_number}{{character|numeric} UI number.}
@@ -12,6 +17,11 @@ od_issue_set_description(issue_number, description, conn = NULL)
 \item{description}{{character} New description (Markdown).}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
 {list} Parsed API response.
@@ -19,6 +29,10 @@ od_issue_set_description(issue_number, description, conn = NULL)
 \description{
 The text is sent unchanged, as for \code{\link[=od_issue_set_title]{od_issue_set_title()}}. Prefer UTF-8 from R; Windows \code{cmd} may mangle
 non-ASCII in CLI wrappers.
+}
+\details{
+With \code{attachments} the request goes to \verb{/~api/tod/edit-issue}, whose reply
+may have another shape.
 }
 \examples{
 \dontrun{
@@ -30,22 +44,32 @@ Other issues:
 \code{\link[=od_add_issue_comment]{od_add_issue_comment()}},
 \code{\link[=od_add_issue_iterations]{od_add_issue_iterations()}},
 \code{\link[=od_create_issue]{od_create_issue()}},
+\code{\link[=od_edit_issue_comment]{od_edit_issue_comment()}},
+\code{\link[=od_ensure_issue_branch]{od_ensure_issue_branch()}},
 \code{\link[=od_get_board]{od_get_board()}},
 \code{\link[=od_get_issue]{od_get_issue()}},
 \code{\link[=od_get_issue_comments]{od_get_issue_comments()}},
+\code{\link[=od_get_issue_field_specs]{od_get_issue_field_specs()}},
 \code{\link[=od_get_issue_fields]{od_get_issue_fields()}},
+\code{\link[=od_get_issue_link_names]{od_get_issue_link_names()}},
 \code{\link[=od_get_issue_pull_requests]{od_get_issue_pull_requests()}},
 \code{\link[=od_get_iteration]{od_get_iteration()}},
+\code{\link[=od_issue_set_confidential]{od_issue_set_confidential()}},
 \code{\link[=od_issue_set_fields]{od_issue_set_fields()}},
+\code{\link[=od_issue_set_iterations]{od_issue_set_iterations()}},
+\code{\link[=od_issue_set_own_estimated_time]{od_issue_set_own_estimated_time()}},
 \code{\link[=od_issue_set_title]{od_issue_set_title()}},
 \code{\link[=od_issue_transition_state]{od_issue_transition_state()}},
 \code{\link[=od_link_issue_to_pull_request]{od_link_issue_to_pull_request()}},
+\code{\link[=od_link_issues]{od_link_issues()}},
 \code{\link[=od_list_boards]{od_list_boards()}},
 \code{\link[=od_list_iterations]{od_list_iterations()}},
+\code{\link[=od_log_issue_work]{od_log_issue_work()}},
 \code{\link[=od_query_board_issues]{od_query_board_issues()}},
 \code{\link[=od_query_issues]{od_query_issues()}},
 \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}},
 \code{\link[=od_resolve_iteration_ids]{od_resolve_iteration_ids()}},
-\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}}
+\code{\link[=od_unlink_issue_from_pull_request]{od_unlink_issue_from_pull_request()}},
+\code{\link[=od_unlink_issues]{od_unlink_issues()}}
 }
 \concept{issues}

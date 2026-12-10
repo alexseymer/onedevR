@@ -10,7 +10,8 @@ od_query_pull_requests(
   count = 100L,
   offset = 0L,
   as_tibble = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL
 )
 }
 \arguments{
@@ -28,19 +29,25 @@ od_query_pull_requests(
 a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
+
+\item{project}{{character|numeric} Optional project path or id. Adds
+\code{'"Target Project" is "…"'}. \code{NULL} keeps instance-wide behaviour. Default: \code{NULL}.}
 }
 \value{
 {tibble|list} A tibble of pull requests (default), or a list when \code{as_tibble = FALSE}.
 }
 \description{
-Not limited to the connection project: this returns the matching pull requests
-of the whole instance. To scope it to one project, add
-\code{'"Target Project" is "group/name"'} (or \code{"Source Project"}) to \code{query}. The
-field \code{"Project"} is rejected with HTTP 500 for pull requests (verified live).
+Not limited to the connection project: with \code{project = NULL} (the default)
+this returns the matching pull requests of the whole instance. Pass
+\code{project} (path or numeric id) to add \code{'"Target Project" is "…"'} (verified
+live). The field \code{"Project"} is rejected with HTTP 500 for pull requests.
+An \verb{order by ...} suffix in \code{query} stays outside any parentheses added for
+filters.
 }
 \examples{
 \dontrun{
 od_query_pull_requests(status = "open", count = 10L)
+od_query_pull_requests(project = "group/my-project", status = "open")
 }
 }
 \seealso{
@@ -49,12 +56,20 @@ Other pull requests:
 \code{\link[=od_approve_pull_request]{od_approve_pull_request()}},
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}},
 \code{\link[=od_resolve_pull_request_id]{od_resolve_pull_request_id()}}

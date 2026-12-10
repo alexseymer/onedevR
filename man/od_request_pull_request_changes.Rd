@@ -4,22 +4,40 @@
 \alias{od_request_pull_request_changes}
 \title{Request changes on a pull request}
 \usage{
-od_request_pull_request_changes(pull_request_number, conn = NULL)
+od_request_pull_request_changes(
+  pull_request_number,
+  conn = NULL,
+  summary = NULL,
+  update_id = NULL,
+  attachments = NULL
+)
 }
 \arguments{
-\item{pull_request_number}{{character|numeric} UI number.}
+\item{pull_request_number}{{character|numeric} UI number or reference
+(\code{42}, \code{"#42"}, \code{"group/project#42"}, \code{"PROJ-42"}).}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{summary}{{character} Optional review summary (Markdown). Default: \code{NULL}.}
+
+\item{update_id}{{character|numeric} Optional id of the reviewed update. It
+must belong to this pull request. Default: \code{NULL} (the latest update).}
+
+\item{attachments}{{character} Paths of local files to upload. Place a file with
+\verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
+exactly as given here; files that are not referenced are appended. Default:
+\code{NULL}.}
 }
 \value{
 {list} Parsed API response (may be \code{NULL}).
 }
 \description{
-Request changes on a pull request
+Like \code{\link[=od_approve_pull_request]{od_approve_pull_request()}}, this applies to one update (revision) of
+the pull request.
 }
 \examples{
 \dontrun{
-od_request_pull_request_changes(1)
+od_request_pull_request_changes(1, summary = "Please add a test.")
 }
 }
 \seealso{
@@ -28,12 +46,20 @@ Other pull requests:
 \code{\link[=od_approve_pull_request]{od_approve_pull_request()}},
 \code{\link[=od_create_pull_request]{od_create_pull_request()}},
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
+\code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
+\code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_add_assignee]{od_pull_request_add_assignee()}},
+\code{\link[=od_pull_request_add_label]{od_pull_request_add_label()}},
+\code{\link[=od_pull_request_set_auto_merge]{od_pull_request_set_auto_merge()}},
 \code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_merge_strategy]{od_pull_request_set_merge_strategy()}},
 \code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_resolve_pull_request_id]{od_resolve_pull_request_id()}}
