@@ -15,7 +15,7 @@ od_resolve_build_id(build_number, conn = NULL)
 {character} Character internal build id.
 }
 \description{
-Same Number-query variants as \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}}.
+Looked up in the connection project, as \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}} does.
 }
 \examples{
 \dontrun{

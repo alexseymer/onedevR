@@ -360,12 +360,12 @@ Issue and build numbers can be qualified with project paths:
 ```r
 # Issue #145 in group/project
 full_ref <- od_query_issues(
-  query = '"Number" is "group/project#145"'
+  query = '"Project" is "group/project" and "Number" is "#145"'
 )
 
 # Multiple builds from different projects
 cross_project <- od_query_builds(
-  query = '("Number" is "project1#100") or ("Number" is "project2#200")'
+  query = '("Project" is "project1" and "Number" is "#100") or ("Project" is "project2" and "Number" is "#200")'
 )
 ```
 

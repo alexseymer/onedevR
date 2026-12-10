@@ -66,6 +66,7 @@ reference:
       - starts_with("od_request_pull")
       - starts_with("od_merge_pull")
       - starts_with("od_discard_pull")
+      - starts_with("od_pull_request_set")
       - od_resolve_pull_request_id
   - title: Projects
     desc: Resolve and inspect OneDev projects.

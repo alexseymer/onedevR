@@ -347,6 +347,70 @@ od_discard_pull_request <- function(pull_request_number, conn = NULL) {
   )
 }
 
+#' Set a pull request title
+#'
+#' Calls `POST /pulls/{requestId}/title`. As for [od_issue_set_title()], the
+#' plain text is sent first, because the endpoint stores the body as it
+#' arrives and a JSON string would keep literal quotes; the JSON forms are
+#' fallbacks for servers that parse the body.
+#'
+#' @param pull_request_number {character|numeric} UI number.
+#' @param title {character} New title.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response (may be `NULL`).
+#' @endpoint POST /pulls/{requestId}/title
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_pull_request_set_title(109, "feat: glow ring for the selected tile")
+#' }
+#' @export
+od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
+  conn <- .od_conn(conn)
+  request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
+  .od_request_with_variants(
+    method = "POST",
+    endpoint = paste0("/pulls/", request_id, "/title"),
+    body_variants = list(
+      .od_raw_text(title),
+      as.character(title)[1],
+      list(title = as.character(title)[1])
+    ),
+    conn = conn
+  )
+}
+
+#' Set a pull request description
+#'
+#' Calls `POST /pulls/{requestId}/description`, with the same body order as
+#' [od_pull_request_set_title()].
+#'
+#' @param pull_request_number {character|numeric} UI number.
+#' @param description {character} New description (Markdown).
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response (may be `NULL`).
+#' @endpoint POST /pulls/{requestId}/description
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_pull_request_set_description(109, "Updated body")
+#' }
+#' @export
+od_pull_request_set_description <- function(pull_request_number, description, conn = NULL) {
+  conn <- .od_conn(conn)
+  request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
+  .od_request_with_variants(
+    method = "POST",
+    endpoint = paste0("/pulls/", request_id, "/description"),
+    body_variants = list(
+      .od_raw_text(description),
+      as.character(description)[1],
+      list(description = as.character(description)[1])
+    ),
+    conn = conn
+  )
+}
+
 #' Get the issues a pull request fixes
 #'
 #' Calls `GET /pulls/{requestId}/fixed-issue-ids`: the ids of the issues that
