@@ -264,48 +264,123 @@ od_add_pull_request_comment <- function(pull_request_number, content, conn = NUL
   )
 }
 
+#' `currentProject` and `reference` of a pull request for `/~api/tod/*`
+#'
+#' The server resolves the reference itself; it is only checked for its form.
+#' @noRd
+.od_pr_tod_query <- function(pull_request_number, conn) {
+  if (length(pull_request_number) != 1L || is.na(pull_request_number)) {
+    stop("`pull_request_number` must be a single pull request reference.", call. = FALSE)
+  }
+  .od_ref(pull_request_number, "pull request")
+  list(
+    currentProject = .od_current_project(conn),
+    reference = .od_strip_hash(pull_request_number)
+  )
+}
+
+#' Id of the pull request update that a review applies to
+#'
+#' With `update_id = NULL` the `latestUpdateId` of the pull request. A given
+#' `update_id` must be an update of that pull request, so that a review never
+#' lands on another one.
+#' @noRd
+.od_pr_update_id <- function(pull_request_number, update_id, conn) {
+  if (is.null(update_id)) {
+    # changes_data = TRUE keeps the answer out of the response cache: a cached
+    # latestUpdateId would review an outdated revision.
+    pr <- .od_tod(
+      "get-pull-request",
+      query = .od_pr_tod_query(pull_request_number, conn),
+      conn = conn,
+      changes_data = TRUE
+    )
+    id <- if (is.list(pr)) .od_id_string(pr$latestUpdateId) else NULL
+    if (is.null(id)) {
+      stop(
+        "OneDev did not report a latestUpdateId for pull request ",
+        .od_strip_hash(pull_request_number), "; nothing was sent.",
+        call. = FALSE
+      )
+    }
+    return(id)
+  }
+
+  id <- .od_id_string(update_id)
+  if (is.null(id)) {
+    stop("`update_id` must be a positive whole number.", call. = FALSE)
+  }
+  updates <- od_request("GET", .od_ref_path(pull_request_number, "pull", "/updates", conn = conn), conn = conn)
+  known <- vapply(
+    .od_normalize_collection(updates),
+    function(u) .od_id_string(u$id) %||% "",
+    character(1)
+  )
+  if (!id %in% known) {
+    stop(
+      "Update ", id, " does not belong to pull request ",
+      .od_strip_hash(pull_request_number), "; nothing was sent.",
+      call. = FALSE
+    )
+  }
+  id
+}
+
+#' Shared body of approve and request-for-changes
+#' @noRd
+.od_review_pull_request <- function(pull_request_number, action, summary, update_id, conn) {
+  body <- if (!is.null(summary)) .od_raw_text(.od_check_text(summary, "summary"))
+  conn <- .od_conn(conn)
+  id <- .od_pr_update_id(pull_request_number, update_id, conn)
+  od_request("POST", paste0("/pulls/", id, "/", action), body = body, conn = conn)
+}
+
 #' Approve a pull request
 #'
-#' @param pull_request_number {character|numeric} UI number.
+#' OneDev takes a review for one *update* (revision) of a pull request, not for
+#' the pull request: the path holds the update id. By default the latest update
+#' is looked up. To approve exactly the revision you have read, record the
+#' `latestUpdateId` before reading it and pass it as `update_id`; otherwise
+#' commits pushed in the meantime are approved too.
+#'
+#' @param pull_request_number {character|numeric} UI number or reference
+#'   (`42`, `"#42"`, `"group/project#42"`, `"PROJ-42"`).
 #' @param conn {list} Connection list. Default: `NULL`.
+#' @param summary {character} Optional review summary (Markdown). Default: `NULL`.
+#' @param update_id {character|numeric} Optional id of the reviewed update. It
+#'   must belong to this pull request. Default: `NULL` (the latest update).
 #' @return {list} Parsed API response (may be `NULL`).
-#' @endpoint POST /pulls/{pullRequestId}/approve
+#' @endpoint GET /tod/get-pull-request
+#' @endpoint GET /pulls/{requestId}/updates
+#' @endpoint POST /pulls/{updateId}/approve
 #' @family pull requests
 #' @examples
 #' \dontrun{
-#' od_approve_pull_request(1)
+#' od_approve_pull_request(1, summary = "Looks good.")
 #' }
 #' @export
-od_approve_pull_request <- function(pull_request_number, conn = NULL) {
-  conn <- .od_conn(conn)
-  request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
-  od_request(
-    method = "POST",
-    endpoint = paste0("/pulls/", request_id, "/approve"),
-    conn = conn
-  )
+od_approve_pull_request <- function(pull_request_number, conn = NULL, summary = NULL, update_id = NULL) {
+  .od_review_pull_request(pull_request_number, "approve", summary, update_id, conn)
 }
 
 #' Request changes on a pull request
 #'
-#' @param pull_request_number {character|numeric} UI number.
-#' @param conn {list} Connection list. Default: `NULL`.
+#' Like [od_approve_pull_request()], this applies to one update (revision) of
+#' the pull request.
+#'
+#' @inheritParams od_approve_pull_request
 #' @return {list} Parsed API response (may be `NULL`).
-#' @endpoint POST /pulls/{pullRequestId}/request-for-changes
+#' @endpoint GET /tod/get-pull-request
+#' @endpoint GET /pulls/{requestId}/updates
+#' @endpoint POST /pulls/{updateId}/request-for-changes
 #' @family pull requests
 #' @examples
 #' \dontrun{
-#' od_request_pull_request_changes(1)
+#' od_request_pull_request_changes(1, summary = "Please add a test.")
 #' }
 #' @export
-od_request_pull_request_changes <- function(pull_request_number, conn = NULL) {
-  conn <- .od_conn(conn)
-  request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
-  od_request(
-    method = "POST",
-    endpoint = paste0("/pulls/", request_id, "/request-for-changes"),
-    conn = conn
-  )
+od_request_pull_request_changes <- function(pull_request_number, conn = NULL, summary = NULL, update_id = NULL) {
+  .od_review_pull_request(pull_request_number, "request-for-changes", summary, update_id, conn)
 }
 
 #' Merge a pull request
@@ -316,44 +391,44 @@ od_request_pull_request_changes <- function(pull_request_number, conn = NULL) {
 #'
 #' @param pull_request_number {character|numeric} UI number.
 #' @param conn {list} Connection list. Default: `NULL`.
+#' @param commit_message {character} Optional merge commit message; the server
+#'   validates it (see [od_get_pull_request_commit_requirement()]). Default: `NULL`.
 #' @return {list} Parsed API response (may be `NULL`).
-#' @endpoint POST /pulls/{pullRequestId}/merge
+#' @endpoint POST /pulls/{requestId}/merge
 #' @family pull requests
 #' @examples
 #' \dontrun{
-#' od_merge_pull_request(1)
+#' od_merge_pull_request(1, commit_message = "feat: add glow ring")
 #' }
 #' @export
-od_merge_pull_request <- function(pull_request_number, conn = NULL) {
+od_merge_pull_request <- function(pull_request_number, conn = NULL, commit_message = NULL) {
+  body <- if (!is.null(commit_message)) {
+    .od_raw_text(.od_check_text(commit_message, "commit_message"))
+  }
   conn <- .od_conn(conn)
-  request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
-  od_request(
-    method = "POST",
-    endpoint = paste0("/pulls/", request_id, "/merge"),
-    conn = conn
-  )
+  path <- .od_ref_path(pull_request_number, "pull", "/merge", conn = conn)
+  od_request("POST", path, body = body, conn = conn)
 }
 
 #' Discard a pull request
 #'
 #' @param pull_request_number {character|numeric} UI number.
 #' @param conn {list} Connection list. Default: `NULL`.
+#' @param comment {character} Optional comment explaining the discard
+#'   (Markdown). Default: `NULL`.
 #' @return {list} Parsed API response (may be `NULL`).
-#' @endpoint POST /pulls/{pullRequestId}/discard
+#' @endpoint POST /pulls/{requestId}/discard
 #' @family pull requests
 #' @examples
 #' \dontrun{
-#' od_discard_pull_request(1)
+#' od_discard_pull_request(1, comment = "Superseded.")
 #' }
 #' @export
-od_discard_pull_request <- function(pull_request_number, conn = NULL) {
+od_discard_pull_request <- function(pull_request_number, conn = NULL, comment = NULL) {
+  body <- if (!is.null(comment)) .od_raw_text(.od_check_text(comment, "comment"))
   conn <- .od_conn(conn)
-  request_id <- od_resolve_pull_request_id(pull_request_number, conn = conn)
-  od_request(
-    method = "POST",
-    endpoint = paste0("/pulls/", request_id, "/discard"),
-    conn = conn
-  )
+  path <- .od_ref_path(pull_request_number, "pull", "/discard", conn = conn)
+  od_request("POST", path, body = body, conn = conn)
 }
 
 #' Set a pull request title
@@ -442,4 +517,201 @@ od_get_pull_request_issues <- function(
     return(ids)
   }
   tibble::tibble(id = as.integer(unlist(ids, use.names = FALSE)))
+}
+
+#' Add or remove an assignee or reviewer
+#' @noRd
+.od_pull_request_member <- function(pull_request_number, role, method, user, conn) {
+  # NA would otherwise be looked up as the login "NA".
+  checked <- .od_check_text(user, "user")
+  user <- if (is.numeric(user)) .od_strip_hash(user) else checked
+  conn <- .od_conn(conn)
+  user_id <- .od_id_string(od_resolve_user_id(user, conn = conn))
+  if (is.null(user_id)) {
+    stop("Could not resolve OneDev user id for '", user, "'.", call. = FALSE)
+  }
+  path <- .od_ref_path(pull_request_number, "pull", paste0("/", role, "/", user_id), conn = conn)
+  od_request(method, path, conn = conn)
+}
+
+#' Add or remove pull request assignees and reviewers
+#'
+#' Each call changes one user and leaves the others alone. `tod pr edit
+#' --assignee` replaces the whole set of assignees; to do that, add the new
+#' ones and remove the old ones.
+#'
+#' @param pull_request_number {character|numeric} UI number (`42` or `"#42"`).
+#' @param user {character|numeric} Login name or numeric user id. A text of
+#'   digits is taken as an id.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response (may be `NULL`).
+#' @endpoint POST /pulls/{requestId}/assignees/{userId}
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_pull_request_add_assignee(42, "alice")
+#' od_pull_request_remove_assignee(42, "alice")
+#' od_pull_request_add_reviewer(42, "bob")
+#' od_pull_request_remove_reviewer(42, "bob")
+#' }
+#' @export
+od_pull_request_add_assignee <- function(pull_request_number, user, conn = NULL) {
+  .od_pull_request_member(pull_request_number, "assignees", "POST", user, conn)
+}
+
+#' @rdname od_pull_request_add_assignee
+#' @endpoint DELETE /pulls/{requestId}/assignees/{userId}
+#' @export
+od_pull_request_remove_assignee <- function(pull_request_number, user, conn = NULL) {
+  .od_pull_request_member(pull_request_number, "assignees", "DELETE", user, conn)
+}
+
+#' @rdname od_pull_request_add_assignee
+#' @endpoint POST /pulls/{requestId}/reviewers/{userId}
+#' @export
+od_pull_request_add_reviewer <- function(pull_request_number, user, conn = NULL) {
+  .od_pull_request_member(pull_request_number, "reviewers", "POST", user, conn)
+}
+
+#' @rdname od_pull_request_add_assignee
+#' @endpoint DELETE /pulls/{requestId}/reviewers/{userId}
+#' @export
+od_pull_request_remove_reviewer <- function(pull_request_number, user, conn = NULL) {
+  .od_pull_request_member(pull_request_number, "reviewers", "DELETE", user, conn)
+}
+
+#' Get the builds of a pull request
+#'
+#' Calls `GET /~api/tod/get-pull-request-builds`, as `tod pr get-builds` does.
+#' The REST endpoint `current-builds` is limited to the current builds.
+#'
+#' @param pull_request_number {character|numeric} UI number or reference
+#'   (`42`, `"#42"`, `"group/project#42"`, `"PROJ-42"`).
+#' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
+#'   a tibble via [od_as_tibble()]. Default: `NULL`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {tibble|list} A tibble of builds (default), or a list when `as_tibble = FALSE`.
+#' @endpoint GET /tod/get-pull-request-builds
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_get_pull_request_builds(42)
+#' }
+#' @export
+od_get_pull_request_builds <- function(pull_request_number, as_tibble = NULL, conn = NULL) {
+  conn <- .od_conn(conn)
+  payload <- .od_tod(
+    "get-pull-request-builds",
+    query = .od_pr_tod_query(pull_request_number, conn),
+    conn = conn
+  )
+  od_as_tibble(payload, as_tibble = as_tibble)
+}
+
+#' A plain-text tod reply as one string, `""` if empty
+#' @noRd
+.od_text_reply <- function(x) {
+  paste(as.character(unlist(x)), collapse = "\n")
+}
+
+#' Requirement texts that depend on the branches of a future pull request
+#' @noRd
+.od_new_pr_requirement <- function(operation, source_branch, target_branch,
+                                   source_project, target_project, conn) {
+  optional <- function(x, name) if (is.null(x)) "" else .od_check_text(x, name)
+  source_branch <- .od_check_text(source_branch, "source_branch")
+  target_branch <- optional(target_branch, "target_branch")
+  source_project <- optional(source_project, "source_project")
+  target_project <- optional(target_project, "target_project")
+  conn <- .od_conn(conn)
+  # .od_tod() drops the empty values, so the server applies its defaults.
+  .od_text_reply(.od_tod(
+    operation,
+    query = list(
+      sourceProject = source_project,
+      targetProject = target_project,
+      currentProject = .od_current_project(conn),
+      sourceBranch = source_branch,
+      targetBranch = target_branch
+    ),
+    conn = conn
+  ))
+}
+
+#' Get the requirements for pull request texts
+#'
+#' What the server expects of the title and description, or of the merge commit
+#' message, of a pull request from `source_branch` to `target_branch`.
+#'
+#' @param source_branch {character} Source branch.
+#' @param target_branch {character} Optional target branch; the server uses the
+#'   default branch of the target project. Default: `NULL`.
+#' @param source_project {character} Optional source project path; defaults to
+#'   the connection project. Default: `NULL`.
+#' @param target_project {character} Optional target project path; the server
+#'   chooses the forked-from project or the source project. Default: `NULL`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {character} The requirement text, `""` if there is none.
+#' @endpoint GET /tod/get-pull-request-title-and-description-requirement
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_get_pull_request_description_requirement("feature", "main")
+#' od_get_pull_request_commit_requirement("feature", "main")
+#' }
+#' @export
+od_get_pull_request_description_requirement <- function(
+  source_branch,
+  target_branch = NULL,
+  source_project = NULL,
+  target_project = NULL,
+  conn = NULL
+) {
+  .od_new_pr_requirement(
+    "get-pull-request-title-and-description-requirement",
+    source_branch, target_branch, source_project, target_project, conn
+  )
+}
+
+#' @rdname od_get_pull_request_description_requirement
+#' @endpoint GET /tod/get-pull-request-commit-message-requirement
+#' @export
+od_get_pull_request_commit_requirement <- function(
+  source_branch,
+  target_branch = NULL,
+  source_project = NULL,
+  target_project = NULL,
+  conn = NULL
+) {
+  .od_new_pr_requirement(
+    "get-pull-request-commit-message-requirement",
+    source_branch, target_branch, source_project, target_project, conn
+  )
+}
+
+#' Get the commit message requirement of a branch
+#'
+#' @param branch {character} Branch name.
+#' @param project {character} Optional project path; defaults to the connection
+#'   project. Default: `NULL`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {character} The requirement text, `""` if there is none.
+#' @endpoint GET /tod/get-commit-message-requirement
+#' @family repository
+#' @examples
+#' \dontrun{
+#' od_get_commit_message_requirement("main")
+#' }
+#' @export
+od_get_commit_message_requirement <- function(branch, project = NULL, conn = NULL) {
+  branch <- .od_check_text(branch, "branch")
+  if (!is.null(project)) {
+    project <- .od_check_text(project, "project")
+  }
+  conn <- .od_conn(conn)
+  .od_text_reply(.od_tod(
+    "get-commit-message-requirement",
+    query = list(project = project %||% .od_current_project(conn), branch = branch),
+    conn = conn
+  ))
 }
