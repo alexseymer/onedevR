@@ -4,7 +4,54 @@
 
 * Issue, build and pull request arguments also accept `"group/project#145"` and
   `"PROJ-145"`, looked up in the named project only (#62).
+* `od_query_issues()`, `od_query_pull_requests()`, and `od_query_builds()` gain
+  a `project = NULL` argument that scopes the list (`"Project" is "…"` for
+  issues and builds; `"Target Project" is "…"` for pull requests). `NULL` keeps
+  the previous instance-wide behaviour (#63).
 * `od_get_server_version()` returns the OneDev server version (#64).
+* `od_connection(ca_file = )` and `od_get_config()` (`ONEDEV_TRUST_CERTS_FILE`)
+  apply a custom CA PEM via curl `cainfo`. Prefer this over `insecure_ssl`
+  (#67).
+* `od_create_issue()` gains `project`, `confidential` and `own_estimated_time`
+  (#68). Time tracking needs a OneDev subscription and is not verified live.
+* New setters `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()`
+  and `od_issue_set_iterations()` (#69). Estimated time needs a subscription and
+  is not verified live.
+* `od_issue_transition_state()` gains `comment` and `fields` (#70).
+* New `od_link_issues()`, `od_unlink_issues()`, `od_get_issue_link_names()` (#71).
+* New `od_edit_issue_comment()` and `od_edit_pull_request_comment()` (#72).
+* New `od_log_issue_work()` (#73). Needs a OneDev subscription; not verified live.
+* New `od_ensure_issue_branch()` (#74) and `od_get_issue_field_specs()` (#75).
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` gain
+  `summary` and `update_id` (#76).
+* `od_merge_pull_request()` gains `commit_message`; `od_discard_pull_request()`
+  gains `comment` (#77).
+* New `od_get_valid_labels()` and `od_get_unix_timestamp()` (#78).
+* New `od_pull_request_add_assignee()`, `od_pull_request_remove_assignee()`,
+  `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()` (#81).
+* New `od_get_pull_request_code_comments()` and
+  `od_add_pull_request_code_comment()` (#82).
+* New `od_reply_code_comment()`, `od_resolve_code_comment()`,
+  `od_unresolve_code_comment()` (#83).
+* New `od_get_pull_request_builds()` (#84).
+* New `od_get_pull_request_patch()` (#85).
+* New `od_get_pull_request_description_requirement()`,
+  `od_get_pull_request_commit_requirement()`,
+  `od_get_commit_message_requirement()` (#86).
+* New `od_get_build_code_problems()` (#87).
+* New `od_get_build_unit_test_report()` and `od_download_unit_test_artifact()`
+  (#88).
+* New `od_get_build_changes_since_success()` (#89).
+* New `od_get_build_spec_schema()` and `od_check_build_spec()` (#90).
+
+## Bug fixes
+
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` posted to
+  the pull request id instead of the update id, which could review another
+  revision (#76).
+* `od_batch_create_issues()` with a tibble sent list columns (`fields`,
+  `iteration_ids`) wrapped in one list too many, and missing optional values as
+  `NA`.
 
 ## Changes
 
@@ -12,6 +59,11 @@
   fallbacks are gone (#65).
 * Server replies are parsed with `jsonlite::parse_json()`, so a plain-text reply
   that looks like a file name or URL is never read.
+* `od_create_issue()` sends only the documented `POST /issues` body
+  (`projectId`) and looks up iteration names in the project the issue is
+  created in. `conn` comes after the new arguments: pass it by name (#68).
+* `od_issue_transition_state()` sends only `{state, fields, comment}`; `conn`
+  is now the fifth argument: pass it by name (#70).
 
 ## Bug fixes
 
