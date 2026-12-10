@@ -77,6 +77,12 @@
 
 ## Bug fixes
 
+* `od_checkout_pull_request(for_write = TRUE)` re-points a git remote only if it
+  points to the OneDev server, and re-points its `pushurl` too.
+* git operations trust `conn$ca_file`.
+* `od_add_issue_comment()` and `od_add_pull_request_comment()` reject content
+  that is not a single string, instead of sending the first element or `NA`.
+* `attachments` must be regular files; pipes and devices are rejected.
 * `od_checkout_issue()` and `od_checkout_pull_request()` no longer overwrite
   ignored files inside submodules, also with `submodule.recurse` set.
 * `od_checkout_pull_request(for_write = TRUE)` re-points the git remote of a

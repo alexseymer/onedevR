@@ -33,7 +33,9 @@ pull request is open and the checkout is of the source project, otherwise
 HEAD is detached at that commit. With \code{for_write}, the source branch is
 checked out, and for a pull request from a fork the git remote is re-pointed
 to the source project (reported with a message) so that \verb{git push} updates
-the pull request.
+the pull request. A configured \code{pushurl} is re-pointed too. This is refused,
+with nothing changed, unless the URLs of the remote point to the OneDev server
+(connection host or clone roots).
 }
 \details{
 Safety and authentication are as for \code{\link[=od_checkout_issue]{od_checkout_issue()}}.

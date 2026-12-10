@@ -27,11 +27,24 @@
     if (dir.exists(path)) {
       stop("Attachment must be a regular file, not a directory: ", path, call. = FALSE)
     }
+    if (!.od_is_regular_file(path)) {
+      stop("Attachment must be a regular file: ", path, call. = FALSE)
+    }
     if (file.access(path, mode = 4L) != 0L) {
       stop("Cannot open attachment, no read permission: ", path, call. = FALSE)
     }
   }
   files
+}
+
+#' Is `path`, following links, a regular file?
+#'
+#' Base R does not report the file type, and reading a pipe or device could
+#' block or never end. Windows has no such files in its file system.
+#' @noRd
+.od_is_regular_file <- function(path) {
+  .Platform$OS.type != "unix" ||
+    system2("test", c("-f", shQuote(path.expand(path)))) == 0L
 }
 
 #' Filename of an attachment part: the query-escaped path, as given

@@ -541,6 +541,7 @@ od_get_issue_comments <- function(
 #' @export
 od_add_issue_comment <- function(issue_number, content, conn = NULL, user = NULL, attachments = NULL) {
   files <- .od_attachment_files(attachments)
+  content <- .od_check_text(content, "content", allow_empty = TRUE)
   if (length(files)) {
     return(.od_comment_with_attachments(
       "add-issue-comment", issue_number, "issue", content, user, files, conn
@@ -550,7 +551,7 @@ od_add_issue_comment <- function(issue_number, content, conn = NULL, user = NULL
   issue_id <- as.integer(od_resolve_issue_id(issue_number, conn = conn))
   body <- list(
     issueId = issue_id,
-    content = as.character(content)[1]
+    content = content
   )
   # Without an author OneDev answers HTTP 500 (verified live), so default to
   # the current user. If that cannot be determined, send no userId.
