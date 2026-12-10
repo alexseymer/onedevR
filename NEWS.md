@@ -22,6 +22,12 @@
 * A configured `project_id` takes precedence over `project_path` for these
   lookups, as it already does when creating items.
 
+## Changes
+
+* `curl` is now a direct dependency (it was already installed with `httr2`). It
+  is needed for multipart attachment uploads (#66); the maintainer decided the
+  addition on 2026-12-10.
+
 # onedevr 0.7.8
 
 ## Bug fixes

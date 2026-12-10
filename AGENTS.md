@@ -49,7 +49,7 @@ rebuild from the Dockerfile (snapshots override `build.dockerfile`).
 - R **4.6** from [`rocker/r-ver`](https://hub.docker.com/r/rocker/r-ver)
   (Ubuntu LTS + Posit Public Package Manager binaries on amd64)
 - Cursor Cloud essentials: `git`, `sudo`
-- Runtime: `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs`
+- Runtime: `curl`, `digest`, `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs`
 - Dev/test: `testthat`, `mockery`, `withr`, `remotes`, `devtools`,
   `roxygen2`, `knitr`, `rmarkdown`, `pkgload`, `pkgdown`
 

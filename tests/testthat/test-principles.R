@@ -15,7 +15,7 @@ test_that("small is beautiful: the dependency budget is fixed", {
   imports <- imports[nzchar(imports)]
   expect_setequal(
     imports,
-    c("digest", "httr2", "jsonlite", "rlang", "tibble", "vctrs")
+    c("curl", "digest", "httr2", "jsonlite", "rlang", "tibble", "vctrs")
   )
 })
 

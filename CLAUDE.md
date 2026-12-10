@@ -15,7 +15,7 @@ entry, no new `R CMD check` warnings.
 
 ## Stack
 
-- R package (`DESCRIPTION`), R 4.6. Runtime deps: `httr2`, `jsonlite`,
+- R package (`DESCRIPTION`), R 4.6. Runtime deps: `curl`, `digest`, `httr2`, `jsonlite`,
   `rlang`, `tibble`, `vctrs` (fixed dependency budget, enforced by
   `tests/testthat/test-principles.R`).
 - Dev: `testthat`, `mockery`, `withr`, `devtools`, `roxygen2`, `knitr`,

@@ -177,7 +177,7 @@ developed openly and iteratively.**
 - Results are tibbles or plain lists (JSON-shaped); `od_request()` is the
   escape hatch. Library code never prompts and never writes to stdout.
 - A small, fixed dependency budget (`httr2`, `jsonlite`, `rlang`, `tibble`,
-  `vctrs`, `digest`) and no compiled code, so it runs wherever R runs.
+  `vctrs`, `digest`, `curl`) and no compiled code, so it runs wherever R runs.
 - Release early, release often: small releases, all work in public, and
   every problem from real use becomes a regression test.
 
