@@ -288,15 +288,13 @@ not accept `user`, and `od_create_issue()` does not accept `own_estimated_time`.
 These have not been verified against a live OneDev server, so their behaviour
 may change:
 
-* The local Git functions that talk to the server: `od_get_current_project()`,
-  `od_get_git_remote()`, `od_get_current_pull_request_number()`,
-  `od_checkout_issue()`, `od_checkout_pull_request()` and `od_run_job_local()`.
-* Pull request labels and auto-merge, and changing the merge strategy of an
-  existing pull request.
-* `attachments` when creating a pull request, editing its description or one of
-  its comments, approving or requesting changes, replying to a code comment, and
-  resolving or unresolving one.
-* Notes on resolve and unresolve, and `od_edit_pull_request_comment()`.
+* Pull request labels, auto-merge, adding and removing reviewers, and the merge
+  commit message.
+* A successful approval or request for changes.
+* Code problem and unit test reports.
+* `attachments` when creating a pull request, editing a comment, approving or
+  requesting changes, replying to a code comment, and resolving or unresolving
+  one.
 
 ## Subscription features
 
