@@ -11,7 +11,7 @@
 #' parser — prefer the server grammar from `od_get_query_description("issue")`.
 #'
 #' @param query {character} Raw OneDev issue query string (see [od_get_query_description()]
-#'   / OneDev query DSL). Example: `'"Number" is "group/project#145"'`. Default: `NULL`.
+#'   / OneDev query DSL). Example: `'"Project" is "group/project" and "Number" is "#145"'`. Default: `NULL`.
 #' @param state {character} Optional state filter (e.g. `"Open"`). Combined with `query`
 #'   via `and`. When both are empty, falls back to `conn$default_issue_state`
 #'   (`ONEDEV_ISSUE_STATE`). Default: `NULL`.

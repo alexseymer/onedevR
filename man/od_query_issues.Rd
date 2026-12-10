@@ -15,7 +15,7 @@ od_query_issues(
 }
 \arguments{
 \item{query}{{character} Raw OneDev issue query string (see \code{\link[=od_get_query_description]{od_get_query_description()}}
-/ OneDev query DSL). Example: \code{'"Number" is "group/project#145"'}. Default: \code{NULL}.}
+/ OneDev query DSL). Example: \code{'"Project" is "group/project" and "Number" is "#145"'}. Default: \code{NULL}.}
 
 \item{state}{{character} Optional state filter (e.g. \code{"Open"}). Combined with \code{query}
 via \code{and}. When both are empty, falls back to \code{conn$default_issue_state}
