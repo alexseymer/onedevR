@@ -30,6 +30,7 @@ cat(od_get_query_description("build"))
 Other utilities:
 \code{\link[=od_as_tibble]{od_as_tibble()}},
 \code{\link[=od_download]{od_download()}},
+\code{\link[=od_get_server_version]{od_get_server_version()}},
 \code{\link[=od_paginate]{od_paginate()}},
 \code{\link[=od_request]{od_request()}}
 }

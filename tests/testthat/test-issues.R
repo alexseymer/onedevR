@@ -146,46 +146,18 @@ test_that("od_get_issue_fields resolves UI number then GETs fields", {
   expect_equal(fields$Type, "Task")
 })
 
-test_that("od_issue_set_title sends the plain text first", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_issue_set_title, "od_resolve_issue_id", function(...) "283")
-  mockery::stub(
-    od_issue_set_title,
-    ".od_request_with_variants",
-    function(method, endpoint, body_variants, conn = NULL) {
-      expect_equal(method, "POST")
-      expect_equal(endpoint, "/issues/283/title")
-      # A JSON string would be stored with literal quotes (verified live), so the
-      # first variant is the text itself, not JSON-encoded.
-      expect_s3_class(body_variants[[1]], "od_raw_text")
-      expect_identical(unclass(body_variants[[1]]), "New title")
-      expect_equal(body_variants[[2]], "New title")
-      expect_equal(body_variants[[3]], list(title = "New title"))
-      list(ok = TRUE)
-    }
+test_that("issue title and description are sent as plain text", {
+  server <- local_fake_server()
+  od_issue_set_title(145, "New title", conn = list())
+  od_issue_set_description(145, "Updated body", conn = list())
+  expect_equal(
+    vapply(server$calls, function(x) x$endpoint, ""),
+    c("/issues/900/title", "/issues/900/description")
   )
-  expect_true(od_issue_set_title(145, "New title", conn = list())$ok)
-})
-
-test_that("od_issue_set_description sends the plain text first", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_issue_set_description, "od_resolve_issue_id", function(...) "283")
-  mockery::stub(
-    od_issue_set_description,
-    ".od_request_with_variants",
-    function(method, endpoint, body_variants, conn = NULL) {
-      expect_equal(method, "POST")
-      expect_equal(endpoint, "/issues/283/description")
-      # A JSON string would be stored with literal quotes (verified live), so the
-      # first variant is the text itself, not JSON-encoded.
-      expect_s3_class(body_variants[[1]], "od_raw_text")
-      expect_identical(unclass(body_variants[[1]]), "Updated body")
-      expect_equal(body_variants[[2]], "Updated body")
-      expect_equal(body_variants[[3]], list(description = "Updated body"))
-      list(ok = TRUE)
-    }
-  )
-  expect_true(od_issue_set_description(145, "Updated body", conn = list())$ok)
+  expect_equal(vapply(server$calls, function(x) x$method, ""), c("POST", "POST"))
+  # not JSON-encoded: a JSON string would be stored with literal quotes
+  expect_s3_class(server$calls[[1]]$body, "od_raw_text")
+  expect_identical(as.vector(unclass(server$calls[[2]]$body)), "Updated body")
 })
 
 test_that("od_issue_transition_state tries three body variants", {
@@ -389,17 +361,8 @@ test_that("od_unlink_issue_from_pull_request removes link", {
 })
 
 test_that("title and description text is passed on unchanged, also with quotes and line breaks", {
-  skip_if_not_installed("mockery")
   text <- 'Say "hi" \\ back\nsecond line ä'
-  sent <- NULL
-  for (fn in c("od_issue_set_title", "od_issue_set_description")) {
-    f <- get(fn)
-    mockery::stub(f, "od_resolve_issue_id", function(...) "283")
-    mockery::stub(f, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
-      sent <<- body_variants[[1]]
-      list(ok = TRUE)
-    })
-    f(145, text, conn = list())
-    expect_identical(unclass(sent), text)
-  }
+  server <- local_fake_server()
+  od_issue_set_title(145, text, conn = list())
+  expect_identical(rawToChar(onedevr:::.od_encode_body(server$calls[[1]]$body)), enc2utf8(text))
 })

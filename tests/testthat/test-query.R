@@ -15,10 +15,7 @@ test_that("od_paginate combines tibble pages", {
 })
 
 test_that("od_get_query_description hits tod endpoints", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_get_query_description, "od_request", function(method, endpoint, ...) {
-    expect_equal(endpoint, "/tod/get-build-query-description")
-    "grammar"
-  })
+  server <- local_fake_server(function(...) "grammar")
   expect_equal(od_get_query_description("build", conn = list()), "grammar")
+  expect_equal(server$calls[[1]]$endpoint, "/tod/get-build-query-description")
 })

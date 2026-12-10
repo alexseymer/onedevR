@@ -17,8 +17,7 @@ od_pull_request_set_description(pull_request_number, description, conn = NULL)
 {list} Parsed API response (may be \code{NULL}).
 }
 \description{
-Calls \code{POST /pulls/{requestId}/description}, with the same body order as
-\code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}}.
+Calls \code{POST /pulls/{requestId}/description} with the text unchanged.
 }
 \examples{
 \dontrun{

@@ -22,39 +22,52 @@
   list(id = id, path = path)
 }
 
-#' Resolve a UI number to the internal id, inside the connection project only
+#' Parse a reference to an issue, build or pull request
 #'
-#' OneDev numbers are unique per project, not per instance, so the query is
-#' always scoped to the project and every hit is checked against its id. A
-#' missing or ambiguous number is an error: there is no unscoped fallback,
-#' because callers go on to change the item they get. The form
-#' `"Number" is "path#n"` is not used; the server answers it with HTTP 406
-#' "Invalid number" (verified live).
+#' @param x `145`, `"#145"`, `"group/project#145"` or `"PROJ-145"`.
+#' @param label Human label for errors.
+#' @return List with `number` and at most one of `path` and `key`.
+#' @noRd
+.od_ref <- function(x, label = "item") {
+  text <- .od_strip_hash(x)
+  if (grepl("^[0-9]+$", text)) {
+    return(list(number = text, path = NULL, key = NULL))
+  }
+  m <- regmatches(text, regexec("^([^#\"*?]+)#([0-9]+)$", text))[[1]]
+  if (length(m) == 3L) {
+    return(list(number = m[[3]], path = m[[2]], key = NULL))
+  }
+  m <- regmatches(text, regexec("^([A-Za-z][A-Za-z0-9_]*)-([0-9]+)$", text))[[1]]
+  if (length(m) == 3L) {
+    return(list(number = m[[3]], path = NULL, key = m[[2]]))
+  }
+  stop(
+    "The ", label, " reference must look like 145, \"#145\", ",
+    "\"group/project#145\" or \"PROJ-145\", not \"", text, "\".",
+    call. = FALSE
+  )
+}
+
+#' Resolve a reference to the internal id, never across projects
+#'
+#' OneDev numbers are unique per project, not per instance. A bare number is
+#' looked up in the connection project, `path#n` in that project, `KEY-n` in the
+#' project with that key. Every hit is checked against the project; a missing or
+#' ambiguous number is an error. The form `"Number" is "path#n"` is not used:
+#' the server answers it with HTTP 406 "Invalid number" (verified live).
 #'
 #' @param kind One of `"issue"`, `"build"`, `"pull"`.
-#' @param number UI number.
+#' @param number Reference, see [.od_ref()].
 #' @param conn Connection list.
 #' @param label Human label for errors (`"issue"`, `"build"`, ...).
 #' @return Character internal id.
 #' @noRd
 .od_resolve_number_id <- function(kind, number, conn, label) {
-  numeric_part <- .od_strip_hash(number)
-  if (!grepl("^[0-9]+$", numeric_part)) {
-    stop(
-      "The ", label, " number must look like 145 or \"#145\", not \"", numeric_part, "\".",
-      call. = FALSE
-    )
-  }
-  project <- .od_connection_project(conn)
-
+  ref <- .od_ref(number, label)
   # Pull requests have a source and a target project; the number belongs to
   # the target.
   criterion <- if (kind == "pull") "Target Project" else "Project"
   id_field <- if (kind == "pull") "targetProjectId" else "projectId"
-  query <- paste0(
-    '"', criterion, '" is ', .od_quote_query_value(project$path),
-    ' and "Number" is ', .od_quote_query_value(paste0("#", numeric_part))
-  )
   search <- switch(
     kind,
     issue = od_query_issues,
@@ -62,32 +75,99 @@
     pull = od_query_pull_requests,
     stop(paste0("Unknown resolve kind: ", kind), call. = FALSE)
   )
+
+  if (is.null(ref$key)) {
+    project <- if (is.null(ref$path)) {
+      .od_connection_project(conn)
+    } else {
+      list(id = od_resolve_project_id(project = ref$path, conn = conn), path = ref$path)
+    }
+    where <- paste0("project '", project$path, "'")
+    query <- paste0(
+      '"', criterion, '" is ', .od_quote_query_value(project$path),
+      ' and "Number" is ', .od_quote_query_value(paste0("#", ref$number))
+    )
+    belongs <- function(x) identical(as.character(x[[id_field]]), as.character(project$id))
+  } else {
+    where <- paste0("the project with key '", ref$key, "'")
+    query <- paste0('"Number" is ', .od_quote_query_value(paste0(ref$key, "-", ref$number)))
+    # Do not trust the server's reading of the key: check the project's own.
+    belongs <- function(x) {
+      scope <- x$numberScopeId %||% x[[id_field]]
+      if (is.null(scope)) {
+        return(FALSE)
+      }
+      key <- od_request("GET", paste0("/projects/", scope), conn = conn)$key
+      identical(toupper(.od_coerce_string(key)), toupper(ref$key))
+    }
+  }
+
   items <- .od_normalize_collection(
     search(query = query, count = 2L, offset = 0L, as_tibble = FALSE, conn = conn)
   )
-  items <- Filter(
-    function(x) identical(as.character(x[[id_field]]), as.character(project$id)),
-    items
-  )
+  items <- Filter(function(x) is.list(x) && belongs(x), items)
 
   if (length(items) != 1L || is.null(items[[1]]$id)) {
     stop(
-      "OneDev ", label, " #", numeric_part,
+      "OneDev ", label, " #", ref$number,
       if (length(items) > 1L) " is ambiguous" else " was not found",
-      " in project '", project$path, "'.",
+      " in ", where, ".",
       call. = FALSE
     )
   }
   as.character(items[[1]]$id)
 }
 
+#' REST path of the item behind a reference
+#'
+#' @param ref Reference, see [.od_ref()].
+#' @param kind `"issue"`, `"build"` or `"pull"`.
+#' @param suffix Path below the item, e.g. `"/title"`.
+#' @param conn Connection list.
+#' @return Character, e.g. `"/pulls/900/title"`.
+#' @noRd
+.od_ref_path <- function(ref, kind, suffix = "", conn = NULL) {
+  resolve <- switch(
+    kind,
+    issue = od_resolve_issue_id,
+    build = od_resolve_build_id,
+    pull = od_resolve_pull_request_id,
+    stop(paste0("Unknown resolve kind: ", kind), call. = FALSE)
+  )
+  root <- c(issue = "/issues/", build = "/builds/", pull = "/pulls/")[[kind]]
+  paste0(root, resolve(ref, conn = conn), suffix)
+}
+
+#' POST a single value to a property of an item
+#'
+#' Text is sent unchanged (a JSON string would be stored with its quotes),
+#' logicals and numbers as JSON scalars, and with `array = TRUE` the value stays
+#' a JSON array even if it has one element.
+#'
+#' @param ref,kind,suffix,conn See [.od_ref_path()].
+#' @param value Value to send.
+#' @param array Send `value` as a JSON array.
+#' @return Parsed response.
+#' @noRd
+.od_post_value <- function(ref, kind, suffix, value, conn = NULL, array = FALSE) {
+  body <- if (isTRUE(array)) {
+    as.list(value)
+  } else if (is.character(value)) {
+    .od_raw_text(value)
+  } else {
+    value
+  }
+  od_request("POST", .od_ref_path(ref, kind, suffix, conn = conn), body = body, conn = conn)
+}
+
 #' Resolve a UI issue number to the internal REST id
 #'
 #' OneDev UI numbers (`#145`) differ from internal REST `id` values. High-level
-#' helpers always take the UI number. The number is looked up only in the
-#' project of the connection (`project_id`, else the project path); a number
-#' that does not exist there is an error. Items of a fork network share one
-#' number sequence, and only those of the connection project itself are found.
+#' helpers always take the UI number or a reference: `145` or `"#145"` (looked
+#' up in the connection project: `project_id`, else the project path),
+#' `"group/project#145"` or `"PROJ-145"`. A number that does not exist in that
+#' project is an error. Items of a fork network share one number sequence, and
+#' only those of the named project itself are found.
 #'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.

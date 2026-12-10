@@ -1,3 +1,18 @@
+# onedevr (development)
+
+## New features
+
+* Issue, build and pull request arguments also accept `"group/project#145"` and
+  `"PROJ-145"`, looked up in the named project only (#62).
+* `od_get_server_version()` returns the OneDev server version (#64).
+
+## Changes
+
+* The title and description setters send the plain text only; the JSON body
+  fallbacks are gone (#65).
+* Server replies are parsed with `jsonlite::parse_json()`, so a plain-text reply
+  that looks like a file name or URL is never read.
+
 # onedevr 0.7.9
 
 **Update soon:** earlier versions could read or change an item of another
