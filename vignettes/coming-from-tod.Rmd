@@ -279,19 +279,19 @@ not accept `user`, and `od_create_issue()` does not accept `own_estimated_time`.
 * `od_create_pull_request()` needs `source_branch`; it is not read from Git
   (use `od_get_current_project()` and Git yourself). As in `tod`,
   `target_branch` defaults to the default branch of the target project, and
-  reviewers and assignees may be login names.
+  reviewers and assignees may be login names. From a fork the target is the
+  parent project unless `target_project` is given.
 * `od_pull_request_set_assignees()` sets the complete list, like
   `tod pr edit --assignee`. Reviewers and labels are added and removed one at a
   time.
 
 ## Where behaviour still differs
 
-* From a fork, `tod pr create` targets the parent project;
-  `od_create_pull_request()` targets the fork unless `target_project` is given.
 * `od_run_job()` and `od_run_job_local()` return once the build is queued. `tod`
   streams the log; use `od_get_build()` and `od_stream_build_log()`.
 * `tod issue get` includes the custom fields; here call `od_get_issue_fields()`.
-  Assignees and labels of a pull request cannot be read yet.
+  `tod pr get` includes assignees and labels of a pull request; here they are
+  read separately.
 * To attach files to an existing text, pass the whole text again: `""` with
   `attachments` replaces it.
 * onedevr reads `ONEDEV_HOST` and `ONEDEV_API_TOKEN`, not `tod`'s config file or
