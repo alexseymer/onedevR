@@ -49,7 +49,7 @@
 #'
 #' @param query {character} Raw OneDev build query string (see [od_get_query_description()]
 #'   with `kind = "build"`, or `tod build get-query-description`). Example:
-#'   `'"Number" is "group/project#100"'`. Default: `NULL`.
+#'   `'"Project" is "group/project" and "Number" is "#100"'`. Default: `NULL`.
 #' @param status {character} Optional status filter. OneDev uses keyword criteria - pass
 #'   `"successful"`, `"failed"`, `"cancelled"`, `"timed out"`, `"finished"`,
 #'   `"running"`, `"waiting"`, or `"pending"` (enum spellings like

@@ -1,3 +1,19 @@
+# onedevr (development)
+
+## Bug fixes
+
+* **Functions that take an issue, build or pull request number could act on an
+  item of another project** (#61). OneDev numbers are per project, and the
+  lookup fell back to a query without a project, using the first hit. The form
+  scoped by path (`"Number" is "group/project#5"`) is rejected by the verified
+  server, so the fallback was the normal case. Numbers are now looked up only in
+  the connection project (pull requests: its target project), and every hit is
+  checked against the project id. A number that does not exist there is an
+  error. **If you changed items by number with an earlier version, check that the
+  intended ones were changed.**
+* A configured `project_id` takes precedence over `project_path` for these
+  lookups, as it already does when creating items.
+
 # onedevr 0.7.8
 
 ## Bug fixes

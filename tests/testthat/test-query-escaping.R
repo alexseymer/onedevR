@@ -32,13 +32,16 @@ test_that("od_query_board_issues escapes the iteration name", {
   expect_equal(captured, '"Iteration" is "Sprint \\"5\\""')
 })
 
-test_that("UI number query variants are quoted", {
-  expect_equal(
-    .od_number_query_variants('grp/"p"', "7"),
-    c(
-      '"Number" is "grp/\\"p\\"#7"',
-      '"Number" is "#7"',
-      '"Number" is "7"'
-    )
+test_that("the project path in a number lookup is quoted", {
+  captured <- NULL
+  local_mocked_bindings(
+    od_request = function(...) list(path = 'grp/"p"'),
+    od_query_issues = function(query, ...) {
+      captured <<- query
+      list(list(id = 1, projectId = 42))
+    },
+    .package = "onedevr"
   )
+  od_resolve_issue_id(7, conn = list(project_id = "42"))
+  expect_equal(captured, '"Project" is "grp/\\"p\\"" and "Number" is "#7"')
 })

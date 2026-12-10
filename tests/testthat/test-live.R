@@ -1,3 +1,11 @@
+# Numbers are looked up in the connection project, so a test that picks any
+# item of the instance connects to the project that owns it.
+live_conn <- function(project_id) {
+  conn <- od_get_config()
+  conn$project_id <- as.character(project_id)
+  conn
+}
+
 test_that("od_get_issue live", {
   skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
   skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
@@ -6,7 +14,8 @@ test_that("od_get_issue live", {
   issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(issues) < 1L, "No issues available in project")
   issue_number <- issues[[1]]$number
-  issue <- od_get_issue(issue_number)
+  issue <- od_get_issue(issue_number, conn = live_conn(issues[[1]]$projectId))
+  expect_equal(issue$id, issues[[1]]$id)
   expect_true(!is.null(issue$title))
   expect_equal(as.character(issue$number), as.character(issue_number))
 })
@@ -27,7 +36,7 @@ test_that("od_get_issue_fields live", {
 
   issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(issues) < 1L, "No issues available in project")
-  fields <- od_get_issue_fields(issues[[1]]$number)
+  fields <- od_get_issue_fields(issues[[1]]$number, conn = live_conn(issues[[1]]$projectId))
   expect_true(is.list(fields))
 })
 
@@ -56,7 +65,7 @@ test_that("od_get_build live resolve", {
 
   builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(builds) < 1L, "No builds available in project")
-  build <- od_get_build(builds[[1]]$number)
+  build <- od_get_build(builds[[1]]$number, conn = live_conn(builds[[1]]$projectId))
   expect_equal(as.character(build$number), as.character(builds[[1]]$number))
 })
 
@@ -67,7 +76,7 @@ test_that("od_get_pull_request live resolve", {
 
   pulls <- od_query_pull_requests(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(pulls) < 1L, "No pull requests available in project")
-  pr <- od_get_pull_request(pulls[[1]]$number)
+  pr <- od_get_pull_request(pulls[[1]]$number, conn = live_conn(pulls[[1]]$targetProjectId))
   expect_equal(as.character(pr$number), as.character(pulls[[1]]$number))
 })
 
@@ -78,7 +87,7 @@ test_that("od_get_issue_comments live", {
 
   issues <- od_query_issues(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(issues) < 1L, "No issues available in project")
-  comments <- od_get_issue_comments(issues[[1]]$number)
+  comments <- od_get_issue_comments(issues[[1]]$number, conn = live_conn(issues[[1]]$projectId))
   expect_s3_class(comments, "tbl_df")
 })
 
@@ -89,9 +98,10 @@ test_that("od_get_build_params and log live", {
 
   builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(builds) < 1L, "No builds available in project")
-  params <- od_get_build_params(builds[[1]]$number)
+  conn <- live_conn(builds[[1]]$projectId)
+  params <- od_get_build_params(builds[[1]]$number, conn = conn)
   expect_true(is.list(params))
-  lines <- od_get_build_log(builds[[1]]$number)
+  lines <- od_get_build_log(builds[[1]]$number, conn = conn)
   expect_true(is.character(lines))
   expect_true(length(lines) >= 1L)
 })
@@ -121,7 +131,7 @@ test_that("od_list_build_artifacts live", {
   builds <- od_query_builds(count = 1L, offset = 0L, as_tibble = FALSE)
   skip_if(length(builds) < 1L, "No builds available in project")
   artifacts <- tryCatch(
-    od_list_build_artifacts(builds[[1]]$number),
+    od_list_build_artifacts(builds[[1]]$number, conn = live_conn(builds[[1]]$projectId)),
     error = function(e) NULL
   )
   skip_if(is.null(artifacts), "Artifact listing failed or unavailable")
@@ -211,27 +221,31 @@ test_that("od_stream_build_log and od_write_log_file live: every line reaches th
   skip_if(length(builds) < 1L, "No builds available")
   number <- NULL
   for (b in builds) {
-    lines <- tryCatch(od_get_build_log(b$number), error = function(e) character())
+    lines <- tryCatch(
+      od_get_build_log(b$number, conn = live_conn(b$projectId)),
+      error = function(e) character()
+    )
     if (sum(nchar(lines)) > 0L) {
       number <- b$number
+      conn <- live_conn(b$projectId)
       break
     }
   }
   skip_if(is.null(number), "No build with log text found")
 
-  expected <- od_get_build_log(number)
+  expected <- od_get_build_log(number, conn = conn)
   got <- character()
   last <- integer()
   result <- od_stream_build_log(number, function(chunk, line_number, is_last) {
     got <<- c(got, chunk)
     if (is_last) last <<- c(last, line_number)
-  })
+  }, conn = conn)
   expect_null(result)
   expect_equal(got, expected)
   expect_equal(last, length(expected))
 
   file <- withr::local_tempfile(fileext = ".log")
-  meta <- od_write_log_file(number, file)
+  meta <- od_write_log_file(number, file, conn = conn)
   expect_equal(meta$line_count, length(expected))
   expect_equal(readLines(file, warn = FALSE), expected)
 })
@@ -451,11 +465,13 @@ test_that("issue and pull request links live: pulls and fixed-issue-ids answer",
 
   issues <- od_query_issues(count = 1L)
   skip_if(nrow(issues) < 1L, "No issues available in project")
-  expect_no_error(od_get_issue_pull_requests(issues$number[[1]], as_tibble = FALSE))
+  expect_no_error(od_get_issue_pull_requests(
+    issues$number[[1]], as_tibble = FALSE, conn = live_conn(issues$projectId[[1]])
+  ))
 
   pulls <- od_query_pull_requests(count = 1L)
   skip_if(nrow(pulls) < 1L, "No pull requests available in project")
-  fixed <- od_get_pull_request_issues(pulls$number[[1]])
+  fixed <- od_get_pull_request_issues(pulls$number[[1]], conn = live_conn(pulls$targetProjectId[[1]]))
   expect_s3_class(fixed, "tbl_df")
   expect_named(fixed, "id")
 })
@@ -486,3 +502,20 @@ test_that("title and description round-trip unchanged (no literal quotes)", {
   expect_identical(got$title, "batch \"title\"")
   expect_identical(got$description, "batch \"text\"")
 })
+
+test_that("number lookup stays inside the connection project", {
+  skip_if(Sys.getenv("ONEDEV_RUN_LIVE_TESTS") != "1")
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_API_TOKEN")))
+  skip_if_not(nzchar(Sys.getenv("ONEDEV_HOST")))
+
+  own <- as.character(od_resolve_project_id())
+  path <- od_get_project()$path
+  mine <- od_query_issues(
+    query = paste0('"Project" is "', path, '"'), count = 1L, as_tibble = FALSE
+  )
+  skip_if(length(mine) < 1L, "No issue in the connection project")
+  expect_equal(od_get_issue(mine[[1]]$number)$id, mine[[1]]$id)
+
+  expect_error(od_resolve_issue_id(999999999), "was not found")
+})
+
