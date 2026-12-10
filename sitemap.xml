@@ -102,6 +102,8 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_paginate.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_parallel_query.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_promote_build.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_query_board_issues.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_query_builds.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_query_commits.html</loc></url>

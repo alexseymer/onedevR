@@ -110,6 +110,10 @@ List, review, and write pull requests.
   : Merge a pull request
 - [`od_discard_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_discard_pull_request.md)
   : Discard a pull request
+- [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md)
+  : Set a pull request description
+- [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md)
+  : Set a pull request title
 - [`od_resolve_pull_request_id()`](https://alexseymer.github.io/onedevR/reference/od_resolve_pull_request_id.md)
   : Resolve a UI pull request number to the internal REST id
 
