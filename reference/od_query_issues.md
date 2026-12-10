@@ -25,8 +25,9 @@ od_query_issues(
 
   character Raw OneDev issue query string (see
   [`od_get_query_description()`](https://alexseymer.github.io/onedevR/reference/od_get_query_description.md)
-  / OneDev query DSL). Example: `'"Number" is "group/project#145"'`.
-  Default: `NULL`.
+  / OneDev query DSL). Example:
+  `'"Project" is "group/project" and "Number" is "#145"'`. Default:
+  `NULL`.
 
 - state:
 

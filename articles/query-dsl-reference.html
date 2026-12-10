@@ -634,12 +634,12 @@ parenthesization:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Issue #145 in group/project</span></span>
 <span><span class="va">full_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/od_query_issues.html">od_query_issues</a></span><span class="op">(</span></span>
-<span>  query <span class="op">=</span> <span class="st">'"Number" is "group/project#145"'</span></span>
+<span>  query <span class="op">=</span> <span class="st">'"Project" is "group/project" and "Number" is "#145"'</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Multiple builds from different projects</span></span>
 <span><span class="va">cross_project</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/od_query_builds.html">od_query_builds</a></span><span class="op">(</span></span>
-<span>  query <span class="op">=</span> <span class="st">'("Number" is "project1#100") or ("Number" is "project2#200")'</span></span>
+<span>  query <span class="op">=</span> <span class="st">'("Project" is "project1" and "Number" is "#100") or ("Project" is "project2" and "Number" is "#200")'</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">

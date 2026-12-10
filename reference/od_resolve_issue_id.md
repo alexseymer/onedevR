@@ -1,10 +1,11 @@
 # Resolve a UI issue number to the internal REST id
 
 OneDev UI numbers (`#145`) differ from internal REST `id` values.
-High-level helpers always take the UI number. Tries
-`"Number" is "<projectPath>#<n>"` then bare `"#n"` / `"n"` (same idea as
-[tod](https://github.com/theonedev/tod); bare forms are required on some
-OneDev versions).
+High-level helpers always take the UI number. The number is looked up
+only in the project of the connection (`project_id`, else the project
+path); a number that does not exist there is an error. Items of a fork
+network share one number sequence, and only those of the connection
+project itself are found.
 
 ## Usage
 

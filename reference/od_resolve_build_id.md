@@ -1,7 +1,8 @@
 # Resolve a UI build number to the internal REST id
 
-Same Number-query variants as
-[`od_resolve_issue_id()`](https://alexseymer.github.io/onedevR/reference/od_resolve_issue_id.md).
+Looked up in the connection project, as
+[`od_resolve_issue_id()`](https://alexseymer.github.io/onedevR/reference/od_resolve_issue_id.md)
+does.
 
 ## Usage
 

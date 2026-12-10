@@ -24,7 +24,8 @@ od_query_builds(
   character Raw OneDev build query string (see
   [`od_get_query_description()`](https://alexseymer.github.io/onedevR/reference/od_get_query_description.md)
   with `kind = "build"`, or `tod build get-query-description`). Example:
-  `'"Number" is "group/project#100"'`. Default: `NULL`.
+  `'"Project" is "group/project" and "Number" is "#100"'`. Default:
+  `NULL`.
 
 - status:
 
