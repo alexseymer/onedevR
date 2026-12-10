@@ -61,9 +61,10 @@
 #' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
 #'   a tibble via [od_as_tibble()]. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
-#' @param project {character|numeric} Optional project path or id. Adds
-#'   `'"Project" is "…"'`. `NULL` keeps instance-wide behaviour. Default: `NULL`.
-#'
+#' @param project {character|numeric} Project path or id. Default: `NULL`, the
+#'   connection project; with no project in the connection, the whole instance.
+#' @param all_projects {logical} `TRUE` lists the whole instance that the token
+#'   may see; issue numbers are then not unique. Default: `FALSE`.
 #' @return {tibble|list} A tibble of builds (default), or a list when `as_tibble = FALSE`.
 #' @endpoint GET /builds
 #' @family builds
@@ -80,12 +81,13 @@ od_query_builds <- function(
   offset = 0L,
   as_tibble = NULL,
   conn = NULL,
-  project = NULL
+  project = NULL,
+  all_projects = FALSE
 ) {
   conn <- .od_conn(conn)
   query <- .od_coerce_string(query)
   status_clause <- .od_build_status_clause(status)
-  project_clause <- .od_project_list_clause(project, criterion = "Project", conn = conn)
+  project_clause <- .od_list_scope(project, all_projects, "Project", conn)
   query <- .od_list_query(query, c(status_clause, project_clause))
 
   payload <- .od_get_list(

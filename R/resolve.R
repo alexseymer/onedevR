@@ -114,7 +114,10 @@
   }
 
   items <- .od_normalize_collection(
-    search(query = query, count = 2L, offset = 0L, as_tibble = FALSE, conn = conn)
+    search(
+      query = query, count = 2L, offset = 0L, as_tibble = FALSE, conn = conn,
+      all_projects = TRUE
+    )
   )
   # The query asks for one number; a reply with another one is not the item.
   same_number <- function(x) {

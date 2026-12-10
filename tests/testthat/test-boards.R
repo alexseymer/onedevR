@@ -109,7 +109,8 @@ test_that("od_query_board_issues composes baseQuery and iteration", {
     count = 100L,
     offset = 0L,
     as_tibble = NULL,
-    conn = NULL
+    conn = NULL,
+    ...
   ) {
     expect_null(state)
     expect_equal(

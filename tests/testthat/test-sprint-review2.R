@@ -266,7 +266,8 @@ test_that("git is told to trust the CA file of the connection", {
     )$out
   }
   lg$git(repo, "init", "-q")
-  expect_equal(lookup(paste0(lg$host, "/group/proj")), normalizePath(file.path(dir, "ca.pem")))
+  bundle <- lookup(paste0(lg$host, "/group/proj"))
+  expect_equal(tail(readLines(bundle), 1), "certificate")
   expect_equal(lookup("https://elsewhere.example.test/x"), "")
 
   conn$ca_file <- file.path(dir, "missing.pem")

@@ -233,12 +233,12 @@ test_that("shared helpers do not silently drop or reshape values", {
 test_that("board issues stay in the board's project", {
   seen <- NULL
   local_mocked_bindings(
-    od_query_issues = function(query, ...) {
-      seen <<- query
+    od_request = function(method, endpoint, query = NULL, ...) {
+      seen <<- query$query
       list()
-    }
+    },
+    .od_connection_project = function(conn) list(id = "42", path = "group/proj")
   )
-  local_mocked_bindings(.od_connection_project = function(conn) list(id = "42", path = "group/proj"))
   board <- list(baseQuery = '"State" is "Open" order by "Number" desc')
   od_query_board_issues(board, conn = review_conn)
   expect_equal(seen, '("State" is "Open") and "Project" is "group/proj" order by "Number" desc')

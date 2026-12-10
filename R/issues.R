@@ -1,15 +1,7 @@
 #' Query OneDev issues
 #'
-#' Not limited to the connection project: with `project = NULL` (the default)
-#' this returns the matching issues of the whole instance that the token may
-#' see. Pass `project` (path or numeric id) to add `'"Project" is "…"'`
-#' (verified live). Issue numbers are per project. You can still put a project
-#' criterion in `query` yourself.
-#'
-#' For fuzzy title/description search use OneDev text criteria such as
-#' `~GeoJSON~` (see [od_get_query_description()] with `kind = "issue"`). Forms
-#' like `"Title" contains "…"` are often rejected (HTTP 406) by the issue query
-#' parser — prefer the server grammar from `od_get_query_description("issue")`.
+#' Limited to the connection project unless `project` or `all_projects` says
+#' otherwise, as `tod` lists the current project.
 #' An `order by ...` suffix in `query` stays outside any parentheses added for
 #' filters.
 #'
@@ -23,9 +15,10 @@
 #' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
 #'   a tibble via [od_as_tibble()]; if `FALSE`, the raw list payload / items. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
-#' @param project {character|numeric} Optional project path or id. Adds
-#'   `'"Project" is "…"'`. `NULL` keeps instance-wide behaviour. Default: `NULL`.
-#'
+#' @param project {character|numeric} Project path or id. Default: `NULL`, the
+#'   connection project; with no project in the connection, the whole instance.
+#' @param all_projects {logical} `TRUE` lists the whole instance that the token
+#'   may see; issue numbers are then not unique. Default: `FALSE`.
 #' @return {tibble|list} A tibble of issues (default), or a list when `as_tibble = FALSE`.
 #' @endpoint GET /issues
 #' @family issues
@@ -43,7 +36,8 @@ od_query_issues <- function(
   offset = 0L,
   as_tibble = NULL,
   conn = NULL,
-  project = NULL
+  project = NULL,
+  all_projects = FALSE
 ) {
   conn <- .od_conn(conn)
   query <- .od_coerce_string(query)
@@ -57,7 +51,7 @@ od_query_issues <- function(
   } else {
     ""
   }
-  project_clause <- .od_project_list_clause(project, criterion = "Project", conn = conn)
+  project_clause <- .od_list_scope(project, all_projects, "Project", conn)
   query <- .od_list_query(query, c(state_clause, project_clause))
 
   payload <- .od_get_list(

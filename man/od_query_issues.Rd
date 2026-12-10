@@ -11,7 +11,8 @@ od_query_issues(
   offset = 0L,
   as_tibble = NULL,
   conn = NULL,
-  project = NULL
+  project = NULL,
+  all_projects = FALSE
 )
 }
 \arguments{
@@ -31,24 +32,18 @@ a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}; if \code{FALSE}, the r
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
 
-\item{project}{{character|numeric} Optional project path or id. Adds
-\code{'"Project" is "…"'}. \code{NULL} keeps instance-wide behaviour. Default: \code{NULL}.}
+\item{project}{{character|numeric} Project path or id. Default: \code{NULL}, the
+connection project; with no project in the connection, the whole instance.}
+
+\item{all_projects}{{logical} \code{TRUE} lists the whole instance that the token
+may see; issue numbers are then not unique. Default: \code{FALSE}.}
 }
 \value{
 {tibble|list} A tibble of issues (default), or a list when \code{as_tibble = FALSE}.
 }
 \description{
-Not limited to the connection project: with \code{project = NULL} (the default)
-this returns the matching issues of the whole instance that the token may
-see. Pass \code{project} (path or numeric id) to add \code{'"Project" is "…"'}
-(verified live). Issue numbers are per project. You can still put a project
-criterion in \code{query} yourself.
-}
-\details{
-For fuzzy title/description search use OneDev text criteria such as
-\verb{~GeoJSON~} (see \code{\link[=od_get_query_description]{od_get_query_description()}} with \code{kind = "issue"}). Forms
-like \verb{"Title" contains "…"} are often rejected (HTTP 406) by the issue query
-parser — prefer the server grammar from \code{od_get_query_description("issue")}.
+Limited to the connection project unless \code{project} or \code{all_projects} says
+otherwise, as \code{tod} lists the current project.
 An \verb{order by ...} suffix in \code{query} stays outside any parentheses added for
 filters.
 }

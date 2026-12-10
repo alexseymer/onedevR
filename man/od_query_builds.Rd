@@ -11,7 +11,8 @@ od_query_builds(
   offset = 0L,
   as_tibble = NULL,
   conn = NULL,
-  project = NULL
+  project = NULL,
+  all_projects = FALSE
 )
 }
 \arguments{
@@ -33,8 +34,11 @@ a tibble via \code{\link[=od_as_tibble]{od_as_tibble()}}. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
 
-\item{project}{{character|numeric} Optional project path or id. Adds
-\code{'"Project" is "…"'}. \code{NULL} keeps instance-wide behaviour. Default: \code{NULL}.}
+\item{project}{{character|numeric} Project path or id. Default: \code{NULL}, the
+connection project; with no project in the connection, the whole instance.}
+
+\item{all_projects}{{logical} \code{TRUE} lists the whole instance that the token
+may see; issue numbers are then not unique. Default: \code{FALSE}.}
 }
 \value{
 {tibble|list} A tibble of builds (default), or a list when \code{as_tibble = FALSE}.

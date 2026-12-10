@@ -1,9 +1,7 @@
 #' Query OneDev pull requests
 #'
-#' Not limited to the connection project: with `project = NULL` (the default)
-#' this returns the matching pull requests of the whole instance. Pass
-#' `project` (path or numeric id) to add `'"Target Project" is "…"'` (verified
-#' live). The field `"Project"` is rejected with HTTP 500 for pull requests.
+#' Limited to the connection project unless `project` or `all_projects` says
+#' otherwise, as `tod` lists the current project.
 #' An `order by ...` suffix in `query` stays outside any parentheses added for
 #' filters.
 #'
@@ -16,9 +14,10 @@
 #' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
 #'   a tibble via [od_as_tibble()]. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
-#' @param project {character|numeric} Optional project path or id. Adds
-#'   `'"Target Project" is "…"'`. `NULL` keeps instance-wide behaviour. Default: `NULL`.
-#'
+#' @param project {character|numeric} Project path or id. Default: `NULL`, the
+#'   connection project; with no project in the connection, the whole instance.
+#' @param all_projects {logical} `TRUE` lists the whole instance that the token
+#'   may see; issue numbers are then not unique. Default: `FALSE`.
 #' @return {tibble|list} A tibble of pull requests (default), or a list when `as_tibble = FALSE`.
 #' @endpoint GET /pulls
 #' @family pull requests
@@ -35,7 +34,8 @@ od_query_pull_requests <- function(
   offset = 0L,
   as_tibble = NULL,
   conn = NULL,
-  project = NULL
+  project = NULL,
+  all_projects = FALSE
 ) {
   conn <- .od_conn(conn)
   query <- .od_coerce_string(query)
@@ -51,11 +51,7 @@ od_query_pull_requests <- function(
     }
     status_clause <- status
   }
-  project_clause <- .od_project_list_clause(
-    project,
-    criterion = "Target Project",
-    conn = conn
-  )
+  project_clause <- .od_list_scope(project, all_projects, "Target Project", conn)
   query <- .od_list_query(query, c(status_clause, project_clause))
 
   payload <- .od_get_list(
@@ -177,14 +173,17 @@ od_get_pull_request_reviews <- function(
 #'
 #' @param title {character} PR title.
 #' @param source_branch {character} Source branch name.
-#' @param target_branch {character} Target branch name (default `"main"`). Default: `"main"`.
+#' @param target_branch {character} Target branch. Default: `NULL`, the default
+#'   branch of the target project, as in `tod`.
 #' @param description {character} Optional Markdown description. Default: `""`.
 #' @param source_project {character} Optional source project path/id; defaults to the
 #'   connection project. Default: `NULL`.
 #' @param target_project {character} Optional target project path/id; defaults to
 #'   `source_project`. Default: `NULL`.
-#' @param reviewer_ids {numeric} Optional numeric user ids. Default: `NULL`.
-#' @param assignee_ids {numeric} Optional numeric user ids. Default: `NULL`.
+#' @param reviewer_ids {character|numeric} Reviewers: login names or user ids.
+#'   Default: `NULL`.
+#' @param assignee_ids {character|numeric} Assignees: login names or user ids.
+#'   Default: `NULL`.
 #' @param conn {list} Connection list. Default: `NULL`.
 #' @param labels {character} Optional label names (see [od_get_valid_labels()]).
 #'   Default: `NULL`.
@@ -216,7 +215,7 @@ od_get_pull_request_reviews <- function(
 od_create_pull_request <- function(
   title,
   source_branch,
-  target_branch = "main",
+  target_branch = NULL,
   description = "",
   source_project = NULL,
   target_project = NULL,
@@ -233,6 +232,15 @@ od_create_pull_request <- function(
     merge_strategy <- .od_check_merge_strategy(merge_strategy)
   }
   conn <- .od_conn(conn)
+  source_branch <- .od_check_text(source_branch, "source_branch")
+  if (is.null(target_branch)) {
+    # as tod: the default branch of the target project
+    target_branch <- od_get_default_branch(project = target_project %||% source_project, conn = conn)
+    if (is.null(target_branch)) {
+      stop("The target project has no default branch; give `target_branch`.", call. = FALSE)
+    }
+  }
+  target_branch <- .od_check_text(target_branch, "target_branch")
   if (length(files)) {
     return(.od_create_pr_with_attachments(
       title, source_branch, target_branch, description, source_project,
@@ -259,11 +267,11 @@ od_create_pull_request <- function(
     title = as.character(title)[1],
     description = as.character(description %||% "")[1]
   )
-  if (!is.null(reviewer_ids) && length(reviewer_ids) > 0) {
-    body$reviewerIds <- as.list(as.integer(reviewer_ids))
+  if (length(reviewer_ids) > 0) {
+    body$reviewerIds <- as.list(.od_user_ids(reviewer_ids, conn))
   }
-  if (!is.null(assignee_ids) && length(assignee_ids) > 0) {
-    body$assigneeIds <- as.list(as.integer(assignee_ids))
+  if (length(assignee_ids) > 0) {
+    body$assigneeIds <- as.list(.od_user_ids(assignee_ids, conn))
   }
 
   body$mergeStrategy <- merge_strategy
@@ -440,7 +448,18 @@ od_create_pull_request <- function(
 
 #' Login name of a numeric user id
 #' @noRd
+# Login names and ids, as tod takes names
+.od_user_ids <- function(users, conn) {
+  vapply(as.list(users), function(u) {
+    .od_check_scalar(u, "user")
+    as.integer(od_resolve_user_id(if (is.numeric(u)) .od_strip_hash(u) else u, conn = conn))
+  }, integer(1))
+}
+
 .od_user_login <- function(user_id, conn) {
+  if (is.character(user_id) && !grepl("^[0-9]+$", user_id)) {
+    return(.od_check_text(user_id, "user"))
+  }
   id <- .od_id_string(user_id)
   if (is.null(id)) {
     stop("User ids must be positive whole numbers.", call. = FALSE)
@@ -1154,4 +1173,41 @@ od_pull_request_set_auto_merge <- function(pull_request_number, enabled, commit_
   body$commitMessage <- commit_message
   path <- .od_ref_path(pull_request_number, "pull", "/auto-merge", conn = conn)
   od_request("POST", path, body = body, conn = conn)
+}
+
+#' Set the assignees of a pull request
+#'
+#' Makes `users` the complete list of assignees, as `tod pr edit --assignee`
+#' does: missing ones are added first, then the others are removed. Calls
+#' `GET /pulls/{requestId}/assignments`, then `POST` and `DELETE
+#' /pulls/{requestId}/assignees/{userId}`.
+#'
+#' @param pull_request_number {character|numeric} UI number or reference.
+#' @param users {character|numeric} Login names or user ids; `character(0)`
+#'   removes all assignees.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Invisibly, the user ids `added` and `removed`.
+#' @endpoint GET /pulls/{requestId}/assignments
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_pull_request_set_assignees(42, c("alice", "bob"))
+#' }
+#' @export
+od_pull_request_set_assignees <- function(pull_request_number, users, conn = NULL) {
+  if (is.null(users)) {
+    stop("`users` is required; use `character(0)` to remove all assignees.", call. = FALSE)
+  }
+  conn <- .od_conn(conn)
+  wanted <- unique(.od_user_ids(users, conn))
+  base <- .od_ref_path(pull_request_number, "pull", "", conn = conn)
+  current <- vapply(
+    .od_normalize_collection(od_request("GET", paste0(base, "/assignments"), conn = conn)),
+    function(a) as.integer(a$userId), integer(1)
+  )
+  added <- setdiff(wanted, current)
+  removed <- setdiff(current, wanted)
+  for (id in added) od_request("POST", paste0(base, "/assignees/", id), conn = conn)
+  for (id in removed) od_request("DELETE", paste0(base, "/assignees/", id), conn = conn)
+  invisible(list(added = added, removed = removed))
 }

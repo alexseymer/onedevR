@@ -99,9 +99,8 @@
 #' @param validate {logical} If `TRUE` (default), error when host/credentials are missing. Default: `TRUE`.
 #' @param ca_file {character} Path to a PEM file of extra CA certificates (tod
 #'   `trust-certs-file` / `ONEDEV_TRUST_CERTS_FILE`). Prefer this over
-#'   `insecure_ssl`. Unlike tod (which appends to the system trust store), curl's
-#'   `cainfo` **replaces** the system bundle: put both system and custom certs in
-#'   the file if you still need public CAs. Default: `NULL`.
+#'   `insecure_ssl`. As in `tod`, the certificates are trusted in addition to the
+#'   system ones. Default: `NULL`.
 #'
 #' @return {list} A named list with connection fields, classed as `od_connection`.
 #'
@@ -258,4 +257,37 @@ od_set_connection <- function(conn) {
 #' @export
 od_get_connection <- function() {
   .onedevr_env$connection
+}
+
+#' The system CA bundle with `ca_file` appended
+#'
+#' curl and git replace their CA bundle with the file they are given, while
+#' `tod` adds the file to the system bundle. To behave like `tod`, both are
+#' written to one file (once per session and file version). Without a known
+#' system bundle, `ca_file` is used alone.
+#' @noRd
+.od_ca_bundle <- function(ca_file) {
+  ca_file <- normalizePath(ca_file, mustWork = TRUE)
+  key <- paste(ca_file, file.info(ca_file)$mtime)
+  cached <- .onedevr_env$ca_bundles[[key]]
+  if (!is.null(cached) && file.exists(cached)) {
+    return(cached)
+  }
+  candidates <- c(
+    Sys.getenv(c("CURL_CA_BUNDLE", "SSL_CERT_FILE")),
+    "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt",
+    "/etc/ssl/cert.pem", "/usr/local/etc/openssl/cert.pem",
+    "/opt/homebrew/etc/openssl@3/cert.pem"
+  )
+  system <- Filter(function(f) nzchar(f) && file.exists(f) && !dir.exists(f), candidates)
+  if (!length(system)) {
+    return(ca_file)
+  }
+  bundle <- tempfile("onedevr-ca-", fileext = ".pem")
+  writeLines(c(readLines(system[[1]], warn = FALSE), readLines(ca_file, warn = FALSE)), bundle)
+  if (is.null(.onedevr_env$ca_bundles)) {
+    .onedevr_env$ca_bundles <- list()
+  }
+  .onedevr_env$ca_bundles[[key]] <- bundle
+  bundle
 }

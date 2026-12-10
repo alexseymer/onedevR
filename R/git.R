@@ -322,7 +322,9 @@ od_get_current_pull_request_number <- function(dir = ".", conn = NULL) {
     ' and open and "Source Branch" is ', .od_quote_query_value(branch)
   )
   found <- .od_normalize_collection(
-    od_query_pull_requests(query = query, count = 2L, as_tibble = FALSE, conn = conn)
+    od_query_pull_requests(
+      query = query, count = 2L, as_tibble = FALSE, conn = conn, all_projects = TRUE
+    )
   )
   if (length(found) != 1L || is.null(found[[1]]$number)) {
     stop(
