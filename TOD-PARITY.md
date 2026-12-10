@@ -65,7 +65,7 @@ tod >= 4.6.1). Source of the command list: tod `cli.md` and `*_commands.go`.
 | `pr create` | `od_create_pull_request()` | done | `merge_strategy` verified live; `labels` and attachments on create experimental |
 | `pr get-title-and-description-requirement` | `od_get_pull_request_description_requirement()` | done | |
 | `pr get-commit-message-requirement` | `od_get_pull_request_commit_requirement()` | done | |
-| `pr edit` | `od_pull_request_set_title()`, `od_pull_request_set_description()`, `od_pull_request_add_assignee()`, `od_pull_request_remove_assignee()`, `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()`, `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | done | labels, merge strategy, auto-merge, and attachments experimental, not verified live |
+| `pr edit` | `od_pull_request_set_title()`, `od_pull_request_set_description()`, `od_pull_request_add_assignee()`, `od_pull_request_remove_assignee()`, `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()`, `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | done | title, description (with attachments), assignees and merge strategy verified live; labels, auto-merge and reviewers not verified |
 | `pr approve <update-id>` | `od_approve_pull_request()` | done | attachments experimental, not verified live |
 | `pr request-changes <update-id>` | `od_request_pull_request_changes()` | done | attachments experimental, not verified live |
 | `pr merge` | `od_merge_pull_request()` | done | |
