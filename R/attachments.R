@@ -145,3 +145,38 @@
   }
   payload
 }
+
+#' `currentProject` and `reference` of an issue or pull request, as the tod
+#' operations with attachments take them
+#'
+#' `currentProject` is only looked up for a reference that names no project.
+#' @noRd
+.od_tod_item_query <- function(x, label, conn) {
+  if (length(x) != 1L || is.na(x)) {
+    stop("The ", label, " reference must be a single value.", call. = FALSE)
+  }
+  ref <- .od_ref(x, label)
+  c(
+    if (is.null(ref$path) && is.null(ref$key)) {
+      list(currentProject = .od_current_project(conn))
+    },
+    list(reference = .od_strip_hash(x))
+  )
+}
+
+#' A comment on an issue or pull request, with attachments
+#' @noRd
+.od_comment_with_attachments <- function(operation, x, label, content, user, files, conn) {
+  content <- .od_check_text(content, "content", allow_empty = TRUE)
+  if (!is.null(user)) {
+    stop("`user` cannot be used together with `attachments`.", call. = FALSE)
+  }
+  conn <- .od_conn(conn)
+  .od_markdown_post(
+    operation,
+    query = .od_tod_item_query(x, label, conn),
+    content_or_data = content,
+    attachments = files,
+    conn = conn
+  )
+}

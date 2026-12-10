@@ -138,6 +138,14 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 #' Time tracking needs a OneDev subscription; without one the server answers
 #' HTTP 406 (so this part is not verified live).
 #'
+#' With `attachments` the issue is created through `/~api/tod/create-issue`,
+#' which takes project paths and iteration names (ids are mapped back to names).
+#' The reply is returned as the server sends it and is not necessarily the issue
+#' object; a reply that is not an object is returned as `list(reply = ...)`.
+#' `own_estimated_time` cannot be combined with `attachments`, because `tod`
+#' counts it in another unit. If such a call fails, check on the server before
+#' retrying, to avoid a duplicate.
+#'
 #' @param title {character} Issue title.
 #' @param description {character} Issue description (Markdown). Default: `""`.
 #' @param fields {list} Named list of custom fields (installation-specific, see
@@ -154,10 +162,16 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 #'   only, a non-negative whole number; see
 #'   [od_issue_set_own_estimated_time()] for the unit. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
+#' @param attachments {character} Paths of local files to upload. Place a file with
+#'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
+#'   exactly as given here; files that are not referenced are appended. Default:
+#'   `NULL`.
 #' @return {list} Parsed created issue. If the issue was created but fetching it
 #'   failed, a warning is raised and the result is `list(id = <internal id>)`
 #'   without `number`; do not retry the creation in that case.
 #' @endpoint POST /issues
+#' @endpoint GET /projects/{projectId}
+#' @endpoint POST /tod/create-issue
 #' @family issues
 #' @examples
 #' \dontrun{
@@ -173,8 +187,10 @@ od_create_issue <- function(
   conn = NULL,
   project = NULL,
   confidential = NULL,
-  own_estimated_time = NULL
+  own_estimated_time = NULL,
+  attachments = NULL
 ) {
+  files <- .od_attachment_files(attachments)
   title <- .od_check_text(title, "title")
   description <- .od_check_text(description %||% "", "description", allow_empty = TRUE)
   fields <- .od_check_fields(fields)
@@ -187,6 +203,20 @@ od_create_issue <- function(
   }
   if (!is.null(own_estimated_time)) {
     own_estimated_time <- .od_check_whole(own_estimated_time, "own_estimated_time")
+  }
+
+  if (length(files)) {
+    # tod takes hours, the REST API (probably) minutes: do not guess.
+    if (!is.null(own_estimated_time)) {
+      stop(
+        "`own_estimated_time` cannot be used together with `attachments`;",
+        " set it afterwards with od_issue_set_own_estimated_time().",
+        call. = FALSE
+      )
+    }
+    return(.od_create_issue_with_attachments(
+      title, description, fields, iterations, project, confidential, files, .od_conn(conn)
+    ))
   }
 
   conn <- .od_conn(conn)
@@ -232,6 +262,69 @@ od_create_issue <- function(
   created
 }
 
+#' Create an issue with attachments through `/~api/tod/create-issue`
+#' @noRd
+.od_create_issue_with_attachments <- function(title, description, fields, iterations,
+                                              project, confidential, files, conn) {
+  reserved <- c("title", "description", "iterations", "ownEstimatedTime", "confidential")
+  clash <- intersect(names(fields), reserved)
+  if (length(clash)) {
+    stop(
+      "A custom field named ", paste0("'", clash, "'", collapse = ", "),
+      " cannot be sent together with `attachments`.",
+      call. = FALSE
+    )
+  }
+  # NA would be sent as a value.
+  fields <- Filter(function(x) !(is.atomic(x) && all(is.na(x))), as.list(fields))
+
+  query <- if (is.null(project)) {
+    list(currentProject = .od_current_project(conn))
+  } else {
+    list(project = .od_project_path_of(project, conn))
+  }
+
+  data <- c(
+    list(title = title),
+    if (nzchar(description)) list(description = description),
+    fields
+  )
+  if (length(iterations) > 0L) {
+    data$iterations <- as.list(.od_iteration_names(iterations, project, conn))
+  }
+  data$confidential <- confidential
+
+  created <- .od_markdown_post(
+    "create-issue", query = query, content_or_data = data,
+    attachments = files, conn = conn
+  )
+  # A caller reading `$number` must not fail after the issue was created.
+  if (is.null(created) || is.list(created)) created else list(reply = created)
+}
+
+#' Iteration names for iteration ids and names
+#' @noRd
+.od_iteration_names <- function(iterations, project, conn) {
+  text <- vapply(iterations, .od_strip_hash, character(1), USE.NAMES = FALSE)
+  is_id <- grepl("^[0-9]+$", text)
+  if (!any(is_id)) {
+    return(text)
+  }
+  items <- od_list_iterations(
+    project = project, count = 10000L, as_tibble = FALSE, conn = conn
+  )
+  ids <- vapply(items, function(it) .od_id_string(it$id) %||% "", character(1))
+  for (i in which(is_id)) {
+    hit <- which(ids == text[[i]])
+    name <- if (length(hit) == 1L) .od_coerce_string(items[[hit]]$name, trim = FALSE) else ""
+    if (!nzchar(name)) {
+      stop("No iteration with id ", text[[i]], " in the project.", call. = FALSE)
+    }
+    text[[i]] <- name
+  }
+  text
+}
+
 #' Set an issue title
 #'
 #' The text is sent unchanged: the endpoint stores the body as it arrives, so a
@@ -260,20 +353,38 @@ od_issue_set_title <- function(issue_number, title, conn = NULL) {
 #' The text is sent unchanged, as for [od_issue_set_title()]. Prefer UTF-8 from R; Windows `cmd` may mangle
 #' non-ASCII in CLI wrappers.
 #'
+#' With `attachments` the request goes to `/~api/tod/edit-issue`, whose reply
+#' may have another shape.
+#'
 #' @param issue_number {character|numeric} UI number.
 #' @param description {character} New description (Markdown).
 #' @param conn {list} Connection list. Default: `NULL`.
+#' @param attachments {character} Paths of local files to upload. Place a file with
+#'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
+#'   exactly as given here; files that are not referenced are appended. Default:
+#'   `NULL`.
 #' @return {list} Parsed API response.
 #' @endpoint POST /issues/{issueId}/description
+#' @endpoint POST /tod/edit-issue
 #' @family issues
 #' @examples
 #' \dontrun{
 #' od_issue_set_description(145, "Updated body")
 #' }
 #' @export
-od_issue_set_description <- function(issue_number, description, conn = NULL) {
+od_issue_set_description <- function(issue_number, description, conn = NULL, attachments = NULL) {
+  files <- .od_attachment_files(attachments)
   description <- .od_check_text(description, "description", allow_empty = TRUE)
   conn <- .od_conn(conn)
+  if (length(files)) {
+    return(.od_markdown_post(
+      "edit-issue",
+      query = .od_tod_item_query(issue_number, "issue", conn),
+      content_or_data = list(description = description),
+      attachments = files,
+      conn = conn
+    ))
+  }
   .od_post_value(issue_number, "issue", "/description", description, conn = conn)
 }
 
@@ -402,6 +513,10 @@ od_get_issue_comments <- function(
 #' Before retrying after an error, check with [od_get_issue_comments()] whether
 #' the comment was created anyway, to avoid duplicates.
 #'
+#' With `attachments` the request goes to `/~api/tod/*` instead of the REST
+#' API: `user` is then an error, `content` may be `""`, and the reply may have
+#' another shape.
+#'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
 #' @param content {character} Comment body (Markdown).
 #' @param conn {list} Connection list. Default: `NULL`.
@@ -410,8 +525,13 @@ od_get_issue_comments <- function(
 #'   `GET /users/me`, else the login name from [od_whoami()]). If the current
 #'   user cannot be determined, no `userId` is sent. A `user` that is given but
 #'   cannot be resolved is an error.
+#' @param attachments {character} Paths of local files to upload. Place a file with
+#'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
+#'   exactly as given here; files that are not referenced are appended. Default:
+#'   `NULL`.
 #' @return {list} Parsed API response.
 #' @endpoint POST /issue-comments
+#' @endpoint POST /tod/add-issue-comment
 #' @family issues
 #' @examples
 #' \dontrun{
@@ -419,7 +539,13 @@ od_get_issue_comments <- function(
 #' od_add_issue_comment(145, "Looks good", user = "alice")
 #' }
 #' @export
-od_add_issue_comment <- function(issue_number, content, conn = NULL, user = NULL) {
+od_add_issue_comment <- function(issue_number, content, conn = NULL, user = NULL, attachments = NULL) {
+  files <- .od_attachment_files(attachments)
+  if (length(files)) {
+    return(.od_comment_with_attachments(
+      "add-issue-comment", issue_number, "issue", content, user, files, conn
+    ))
+  }
   conn <- .od_conn(conn)
   issue_id <- as.integer(od_resolve_issue_id(issue_number, conn = conn))
   body <- list(
