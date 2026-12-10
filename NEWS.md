@@ -72,6 +72,8 @@
   (`/~api/tod/get-issue`, `ensure-issue-branch`, `get-pull-request`) (#93).
 * `od_run_job_local()` runs a job against uncommitted changes, like
   `tod build run --local` (`POST /~api/tod/run-job`) (#94).
+* New vignette "Coming from tod": the onedevr call for each `tod` command and
+  the differences between the two.
 
 ## Bug fixes
 

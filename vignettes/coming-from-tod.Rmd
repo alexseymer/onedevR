@@ -1,0 +1,315 @@
+---
+title: "Coming from tod"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Coming from tod}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE
+)
+```
+
+# Overview
+
+This vignette is for users of [`tod`](https://github.com/theonedev/tod), the
+OneDev command line client. It lists the onedevr call for each `tod` command
+(compared with `tod` 4.6.1) and the places where the two behave differently.
+
+In the tables, short names such as `n`, `q` or `text` stand for your values.
+`ref`, `src` and `tgt` are issue, pull request or build references, and `id` is
+a comment id.
+
+Instead of `tod config set`, create a connection once per session, or put
+`ONEDEV_HOST` and `ONEDEV_API_TOKEN` in `.Renviron`:
+
+```{r}
+library(onedevr)
+
+conn <- od_connection(
+  host = "https://onedev.example.com",
+  token = Sys.getenv("MY_ONEDEV_TOKEN"),
+  project_path = "group/app"
+)
+od_set_connection(conn)
+```
+
+# Command tables
+
+## `tod issue`
+
+| `tod issue ...` | Main flags | onedevr |
+|---|---|---|
+| `list` | `--project --query --offset --count` | `od_query_issues(project = p, query = q, offset = n, count = n)` |
+| `get <ref>` | | `od_get_issue(ref)` |
+| `get-comments <ref>` | | `od_get_issue_comments(ref)` |
+| `create <title>` | `--description --project` | `od_create_issue(title, description = text, project = p)` |
+| | `--field --iteration` | `od_create_issue(title, fields = list(Priority = "Major"), iteration_ids = "Sprint 5")` |
+| | `--confidential --own-estimated-time` | `od_create_issue(title, confidential = TRUE, own_estimated_time = n)` |
+| `edit <ref>` | `--title` | `od_issue_set_title(ref, title)` |
+| | `--description` | `od_issue_set_description(ref, text)` |
+| | `--field` | `od_issue_set_fields(ref, fields = list(Priority = "Major"))` |
+| | `--iteration` | `od_issue_set_iterations(ref, iteration_ids = "Sprint 5")` |
+| | `--confidential` | `od_issue_set_confidential(ref, TRUE)` |
+| | `--own-estimated-time` | `od_issue_set_own_estimated_time(ref, n)` |
+| `change-state <ref> <state>` | `--comment --field` | `od_issue_transition_state(ref, state, comment = text, fields = list(name = value))` |
+| `link` | | `od_link_issues(src, link_name, tgt)` |
+| `unlink` | | `od_unlink_issues(src, link_name, tgt)` |
+| `get-valid-links` | | `od_get_issue_link_names()` |
+| `add-comment <ref>` | content, `--attach` | `od_add_issue_comment(ref, text, attachments = files)` |
+| `edit-comment <comment-id>` | content, `--attach` | `od_edit_issue_comment(id, text, attachments = files)` |
+| `log-work <ref> <hours>` | `--comment` | `od_log_issue_work(ref, hours, note = text)` |
+| `create-branch <ref>` | | `od_ensure_issue_branch(ref)` |
+| `checkout <ref>` | `--for-write --working-dir` | `od_checkout_issue(ref, for_write = TRUE, dir = path)` |
+| `current-reference` | `--working-dir` | `od_get_current_issue_number(dir = path)` |
+| `get-query-description` | | `od_get_query_description("issue")` |
+| `get-valid-fields` | `--project` | `od_get_issue_field_specs(project = p)` |
+
+## `tod pr`
+
+| `tod pr ...` | Main flags | onedevr |
+|---|---|---|
+| `list` | `--project --query --offset --count` | `od_query_pull_requests(project = p, query = q, offset = n, count = n)` |
+| `get <ref>` | | `od_get_pull_request(ref)` |
+| `get-comments <ref>` | | `od_get_pull_request_comments(ref)` |
+| `get-code-comments <ref>` | | `od_get_pull_request_code_comments(ref)` |
+| `get-builds <ref>` | | `od_get_pull_request_builds(ref)` |
+| `get-patch <ref>` | `--for-code-review` | `od_get_pull_request_patch(ref, for_code_review = TRUE)` |
+| `create <title>` | `--source-branch --target-branch --description` | `od_create_pull_request(title, source_branch = b, target_branch = b, description = text)` |
+| | `--source-project --target-project` | `od_create_pull_request(title, b, source_project = p, target_project = p)` |
+| | `--reviewer --assignee` (user ids) | `od_create_pull_request(title, b, reviewer_ids = ids, assignee_ids = ids)` |
+| | `--label --merge-strategy --attach` | `od_create_pull_request(title, b, labels = x, merge_strategy = s, attachments = files)` |
+| `get-title-and-description-requirement` | `--source-branch --target-branch --source-project --target-project` | `od_get_pull_request_description_requirement(source_branch = b, target_branch = b, source_project = p, target_project = p)` |
+| `get-commit-message-requirement` | same flags | `od_get_pull_request_commit_requirement(source_branch = b, target_branch = b, source_project = p, target_project = p)` |
+| `edit <ref>` | `--title` | `od_pull_request_set_title(ref, title)` |
+| | `--description` | `od_pull_request_set_description(ref, text)` |
+| | `--assignee` | `od_pull_request_add_assignee(ref, user)`, `od_pull_request_remove_assignee(ref, user)` |
+| | `--add-reviewer --remove-reviewer` | `od_pull_request_add_reviewer(ref, user)`, `od_pull_request_remove_reviewer(ref, user)` |
+| | `--label` | `od_pull_request_add_label(ref, label)`, `od_pull_request_remove_label(ref, label)` |
+| | `--merge-strategy` | `od_pull_request_set_merge_strategy(ref, merge_strategy)` |
+| | `--auto-merge --auto-merge-commit-message` | `od_pull_request_set_auto_merge(ref, enabled = TRUE, commit_message = text)` |
+| `approve <update-id>` | `--summary` | `od_approve_pull_request(ref, summary = text, update_id = u)` |
+| `request-changes <update-id>` | `--summary` | `od_request_pull_request_changes(ref, summary = text, update_id = u)` |
+| `merge <ref>` | `--commit-message` | `od_merge_pull_request(ref, commit_message = text)` |
+| `discard <ref>` | `--comment` | `od_discard_pull_request(ref, comment = text)` |
+| `add-comment <ref>` | content, `--attach` | `od_add_pull_request_comment(ref, text, attachments = files)` |
+| `edit-comment <comment-id>` | content, `--attach` | `od_edit_pull_request_comment(id, text, attachments = files)` |
+| `add-code-comment <ref>` | `--on-file --from-line --to-line` | `od_add_pull_request_code_comment(ref, text, file = path, from_line = n, to_line = n)` |
+| `checkout <ref>` | `--for-write --working-dir` | `od_checkout_pull_request(ref, for_write = TRUE, dir = path)` |
+| `current-reference` | `--working-dir` | `od_get_current_pull_request_number(dir = path)` |
+| `get-query-description` | | `od_get_query_description("pull_request")` |
+
+## `tod code-comment`
+
+Take the ids from `od_get_pull_request_code_comments()`.
+
+| `tod code-comment ...` | Main flags | onedevr |
+|---|---|---|
+| `add-reply <comment-id>` | content, `--attach` | `od_reply_code_comment(id, text, attachments = files)` |
+| `resolve <comment-id>` | `--note --attach` | `od_resolve_code_comment(id, note = text, attachments = files)` |
+| `unresolve <comment-id>` | `--note --attach` | `od_unresolve_code_comment(id, note = text, attachments = files)` |
+
+## `tod build`
+
+| `tod build ...` | Main flags | onedevr |
+|---|---|---|
+| `list` | `--project --query --offset --count` | `od_query_builds(project = p, query = q, offset = n, count = n)` |
+| `get <ref>` | | `od_get_build(ref)` |
+| `get-log <ref>` | | `od_get_build_log(ref)`, `od_stream_build_log(ref, callback = f)` |
+| `get-code-problems <ref> <report> <severity>` | | `od_get_build_code_problems(ref, report_name = r, severity = "HIGH")` |
+| `get-unit-test-report <ref> <report>` | | `od_get_build_unit_test_report(ref, report_name = r)` |
+| | `--artifact` | `od_download_unit_test_artifact(ref, report_name = r, artifact = a, path = path)` |
+| `get-changes-since-success <ref>` | | `od_get_build_changes_since_success(ref)` |
+| `run <job-name>` | `--branch --project -p` | `od_run_job(job, branch = b, project = p, params = list(key = "value"))` |
+| | `--tag` | `od_run_job(job, tag = t)` |
+| | `--local --working-dir -p` | `od_run_job_local(job, dir = path, params = list(key = "value"))` |
+| `cancel <ref>` | | `od_cancel_job(ref)` |
+| `get-spec-schema` | | `od_get_build_spec_schema()` |
+| `check-spec` | | `od_check_build_spec(content = yaml, branch = b, project = p)` |
+| `get-query-description` | | `od_get_query_description("build")` |
+
+## `tod project`
+
+| `tod project ...` | Main flags | onedevr |
+|---|---|---|
+| `list` | `--query --offset --count` | `od_query_projects(query = q, offset = n, count = n)` |
+| `get <project-path>` | | `od_get_project(project = p)` |
+| `current` | `--working-dir` | `od_get_current_project(dir = path)` |
+| `get-query-description` | | `od_get_query_description("project")` |
+
+## `tod config` and other commands
+
+| `tod ...` | Main flags | onedevr |
+|---|---|---|
+| `config set` | `server-url`, `access-token`, `trust-certs-file` | `od_connection(host = url, token = token, ca_file = path)`, then `od_set_connection(conn)` |
+| `config get` | | `od_get_connection()`, or `od_get_config()` for the environment variables |
+| `config path` | | none: settings come from your code or `.Renviron` |
+| `get-login-name` | | `od_whoami()` |
+| | `--user` | `od_get_user(user)` |
+| `get-unix-timestamp <description>` | | `od_get_unix_timestamp(description)` |
+| `get-valid-labels` | | `od_get_valid_labels()` |
+| `get-commit-message-requirement` | `--branch` | `od_get_commit_message_requirement(branch = b, project = p)` |
+| `download <url> <file>` | | `od_download(resource_url = url, path = path)` |
+| `remote` | `--working-dir` | `od_get_git_remote(dir = path)` |
+| `version` | | `packageVersion("onedevr")`; the server version is `od_get_server_version()` |
+
+# Examples
+
+## List and read issues
+
+```{r}
+# tod issue list --project group/app --query '"State" is "Open"' --count 25
+issues <- od_query_issues(
+  project = "group/app",
+  query = '"State" is "Open"',
+  count = 25
+)
+
+# tod issue get group/app#145
+od_get_issue("group/app#145")
+```
+
+## Create an issue from a Markdown file
+
+```{r}
+# tod issue create 'Login fails' --description-file report.md \
+#   --field Priority=Major --attach screenshot.png
+report <- paste(readLines("report.md", encoding = "UTF-8"), collapse = "\n")
+
+issue <- od_create_issue(
+  "Login fails",
+  description = report,
+  fields = list(Priority = "Major"),
+  attachments = "screenshot.png"
+)
+issue$number
+```
+
+## Review and merge a pull request
+
+```{r}
+# tod pr get 42, tod pr get-patch 42 --for-code-review
+pr <- od_get_pull_request(42)
+reviewed <- pr$latestUpdateId  # record it before reading the patch
+patch <- od_get_pull_request_patch(42, for_code_review = TRUE)
+cat(patch)
+
+# tod pr approve <update-id> --summary 'Looks good.'
+od_approve_pull_request(42, summary = "Looks good.", update_id = reviewed)
+
+# tod pr merge 42
+od_merge_pull_request(42)
+```
+
+## Run a job and read its log
+
+```{r}
+# tod build run CI --branch main -p environment=test
+# tod follows the log; od_run_job() returns as soon as the job is submitted
+build_id <- od_run_job("CI", branch = "main", params = list(environment = "test"))
+
+build <- od_get_build(build_id, use_internal_id = TRUE)
+# once the build has finished
+writeLines(od_get_build_log(build$number))
+```
+
+# Differences
+
+## Results
+
+Functions return R objects instead of printing JSON. List functions return a
+tibble by default. They ask for 100 results unless you set `count` (`tod` asks
+for 25); `od_paginate()` fetches further pages. `od_query_issues()` also has a
+`state` argument, and `od_query_pull_requests()` and `od_query_builds()` have a
+`status` argument. If you give `od_query_issues()` neither `query` nor `state`,
+it applies the default issue state of the connection
+(`ONEDEV_ISSUE_STATE`), if there is one.
+
+## References
+
+As in `tod`, `145`, `"#145"`, `"group/app#145"` and `"PROJ-145"` all work for
+issues, pull requests and builds. A bare number is looked up in the project of
+the connection. The checkout functions take references in the project of the
+checkout. Comment ids are plain ids, not references.
+
+## The `project` argument
+
+onedevr does not read the current project from your working directory, except in
+the functions that take `dir`.
+
+* In `od_query_issues()`, `od_query_pull_requests()` and `od_query_builds()`,
+  `project = NULL` lists everything you can access, even when the connection
+  has a project.
+* Where an item is created or looked up, such as in `od_create_issue()` and
+  `od_run_job()`, `project = NULL` means the project of the connection.
+
+To work like `tod` inside a checkout, ask for the project:
+
+```{r}
+project <- od_get_current_project(".")
+od_query_issues(project = project)
+```
+
+## Markdown and `--*-file` flags
+
+Descriptions, comments, notes and summaries are ordinary R strings, so there are
+no counterparts of `--description-file`, `--comment-file`, `--note-file`,
+`--summary-file` or `--file`. Read a file with `readLines()` as in the example
+above.
+
+## Attachments
+
+`--attach` becomes `attachments`, a character vector of local file paths. As in
+`tod`, refer to a file in the Markdown with `![alt](attachment:path)` or
+`[label](attachment:path)`; files that are not referenced are appended. With
+`attachments`, `od_add_issue_comment()` and `od_add_pull_request_comment()` do
+not accept `user`, and `od_create_issue()` does not accept `own_estimated_time`.
+
+## Pull requests
+
+* `od_approve_pull_request()` and `od_request_pull_request_changes()` take the
+  pull request, not the update id. Without `update_id` they review the latest
+  update, including commits pushed after you last looked.
+* `od_create_pull_request()` needs `source_branch`; it is not read from Git.
+  `target_branch` is `"main"` unless you set it, not the default branch of the
+  target project.
+* Reviewers and assignees are user ids on create (see `od_resolve_user_id()`).
+  The functions that edit them also take login names.
+* The assignee, reviewer and label functions change one item per call.
+  `tod pr edit --assignee` replaces all assignees; here, add and remove them.
+
+## Experimental parts
+
+These have not been verified against a live OneDev server, so their behaviour
+may change:
+
+* The local Git functions that talk to the server: `od_get_current_project()`,
+  `od_get_git_remote()`, `od_get_current_pull_request_number()`,
+  `od_checkout_issue()`, `od_checkout_pull_request()` and `od_run_job_local()`.
+* Pull request labels and auto-merge, and changing the merge strategy of an
+  existing pull request.
+* `attachments` when creating a pull request, editing its description or one of
+  its comments, approving or requesting changes, replying to a code comment, and
+  resolving or unresolving one.
+* Notes on resolve and unresolve, and `od_edit_pull_request_comment()`.
+
+## Subscription features
+
+Time tracking needs a OneDev subscription: `own_estimated_time`,
+`od_issue_set_own_estimated_time()` and `od_log_issue_work()`. Without one the
+server answers HTTP 406, and these have not been verified live.
+
+Check the unit of estimates. `tod` takes hours. onedevr sends the number
+unchanged to the REST API, which probably expects minutes.
+`od_log_issue_work()` takes whole hours, as `tod` does.
+
+## Not covered
+
+`tod stack` manages local branch stacks without talking to OneDev, and onedevr
+has no counterpart. For endpoints without a function of their own, use
+`od_request()`.
