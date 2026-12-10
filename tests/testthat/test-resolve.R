@@ -84,7 +84,8 @@ test_that("without a project id the path is resolved to one", {
 
 test_that("anything but a number is rejected before a request is made", {
   expect_error(od_resolve_issue_id('1" or "Number" is "2', conn = list()), "must look like 145")
-  expect_error(od_resolve_issue_id("other/project#5", conn = list()), "must look like 145")
+  expect_error(od_resolve_issue_id('a"b#5', conn = list()), "must look like 145")
+  expect_error(od_resolve_issue_id("a/*#5", conn = list()), "must look like 145")
 })
 
 test_that("a failing query is passed on, not retried without the project", {
@@ -99,6 +100,45 @@ test_that("a failing query is passed on, not retried without the project", {
   )
   expect_error(od_resolve_issue_id(5, conn = list(project_id = "42")), "HTTP 406")
   expect_equal(calls, 1L)
+})
+
+test_that("references are parsed", {
+  ref <- onedevr:::.od_ref
+  expect_equal(ref("#145")$number, "145")
+  expect_equal(ref("group/sub/proj#7")$path, "group/sub/proj")
+  expect_equal(ref("PROJ-7")$key, "PROJ")
+  expect_equal(ref("PROJ-7")$number, "7")
+  expect_error(ref("PROJ-"), "must look like")
+  expect_error(ref(NA), "must look like")
+})
+
+test_that("path#n is looked up in that project and checked against it", {
+  seen <- NULL
+  local_mocked_bindings(
+    od_request = function(method, endpoint, ..., conn = NULL) {
+      expect_equal(endpoint, "/projects/ids/other/proj")
+      55L
+    },
+    od_query_issues = function(query, ...) {
+      seen <<- query
+      list(list(id = 7, projectId = 55))
+    },
+    .package = "onedevr"
+  )
+  expect_equal(od_resolve_issue_id("other/proj#5", conn = list(project_id = "42")), "7")
+  expect_equal(seen, '"Project" is "other/proj" and "Number" is "#5"')
+})
+
+test_that("KEY-n only accepts a hit whose project has that key", {
+  hit_key <- "PROJ"
+  local_mocked_bindings(
+    od_request = function(method, endpoint, ..., conn = NULL) list(key = hit_key),
+    od_query_issues = function(query, ...) list(list(id = 7, projectId = 55, numberScopeId = 55)),
+    .package = "onedevr"
+  )
+  expect_equal(od_resolve_issue_id("proj-5", conn = list()), "7")
+  hit_key <- "OTHER"
+  expect_error(od_resolve_issue_id("PROJ-5", conn = list()), "was not found in the project with key")
 })
 
 test_that("od_resolve_project_path uses conn fields", {

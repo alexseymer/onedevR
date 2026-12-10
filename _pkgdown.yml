@@ -109,6 +109,7 @@ reference:
       - od_as_tibble
       - od_paginate
       - od_get_query_description
+      - od_get_server_version
       - od_download
       - od_request
   - title: Groups

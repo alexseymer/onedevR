@@ -206,8 +206,8 @@ od_create_issue <- function(
 
 #' Set an issue title
 #'
-#' Sends the raw JSON string body first (then the object form) so OneDev does
-#' not accept `list(title=)` and store the JSON literal as the title.
+#' The text is sent unchanged: the endpoint stores the body as it arrives, so a
+#' JSON string would keep literal quotes.
 #' Prefer UTF-8 from R; Windows `cmd` may mangle non-ASCII in CLI wrappers.
 #'
 #' @param issue_number {character|numeric} UI number.
@@ -224,26 +224,12 @@ od_create_issue <- function(
 od_issue_set_title <- function(issue_number, title, conn = NULL) {
   title <- .od_check_text(title, "title")
   conn <- .od_conn(conn)
-  issue_id <- od_resolve_issue_id(issue_number, conn = conn)
-  .od_request_with_variants(
-    method = "POST",
-    endpoint = paste0("/issues/", issue_id, "/title"),
-    # The endpoint stores the body as it arrives, so the first variant is the
-    # plain text. A JSON string would be stored with literal quotes (verified
-    # live); the other two are fallbacks for servers that parse the body.
-    body_variants = list(
-      .od_raw_text(title),
-      as.character(title)[1],
-      list(title = as.character(title)[1])
-    ),
-    conn = conn
-  )
+  .od_post_value(issue_number, "issue", "/title", title, conn = conn)
 }
 
 #' Set an issue description
 #'
-#' Sends the raw JSON string body first (then the object form), same rationale
-#' as [od_issue_set_title()]. Prefer UTF-8 from R; Windows `cmd` may mangle
+#' The text is sent unchanged, as for [od_issue_set_title()]. Prefer UTF-8 from R; Windows `cmd` may mangle
 #' non-ASCII in CLI wrappers.
 #'
 #' @param issue_number {character|numeric} UI number.
@@ -260,18 +246,7 @@ od_issue_set_title <- function(issue_number, title, conn = NULL) {
 od_issue_set_description <- function(issue_number, description, conn = NULL) {
   description <- .od_check_text(description, "description", allow_empty = TRUE)
   conn <- .od_conn(conn)
-  issue_id <- od_resolve_issue_id(issue_number, conn = conn)
-  .od_request_with_variants(
-    method = "POST",
-    endpoint = paste0("/issues/", issue_id, "/description"),
-    # Plain text first, as for the title (a JSON string is stored with literal quotes).
-    body_variants = list(
-      .od_raw_text(description),
-      as.character(description)[1],
-      list(description = as.character(description)[1])
-    ),
-    conn = conn
-  )
+  .od_post_value(issue_number, "issue", "/description", description, conn = conn)
 }
 
 #' Set custom issue fields

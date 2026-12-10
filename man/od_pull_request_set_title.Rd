@@ -17,10 +17,8 @@ od_pull_request_set_title(pull_request_number, title, conn = NULL)
 {list} Parsed API response (may be \code{NULL}).
 }
 \description{
-Calls \code{POST /pulls/{requestId}/title}. As for \code{\link[=od_issue_set_title]{od_issue_set_title()}}, the
-plain text is sent first, because the endpoint stores the body as it
-arrives and a JSON string would keep literal quotes; the JSON forms are
-fallbacks for servers that parse the body.
+Calls \code{POST /pulls/{requestId}/title}. The text is sent unchanged, as for
+\code{\link[=od_issue_set_title]{od_issue_set_title()}}.
 }
 \examples{
 \dontrun{

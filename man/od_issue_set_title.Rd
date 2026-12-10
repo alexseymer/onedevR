@@ -17,8 +17,8 @@ od_issue_set_title(issue_number, title, conn = NULL)
 {list} Parsed API response.
 }
 \description{
-Sends the raw JSON string body first (then the object form) so OneDev does
-not accept \code{list(title=)} and store the JSON literal as the title.
+The text is sent unchanged: the endpoint stores the body as it arrives, so a
+JSON string would keep literal quotes.
 Prefer UTF-8 from R; Windows \code{cmd} may mangle non-ASCII in CLI wrappers.
 }
 \examples{

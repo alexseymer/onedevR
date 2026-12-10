@@ -32,6 +32,7 @@ od_as_tibble(list(list(id = 1, title = "x")))
 Other utilities:
 \code{\link[=od_download]{od_download()}},
 \code{\link[=od_get_query_description]{od_get_query_description()}},
+\code{\link[=od_get_server_version]{od_get_server_version()}},
 \code{\link[=od_paginate]{od_paginate()}},
 \code{\link[=od_request]{od_request()}}
 }

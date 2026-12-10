@@ -26,5 +26,5 @@ test_that(".od_encode_body sends raw text unchanged and everything else as JSON"
 test_that(".od_raw_text keeps a single string and has its own class", {
   x <- .od_raw_text(c("a", "b"))
   expect_s3_class(x, "od_raw_text")
-  expect_identical(unclass(x), "a")
+  expect_identical(as.vector(unclass(x)), "a")
 })

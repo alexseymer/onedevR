@@ -16,10 +16,11 @@ od_resolve_issue_id(issue_number, conn = NULL)
 }
 \description{
 OneDev UI numbers (\verb{#145}) differ from internal REST \code{id} values. High-level
-helpers always take the UI number. The number is looked up only in the
-project of the connection (\code{project_id}, else the project path); a number
-that does not exist there is an error. Items of a fork network share one
-number sequence, and only those of the connection project itself are found.
+helpers always take the UI number or a reference: \code{145} or \code{"#145"} (looked
+up in the connection project: \code{project_id}, else the project path),
+\code{"group/project#145"} or \code{"PROJ-145"}. A number that does not exist in that
+project is an error. Items of a fork network share one number sequence, and
+only those of the named project itself are found.
 }
 \examples{
 \dontrun{
