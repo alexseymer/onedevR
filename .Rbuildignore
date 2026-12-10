@@ -24,3 +24,4 @@
 ^scripts$
 ^inst/figures$
 ^TOD-PARITY\.md$
+^\.sprint$

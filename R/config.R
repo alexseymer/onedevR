@@ -47,7 +47,7 @@ od_get_config <- function(validate = TRUE) {
   ca_file <- .od_trim_env("ONEDEV_TRUST_CERTS_FILE")
   insecure_ssl <- .od_parse_flag(.od_trim_env("ONEDEV_CURL_INSECURE"))
 
-  host <- sub("/+$", "", host)
+  host <- .od_normalize_host(host)
   auth_mode <- .od_infer_auth(auth, username, token, password)
 
   conn <- list(
@@ -64,6 +64,8 @@ od_get_config <- function(validate = TRUE) {
     ca_file = ca_file,
     insecure_ssl = insecure_ssl
   )
+  # print() and str() of this class mask the token and password
+  class(conn) <- c("od_connection", "list")
 
   if (isTRUE(validate)) {
     if (!nzchar(conn$host)) {

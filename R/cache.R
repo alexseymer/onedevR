@@ -55,7 +55,9 @@
     endpoint = endpoint,
     method = toupper(method),
     host = conn_host,
-    query = paste(names(query), query, sep = "=", collapse = "&"),
+    # deparse() keeps values apart: pasting them with "&" let two different
+    # queries share an entry
+    query = paste(deparse(query), collapse = ""),
     body = if (!is.null(body)) {
       paste(jsonlite::toJSON(body, auto_unbox = TRUE, null = "null"))
     } else {

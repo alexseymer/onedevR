@@ -346,8 +346,14 @@ od_write_log_file <- function(
   file_path <- path.expand(file_path)
 
   line_count <- 0L
+  # Written aside first: a failed lookup or download must not empty `file_path`.
+  if (!dir.exists(dirname(file_path)) || dir.exists(file_path)) {
+    stop(sprintf("Cannot open file '%s'.", file_path), call. = FALSE)
+  }
+  part <- tempfile()
+  on.exit(unlink(part))
   file_conn <- tryCatch(
-    file(file_path, "w"),
+    file(part, "w"),
     error = function(e) {
       stop(sprintf("Cannot open file '%s': %s", file_path, e$message), call. = FALSE)
     }
@@ -375,6 +381,10 @@ od_write_log_file <- function(
       }
     }
   )
+
+  if (!suppressWarnings(file.copy(part, file_path, overwrite = TRUE))) {
+    stop(sprintf("Cannot open file '%s'.", file_path), call. = FALSE)
+  }
 
   file_size <- tryCatch(
     file.info(file_path)$size,

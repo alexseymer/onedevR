@@ -13,6 +13,18 @@
 * Server replies are parsed with `jsonlite::parse_json()`, so a plain-text reply
   that looks like a file name or URL is never read.
 
+## Bug fixes
+
+* Ids and paths that go into a request URL are checked, so a value such as
+  `"../issues/283"` can no longer reach another endpoint.
+* Numbers are resolved without the response cache, a reply with another number
+  is rejected, and a fractional number is no longer rounded to a whole one.
+* A numeric `project_path` is looked up as a path, and
+  `od_add_issue_iterations()` looks up iteration names in the issue's project.
+* `od_get_config()` returns an `od_connection`, so printing it masks the token
+  and password. A host without a scheme now uses `https`.
+* `od_write_log_file()` keeps the existing file when the download fails.
+
 # onedevr 0.7.9
 
 **Update soon:** earlier versions could read or change an item of another

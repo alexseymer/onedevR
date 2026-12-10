@@ -6,6 +6,7 @@
   if (!nzchar(path)) {
     return("")
   }
+  .od_check_segments(path, "artifact_path")
   encoded <- paste(
     vapply(
       strsplit(path, "/", fixed = TRUE)[[1]],
