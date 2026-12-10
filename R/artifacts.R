@@ -108,10 +108,5 @@ od_download_build_artifact <- function(
     conn = conn,
     accept = "*/*"
   )
-  dir <- dirname(path)
-  if (!dir.exists(dir) && !identical(dir, ".")) {
-    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  }
-  writeBin(raw, path)
-  invisible(normalizePath(path, winslash = "/", mustWork = TRUE))
+  .od_write_file(raw, path)
 }
