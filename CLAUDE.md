@@ -13,6 +13,16 @@ when it meets the Definition of Done in `project_plan.md` §11: roxygen docs
 with example, `_pkgdown.yml` entry, at least one offline test, a `NEWS.md`
 entry, no new `R CMD check` warnings.
 
+## Project goal: tod parity
+
+onedevr covers the full functionality of `tod`, the official OneDev CLI
+(github.com/theonedev/tod). `TOD-PARITY.md` maps every tod command to `od_*`
+functions with a status and the open gaps; it is the backlog for agents. Rules:
+work its "Order" section phase by phase, update the matching row in the same PR that
+closes or narrows a gap, prefer the REST API (`/~api/help`) and use
+`/~api/tod/*` only where REST has no equivalent. When tod has a new release,
+compare it against the baseline commit in `TOD-PARITY.md` and add new rows.
+
 ## Stack
 
 - R package (`DESCRIPTION`), R 4.6. Runtime deps: `httr2`, `jsonlite`,

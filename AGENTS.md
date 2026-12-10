@@ -21,6 +21,12 @@ reference for how OneDev itself is driven — ref formats (`#n`,
 `tod`'s [`cli.md`](https://github.com/theonedev/tod/blob/main/cli.md) and
 source over inventing OneDev API shapes.
 
+**Project goal — tod parity:** onedevr must cover the full functionality of
+`tod`. [`TOD-PARITY.md`](TOD-PARITY.md) is the command-by-command matrix
+(status, gap, endpoint source) and the ordered backlog. Every change that
+closes or narrows a gap updates its row in the same PR; that is part of the
+Definition of Done.
+
 **Code hosting is GitHub:** https://github.com/alexseymer/onedevR (OneDev is
 the *API target*, not the VCS). **Phases 1–4 are on `main`** (pkgdown site,
 GitHub Releases up to the current version in `DESCRIPTION`). Later detail remains in
