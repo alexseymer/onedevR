@@ -135,6 +135,9 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 #' corrupt non-ASCII characters in CLI wrappers; prefer calling from R
 #' directly or stick to ASCII in shell-driven scripts.
 #'
+#' Time tracking needs a OneDev subscription; without one the server answers
+#' HTTP 406 (so this part is not verified live).
+#'
 #' @param title {character} Issue title.
 #' @param description {character} Issue description (Markdown). Default: `""`.
 #' @param fields {list} Named list of custom fields (installation-specific, see
@@ -575,6 +578,9 @@ od_issue_set_confidential <- function(issue_number, confidential, conn = NULL) {
 #' server: OneDev records work in minutes (`POST /issue-works`), so expect
 #' minutes, not the hours of `tod`. Check the result in the web interface.
 #'
+#' Time tracking needs a OneDev subscription; without one the server answers
+#' HTTP 406 (so this part is not verified live).
+#'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
 #' @param own_estimated_time {numeric} Non-negative whole number.
 #' @param conn {list} Connection list. Default: `NULL`.
@@ -714,6 +720,9 @@ od_get_issue_link_names <- function(conn = NULL) {
 #' Log time spent on an issue
 #'
 #' Records work of the current user, as `tod issue log-work` does.
+#'
+#' Time tracking needs a OneDev subscription; without one the server answers
+#' HTTP 406 (so this part is not verified live).
 #'
 #' @param issue_number {character|numeric} Issue as `145`, `"#145"`,
 #'   `"group/project#145"` or `"PROJ-145"`.
