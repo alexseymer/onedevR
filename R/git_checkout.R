@@ -1,0 +1,364 @@
+# Checkout of issue branches and pull requests (tod: utils.go,
+# checkoutIssue / checkoutPullRequest).
+
+#' @noRd
+.od_git_basic <- function(conn) {
+  pass <- .od_first_non_empty(conn$password %||% "", conn$token %||% "")
+  jsonlite::base64_enc(charToRaw(enc2utf8(paste0(conn$username %||% "", ":", pass))))
+}
+
+#' Secrets of a connection that must never show up in output
+#' @noRd
+.od_git_secrets <- function(conn) {
+  secrets <- c(
+    as.character(conn$token %||% ""),
+    as.character(conn$password %||% "")
+  )
+  if (identical(tolower(conn$auth %||% "bearer"), "basic")) {
+    secrets <- c(secrets, .od_git_basic(conn))
+  }
+  secrets[nzchar(secrets)]
+}
+
+#' Environment that authenticates git against the OneDev server
+#'
+#' The credentials go through `GIT_CONFIG_*` (git 2.31 or later), so they are
+#' neither on a command line nor stored in a repository, and are scoped to the
+#' connection host.
+#'
+#' @noRd
+.od_git_auth_env <- function(conn) {
+  host <- sub("/+$", "", .od_coerce_string(conn$host))
+  .od_require(host, "conn$host")
+  header <- if (identical(tolower(conn$auth %||% "bearer"), "basic")) {
+    paste("Authorization: Basic", .od_git_basic(conn))
+  } else {
+    paste("Authorization: Bearer", conn$token %||% "")
+  }
+  config <- list(c(paste0("http.", host, "/.extraHeader"), header))
+  if (isTRUE(conn$insecure_ssl)) {
+    .od_warn_insecure_once()
+    config <- c(config, list(c(paste0("http.", host, "/.sslVerify"), "false")))
+  }
+
+  # Append to configuration the caller already passes this way
+  first <- suppressWarnings(as.integer(Sys.getenv("GIT_CONFIG_COUNT", "0")))
+  if (is.na(first)) {
+    first <- 0L
+  }
+  env <- list(
+    GIT_CONFIG_COUNT = as.character(first + length(config)),
+    GIT_TERMINAL_PROMPT = "0",
+    GIT_TRACE_REDACT = "1"
+  )
+  for (i in seq_along(config)) {
+    n <- first + i - 1L
+    env[[paste0("GIT_CONFIG_KEY_", n)]] <- config[[i]][[1]]
+    env[[paste0("GIT_CONFIG_VALUE_", n)]] <- config[[i]][[2]]
+  }
+  env
+}
+
+#' Run a git command that talks to the OneDev server
+#' @noRd
+.od_git_remote_call <- function(args, dir, conn, check = TRUE) {
+  .od_git(
+    args, dir, env = .od_git_auth_env(conn), check = check,
+    secrets = .od_git_secrets(conn)
+  )
+}
+
+#' Clone URL of a project on the connection host
+#' @noRd
+.od_git_project_url <- function(project, conn) {
+  paste0(sub("/+$", "", .od_coerce_string(conn$host)), "/", project)
+}
+
+#' Refuse to touch a working tree with uncommitted work
+#' @noRd
+.od_git_require_clean <- function(dir) {
+  status <- .od_git(
+    c("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"),
+    dir
+  )$out
+  if (nzchar(status)) {
+    stop(
+      "There are uncommitted changes in '", dir, "'. Commit or stash them first.",
+      call. = FALSE
+    )
+  }
+  invisible()
+}
+
+#' Check a commit hash received from the server
+#' @noRd
+.od_git_check_hash <- function(commit) {
+  commit <- .od_coerce_string(commit)
+  if (!grepl("^[0-9a-f]{40}([0-9a-f]{24})?$", commit)) {
+    stop("No valid commit hash to check out.", call. = FALSE)
+  }
+  commit
+}
+
+#' Check a branch name received from the server
+#' @noRd
+.od_git_check_branch <- function(branch, dir) {
+  branch <- .od_coerce_string(branch)
+  valid <- nzchar(branch) && !startsWith(branch, "-") &&
+    .od_git(c("check-ref-format", paste0("refs/heads/", branch)), dir, check = FALSE)$status == 0L
+  if (!valid) {
+    stop("The server returned no valid branch name.", call. = FALSE)
+  }
+  branch
+}
+
+#' @noRd
+.od_git_has_branch <- function(dir, branch) {
+  ref <- paste0("refs/heads/", branch)
+  .od_git(c("rev-parse", "--verify", "--quiet", ref), dir, check = FALSE)$status == 0L
+}
+
+#' Stop before anything changes if the local branch has diverged
+#' @noRd
+.od_git_check_fast_forward <- function(dir, branch, commit) {
+  if (!.od_git_has_branch(dir, branch)) {
+    return(invisible())
+  }
+  contains <- function(ancestor, descendant) {
+    .od_git(
+      c("merge-base", "--is-ancestor", ancestor, descendant), dir, check = FALSE
+    )$status == 0L
+  }
+  ref <- paste0("refs/heads/", branch)
+  if (!contains(ref, commit) && !contains(commit, ref)) {
+    stop(
+      "Local branch '", branch, "' has diverged from the server and cannot be ",
+      "fast-forwarded. Nothing was changed.",
+      call. = FALSE
+    )
+  }
+  invisible()
+}
+
+#' Move retrieved submodules to the commits of the current checkout
+#' @noRd
+.od_git_update_submodules <- function(dir) {
+  done <- .od_git(c("submodule", "update", "--recursive"), dir, check = FALSE)
+  if (done$status != 0L) {
+    stop(
+      "Retrieved submodules could not be updated (the checkout itself succeeded): ",
+      .od_git_scrub(done$err),
+      call. = FALSE
+    )
+  }
+  invisible()
+}
+
+#' Check out a fetched commit as a local branch that tracks the remote
+#'
+#' Creates the branch or fast-forwards it. Neither step overwrites ignored
+#' files.
+#'
+#' @noRd
+.od_checkout_fetched <- function(dir, remote, branch, commit) {
+  if (.od_git_has_branch(dir, branch)) {
+    .od_git(c("checkout", "--no-overwrite-ignore", branch, "--"), dir)
+    .od_git(c("merge", "--ff-only", "--no-overwrite-ignore", commit), dir)
+  } else {
+    .od_git(c("checkout", "--no-overwrite-ignore", "-b", branch, commit, "--"), dir)
+  }
+  .od_git(c("update-ref", paste0("refs/remotes/", remote, "/", branch), commit), dir)
+  # `git branch --set-upstream-to` fails in single-branch clones
+  .od_git(c("config", paste0("branch.", branch, ".remote"), remote), dir)
+  .od_git(c("config", paste0("branch.", branch, ".merge"), paste0("refs/heads/", branch)), dir)
+  .od_git_update_submodules(dir)
+}
+
+#' Check out the branch of an issue
+#'
+#' Works like `tod issue checkout`: creates the issue branch on the server if
+#' needed, fetches it from the project of the checkout and creates or
+#' fast-forwards the local branch, then updates retrieved submodules.
+#'
+#' Nothing is done if the working tree has uncommitted or untracked files, or
+#' if the local branch has diverged. The access token is handed to git through
+#' `GIT_CONFIG_*` environment variables (git 2.31 or later); it is not put on a
+#' command line or stored in the repository.
+#'
+#' **Experimental:** not verified against a live server.
+#'
+#' @param issue_number {character|numeric} Issue reference (`145`, `"#145"` or
+#'   `"PROJ-145"`) in the project of the checkout.
+#' @param dir {character} Directory inside the checkout. Default: `"."`.
+#' @param for_write {logical} Ask the server to check that you may write to the
+#'   issue branch. Default: `FALSE`.
+#' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
+#' @return {list} Invisibly, `project`, `remote`, `branch` and `commit`.
+#' @endpoint GET /tod/get-clone-roots
+#' @endpoint GET /tod/get-issue
+#' @endpoint POST /tod/ensure-issue-branch
+#' @family git
+#' @examples
+#' \dontrun{
+#' od_checkout_issue(145)
+#' }
+#' @export
+od_checkout_issue <- function(issue_number, dir = ".", for_write = FALSE, conn = NULL) {
+  .od_ref(issue_number, "issue")
+  reference <- .od_strip_hash(issue_number)
+  conn <- .od_conn(conn)
+  found <- .od_git_infer(dir, conn)
+  # Before the request that creates the branch on the server
+  .od_git_require_clean(dir)
+
+  issue <- .od_tod(
+    "get-issue",
+    query = list(
+      currentProject = found$project, reference = reference,
+      forWrite = if (isTRUE(for_write)) "true" else "false"
+    ),
+    conn = conn
+  )
+  project <- .od_coerce_string(issue$Project)
+  if (!identical(project, found$project)) {
+    stop(
+      "Issue ", reference, " belongs to project '", project,
+      "', but the checkout is of project '", found$project, "'.",
+      call. = FALSE
+    )
+  }
+  branch <- .od_tod(
+    "ensure-issue-branch",
+    query = list(currentProject = found$project, reference = reference),
+    method = "POST", conn = conn
+  )
+  branch <- .od_git_check_branch(branch, dir)
+
+  .od_git_remote_call(
+    c(
+      "fetch", "--no-recurse-submodules",
+      .od_git_project_url(found$project, conn), paste0("refs/heads/", branch)
+    ),
+    dir, conn
+  )
+  commit <- .od_git_check_hash(.od_git(c("rev-parse", "FETCH_HEAD"), dir)$out)
+
+  # Again: the working tree may have changed during the fetch
+  .od_git_require_clean(dir)
+  .od_git_check_fast_forward(dir, branch, commit)
+  .od_checkout_fetched(dir, found$remote, branch, commit)
+  invisible(list(
+    project = found$project, remote = found$remote, branch = branch, commit = commit
+  ))
+}
+
+#' Point a remote at another project on the same server
+#'
+#' Credentials in the old URL are kept, unless they are the access token or
+#' password of the connection: those would be on the command line of
+#' `git remote set-url`.
+#'
+#' @noRd
+.od_git_switch_remote <- function(dir, remote, url, project, conn) {
+  parts <- .od_git_url_parts(url)
+  secret <- any(vapply(
+    .od_git_secrets(conn), grepl, logical(1), x = parts$authority, fixed = TRUE
+  ))
+  new_url <- paste0(
+    parts$scheme, if (secret) parts$host else parts$authority, "/", project,
+    if (grepl("\\.git/?$", url)) ".git"
+  )
+  if (!identical(new_url, url)) {
+    .od_git(
+      c("remote", "set-url", "--", remote, new_url), dir,
+      secrets = .od_git_secrets(conn)
+    )
+    message("Git remote '", remote, "' now points to project '", project, "'.")
+  }
+  invisible()
+}
+
+#' Check out a pull request
+#'
+#' Works like `tod pr checkout`. Without `for_write`, the head commit is
+#' fetched from the target project; the source branch is checked out if the
+#' pull request is open and the checkout is of the source project, otherwise
+#' HEAD is detached at that commit. With `for_write`, the source branch is
+#' checked out, and for a pull request from a fork the git remote is re-pointed
+#' to the source project (reported with a message) so that `git push` updates
+#' the pull request.
+#'
+#' Safety and authentication are as for [od_checkout_issue()].
+#'
+#' **Experimental:** not verified against a live server.
+#'
+#' @param pull_request_number {character|numeric} Pull request reference (`42`,
+#'   `"#42"`, `"group/project#42"` or `"PROJ-42"`).
+#' @inheritParams od_checkout_issue
+#' @param for_write {logical} Check out the source branch to push to it; the
+#'   server checks that you may. Default: `FALSE`.
+#' @return {list} Invisibly, `project`, `remote`, `branch` (`NA` if HEAD is
+#'   detached) and `commit`.
+#' @endpoint GET /tod/get-clone-roots
+#' @endpoint GET /tod/get-pull-request
+#' @family git
+#' @examples
+#' \dontrun{
+#' od_checkout_pull_request(42)
+#' }
+#' @export
+od_checkout_pull_request <- function(pull_request_number, dir = ".", for_write = FALSE,
+                                     conn = NULL) {
+  .od_ref(pull_request_number, "pull request")
+  reference <- .od_strip_hash(pull_request_number)
+  conn <- .od_conn(conn)
+  found <- .od_git_infer(dir, conn)
+  .od_git_require_clean(dir)
+
+  pr <- .od_tod(
+    "get-pull-request",
+    query = list(
+      currentProject = found$project, reference = reference,
+      forWrite = if (isTRUE(for_write)) "true"
+    ),
+    conn = conn
+  )
+  source <- .od_coerce_string(pr$sourceProject)
+  target <- .od_coerce_string(pr$targetProject)
+  project <- found$project
+  if (!identical(project, source) && !identical(project, target)) {
+    stop(
+      "Pull request ", reference, " has source project '", source,
+      "' and target project '", target, "', but the checkout is of project '",
+      project, "'.",
+      call. = FALSE
+    )
+  }
+  open <- startsWith(.od_coerce_string(pr$status), "OPEN")
+  use_branch <- isTRUE(for_write) || (open && identical(project, source))
+  if (isTRUE(for_write) && !nzchar(source)) {
+    stop("Pull request ", reference, " has no source project.", call. = FALSE)
+  }
+  branch <- if (use_branch) .od_git_check_branch(pr$sourceBranch, dir) else NA_character_
+  commit <- .od_git_check_hash(pr$headCommitHash)
+
+  fetch_from <- if (isTRUE(for_write)) source else target
+  .od_git_remote_call(
+    c("fetch", "--no-recurse-submodules", .od_git_project_url(fetch_from, conn), commit),
+    dir, conn
+  )
+
+  .od_git_require_clean(dir)
+  if (use_branch) {
+    .od_git_check_fast_forward(dir, branch, commit)
+    if (isTRUE(for_write) && !identical(project, source)) {
+      .od_git_switch_remote(dir, found$remote, found$url, source, conn)
+      project <- source
+    }
+    .od_checkout_fetched(dir, found$remote, branch, commit)
+  } else {
+    .od_git(c("checkout", "--no-overwrite-ignore", "--detach", commit, "--"), dir)
+    .od_git_update_submodules(dir)
+  }
+  invisible(list(project = project, remote = found$remote, branch = branch, commit = commit))
+}
