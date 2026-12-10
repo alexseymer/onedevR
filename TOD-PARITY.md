@@ -39,13 +39,13 @@ tod >= 4.6.1). Source of the command list: tod `cli.md` and `*_commands.go`.
 | `issue list` (`--project --query --offset --count`) | `od_query_issues()` | done | |
 | `issue get <ref>` | `od_get_issue()` | done | |
 | `issue get-comments` | `od_get_issue_comments()` | done | |
-| `issue create` | `od_create_issue()` | done | attachments experimental, not verified live; `own_estimated_time` needs a OneDev subscription and is not verified live |
-| `issue edit` | `od_issue_set_title()`, `od_issue_set_description()`, `od_issue_set_fields()`, `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()`, `od_issue_set_iterations()` | done | attachments experimental, not verified live; estimated time needs a OneDev subscription and is not verified live |
+| `issue create` | `od_create_issue()` | done | attachments verified live; `own_estimated_time` needs a OneDev subscription and is not verified live |
+| `issue edit` | `od_issue_set_title()`, `od_issue_set_description()`, `od_issue_set_fields()`, `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()`, `od_issue_set_iterations()` | done | attachments verified live; estimated time needs a OneDev subscription and is not verified live |
 | `issue change-state` | `od_issue_transition_state()` | done | |
 | `issue link` / `unlink` | `od_link_issues()`, `od_unlink_issues()` | done | |
 | `issue get-valid-links` | `od_get_issue_link_names()` | done | |
-| `issue add-comment` | `od_add_issue_comment()` | done | attachments experimental, not verified live |
-| `issue edit-comment` | `od_edit_issue_comment()` | done | attachments experimental, not verified live |
+| `issue add-comment` | `od_add_issue_comment()` | done | attachments verified live |
+| `issue edit-comment` | `od_edit_issue_comment()` | done | attachments verified live |
 | `issue log-work` | `od_log_issue_work()` | done | time tracking needs a OneDev subscription and is not verified live |
 | `issue create-branch` | `od_ensure_issue_branch()` | done | |
 | `issue get-query-description` | `od_get_query_description("issue")` | done | |
@@ -62,7 +62,7 @@ tod >= 4.6.1). Source of the command list: tod `cli.md` and `*_commands.go`.
 | `pr get-code-comments` | `od_get_pull_request_code_comments()` | done | |
 | `pr get-builds` | `od_get_pull_request_builds()` | done | |
 | `pr get-patch` (`--for-code-review`) | `od_get_pull_request_patch()` | done | |
-| `pr create` | `od_create_pull_request()` | done | `labels`, `merge_strategy`, and attachments experimental, not verified live |
+| `pr create` | `od_create_pull_request()` | done | `merge_strategy` verified live; `labels` and attachments on create experimental |
 | `pr get-title-and-description-requirement` | `od_get_pull_request_description_requirement()` | done | |
 | `pr get-commit-message-requirement` | `od_get_pull_request_commit_requirement()` | done | |
 | `pr edit` | `od_pull_request_set_title()`, `od_pull_request_set_description()`, `od_pull_request_add_assignee()`, `od_pull_request_remove_assignee()`, `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()`, `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | done | labels, merge strategy, auto-merge, and attachments experimental, not verified live |
@@ -70,9 +70,9 @@ tod >= 4.6.1). Source of the command list: tod `cli.md` and `*_commands.go`.
 | `pr request-changes <update-id>` | `od_request_pull_request_changes()` | done | attachments experimental, not verified live |
 | `pr merge` | `od_merge_pull_request()` | done | |
 | `pr discard` | `od_discard_pull_request()` | done | |
-| `pr add-comment` | `od_add_pull_request_comment()` | done | attachments experimental, not verified live |
+| `pr add-comment` | `od_add_pull_request_comment()` | done | attachments verified live |
 | `pr edit-comment` | `od_edit_pull_request_comment()` | done | attachments experimental, not verified live |
-| `pr add-code-comment` | `od_add_pull_request_code_comment()` | done | attachments experimental, not verified live |
+| `pr add-code-comment` | `od_add_pull_request_code_comment()` | done | attachments verified live |
 | `pr get-query-description` | `od_get_query_description("pull_request")` | done | |
 | `pr checkout`, `pr current-reference` | `od_checkout_pull_request()`, `od_get_current_pull_request_number()` | done | |
 
@@ -140,7 +140,7 @@ Implementation plans live in the issues; the tracking issue is
 | F2 | [#63](https://github.com/alexseymer/onedevR/issues/63) | **done**: One list-query builder and a `project` argument for issue, PR and build lists | `issue list`, `pr list`, `build list` (`--project --query --offset --count`) | `od_query_issues()`, `od_query_pull_requests()`, `od_query_builds()` gain `project = NULL` | F1 |
 | F3 | [#64](https://github.com/alexseymer/onedevR/issues/64) | **done**: Shared transport for `/~api/tod/*` and server compatibility check | `check-version`, `version` | internal `.od_tod()`; exported `od_get_server_version()` | — |
 | F4 | [#65](https://github.com/alexseymer/onedevR/issues/65) | **done**: One setter helper for single-value updates | used by `issue edit` and `pr edit` | internal `.od_post_value()` | F1 |
-| F5 | [#66](https://github.com/alexseymer/onedevR/issues/66) | **done** (experimental, not verified live): Attachments (`--attach`) for descriptions, comments and notes | `--attach` on issue/PR create, edit, comments, code comments, resolve notes, approve/request-changes | argument `attachments = NULL` on the affected functions | F3 |
+| F5 | [#66](https://github.com/alexseymer/onedevR/issues/66) | **done** (partly verified live): Attachments (`--attach`) for descriptions, comments and notes | `--attach` on issue/PR create, edit, comments, code comments, resolve notes, approve/request-changes | argument `attachments = NULL` on the affected functions | F3 |
 | F6 | [#67](https://github.com/alexseymer/onedevR/issues/67) | **done**: Custom CA certificate file (`trust-certs-file`) | `config set trust-certs-file`, `ONEDEV_TRUST_CERTS_FILE` | `od_connection(ca_file = )`, `od_get_config()` | — |
 | I1 | [#68](https://github.com/alexseymer/onedevR/issues/68) | **done**: Issue create: project, confidential, estimated time (subscription required; not verified live) | `issue create` | `od_create_issue(..., project = NULL, confidential = NULL, own_estimated_time = NULL)` | F1 |
 | I2 | [#69](https://github.com/alexseymer/onedevR/issues/69) | **done**: Issue edit: confidential, estimated time, set iterations (estimated time needs a subscription; not verified live) | `issue edit` | `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()`, `od_issue_set_iterations()` | F4 |
@@ -152,9 +152,9 @@ Implementation plans live in the issues; the tracking issue is
 | I8 | [#75](https://github.com/alexseymer/onedevR/issues/75) | **done**: Catalogue of valid issue fields | `issue get-valid-fields` | `od_get_issue_field_specs(project = NULL)` | F3 |
 | P1 | [#76](https://github.com/alexseymer/onedevR/issues/76) | **done**: Approve / request changes: use the update id, add a review summary | `pr approve <update-id>`, `pr request-changes <update-id>` | `od_approve_pull_request()`, `od_request_pull_request_changes()` gain `summary = NULL` | F1, F3 |
 | P2 | [#77](https://github.com/alexseymer/onedevR/issues/77) | **done**: Merge commit message and discard comment | `pr merge --commit-message`, `pr discard --comment` | `od_merge_pull_request(..., commit_message = NULL)`, `od_discard_pull_request(..., comment = NULL)` | F1 |
-| P3 | [#80](https://github.com/alexseymer/onedevR/issues/80) | **done** (experimental, not verified live): Pull request create: labels and merge strategy | `pr create` | `od_create_pull_request(..., labels = NULL, merge_strategy = NULL)` | P5 |
+| P3 | [#80](https://github.com/alexseymer/onedevR/issues/80) | **done** (partly verified live): Pull request create: labels and merge strategy | `pr create` | `od_create_pull_request(..., labels = NULL, merge_strategy = NULL)` | P5 |
 | P4 | [#81](https://github.com/alexseymer/onedevR/issues/81) | **done**: Pull request edit: assignees and reviewers | `pr edit --assignee --add-reviewer --remove-reviewer` | `od_pull_request_add_assignee()`, `od_pull_request_remove_assignee()`, `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()` | F1 |
-| P5 | [#79](https://github.com/alexseymer/onedevR/issues/79) | **done** (experimental, not verified live): Pull request edit: labels, merge strategy, auto-merge | `pr edit --label --merge-strategy --auto-merge --auto-merge-commit-message` | `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | F4, M1 |
+| P5 | [#79](https://github.com/alexseymer/onedevR/issues/79) | **done** (partly verified live): Pull request edit: labels, merge strategy, auto-merge | `pr edit --label --merge-strategy --auto-merge --auto-merge-commit-message` | `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | F4, M1 |
 | P6 | [#82](https://github.com/alexseymer/onedevR/issues/82) | **done**: Code comments: list and add on a pull request | `pr get-code-comments`, `pr add-code-comment` | `od_get_pull_request_code_comments()`, `od_add_pull_request_code_comment(pull_request_number, content, file, from_line, to_line = from_line)` | F3 |
 | P7 | [#83](https://github.com/alexseymer/onedevR/issues/83) | **done**: Code comments: reply, resolve, unresolve | `code-comment add-reply|resolve|unresolve` | `od_reply_code_comment()`, `od_resolve_code_comment(comment_id, note = NULL)`, `od_unresolve_code_comment()` | — |
 | P8 | [#84](https://github.com/alexseymer/onedevR/issues/84) | **done**: Builds of a pull request | `pr get-builds` | `od_get_pull_request_builds()` | F1 |
@@ -179,6 +179,7 @@ Build these once and use them everywhere: `.od_ref()` / `.od_ref_id()` /
 
 ## Order
 
-Phase by phase. Done through local Git (`L1`–`L4`). Attachments (`F5`) and PR
-label/merge/auto-merge (`P3`, `P5`) are experimental and not verified live;
-time tracking still needs a OneDev subscription and is not verified live.
+All features of the list are implemented (2026-12-10). Open: live verification
+of labels, auto-merge, attachments on approve/request-changes, resolve notes,
+comment edits and pull request create; time tracking, which needs a OneDev
+subscription.

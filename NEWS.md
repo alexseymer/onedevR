@@ -45,9 +45,10 @@
 * New `od_get_build_spec_schema()` and `od_check_build_spec()` (#90).
 * New `od_pull_request_add_label()`, `od_pull_request_remove_label()`,
   `od_pull_request_set_merge_strategy()` and `od_pull_request_set_auto_merge()`
-  (#79). Experimental; not verified live.
+  (#79). The merge strategy is verified live; labels and auto-merge are
+  experimental.
 * `od_create_pull_request()` gains `labels` and `merge_strategy` (#80).
-  Experimental; not verified live.
+  The merge strategy is verified live; labels are experimental.
 * `attachments` (local files, like `tod --attach`) for `od_create_issue()`,
   `od_create_pull_request()`, `od_issue_set_description()`,
   `od_pull_request_set_description()`, `od_add_issue_comment()`,
@@ -55,7 +56,9 @@
   `od_edit_pull_request_comment()`, `od_approve_pull_request()`,
   `od_request_pull_request_changes()`, `od_add_pull_request_code_comment()`,
   `od_reply_code_comment()`, `od_resolve_code_comment()` and
-  `od_unresolve_code_comment()` (#66). Experimental; not verified live. With
+  `od_unresolve_code_comment()` (#66). Verified live for issue creation, issue
+  and pull request comments, descriptions and code comments; experimental on the
+  other functions. With
   `attachments` the request goes to `/~api/tod/*`; comments then do not accept
   `user`, `od_create_issue()` does not accept `own_estimated_time`, and replies
   may have another shape.
