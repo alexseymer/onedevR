@@ -29,6 +29,7 @@
   }
   tryCatch(
     if (isTRUE(changes_data)) {
+      .od_cache_drop()
       raw <- .od_request_raw(
         method, endpoint, query = query, body = body, conn = conn,
         accept = "application/json"

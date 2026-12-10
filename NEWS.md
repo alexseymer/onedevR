@@ -77,6 +77,12 @@
 
 ## Bug fixes
 
+* `od_query_board_issues()` returned matching issues of the whole instance; used
+  with functions that take an issue number, they addressed other issues of the
+  connection project. The result is now limited to `project` or the connection
+  project; `all_projects = TRUE` gives the old behaviour.
+* With the response cache on, a change made through the package now empties the
+  cache instead of leaving the old values until they expire.
 * `od_checkout_pull_request(for_write = TRUE)` re-points a git remote only if it
   points to the OneDev server, and re-points its `pushurl` too.
 * git operations trust `conn$ca_file`.

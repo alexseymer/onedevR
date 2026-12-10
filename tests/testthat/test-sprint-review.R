@@ -229,14 +229,8 @@ test_that("shared helpers do not silently drop or reshape values", {
 
 # --- confirmed, left open ----------------------------------------------------
 # These fail today. They need a decision on behaviour, see .sprint/review.md.
-# Run them with ONEDEVR_REVIEW_OPEN=1.
 
-skip_unless_open <- function() {
-  skip_if_not(nzchar(Sys.getenv("ONEDEVR_REVIEW_OPEN")), "open review finding")
-}
-
-test_that("OPEN: board issues stay in the board's project", {
-  skip_unless_open()
+test_that("board issues stay in the board's project", {
   seen <- NULL
   local_mocked_bindings(
     od_query_issues = function(query, ...) {
@@ -244,12 +238,15 @@ test_that("OPEN: board issues stay in the board's project", {
       list()
     }
   )
-  od_query_board_issues(list(baseQuery = '"State" is "Open"'), conn = review_conn)
-  expect_match(seen, '"Project" is', fixed = TRUE)
+  local_mocked_bindings(.od_connection_project = function(conn) list(id = "42", path = "group/proj"))
+  board <- list(baseQuery = '"State" is "Open" order by "Number" desc')
+  od_query_board_issues(board, conn = review_conn)
+  expect_equal(seen, '("State" is "Open") and "Project" is "group/proj" order by "Number" desc')
+  od_query_board_issues(board, conn = review_conn, all_projects = TRUE)
+  expect_equal(seen, '"State" is "Open" order by "Number" desc')
 })
 
-test_that("OPEN: a failed create is not sent a second time", {
-  skip_unless_open()
+test_that("a failed create is not sent a second time", {
   posts <- 0L
   local_mocked_bindings(
     od_request = function(...) {
@@ -261,8 +258,7 @@ test_that("OPEN: a failed create is not sent a second time", {
   expect_equal(posts, 1L)
 })
 
-test_that("OPEN: a write drops cached reads", {
-  skip_unless_open()
+test_that("a write drops cached reads", {
   od_disable_cache()
   withr::defer(od_disable_cache())
   od_enable_cache()

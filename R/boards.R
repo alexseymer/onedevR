@@ -104,6 +104,10 @@ od_get_board <- function(name, project = NULL, conn = NULL) {
 #' @param project {character|numeric} Project path or numeric id when `board`
 #'   is a name. Default: `NULL`.
 #' @param conn {list} Connection list. Default: `NULL`.
+#' @param all_projects {logical} The result holds only issues of `project`, or of
+#'   the connection project when `project` is `NULL`. `TRUE` returns what the
+#'   board query matches in the whole instance; issue numbers are then not
+#'   unique. A connection without any project is not scoped. Default: `FALSE`.
 #' @return {tibble|list} Issues matching the composed board query.
 #' @family issues
 #' @examples
@@ -121,7 +125,8 @@ od_query_board_issues <- function(
   offset = 0L,
   as_tibble = NULL,
   project = NULL,
-  conn = NULL
+  conn = NULL,
+  all_projects = FALSE
 ) {
   conn <- .od_conn(conn)
 
@@ -149,15 +154,21 @@ od_query_board_issues <- function(
     ""
   }
 
-  query <- if (nzchar(base) && nzchar(iter_clause)) {
-    paste0("(", base, ") and ", iter_clause)
-  } else if (nzchar(base)) {
-    base
-  } else if (nzchar(iter_clause)) {
-    iter_clause
-  } else {
-    ""
+  # Issue numbers are per project: a board query alone returns issues of the
+  # whole instance, whose numbers would then be read in the connection project.
+  project_clause <- ""
+  if (!isTRUE(all_projects)) {
+    configured <- nzchar(conn$project_id %||% "") ||
+      nzchar(conn$project_path %||% "") || nzchar(conn$repo_url %||% "")
+    if (!is.null(project)) {
+      project_clause <- .od_project_list_clause(project, criterion = "Project", conn = conn)
+    } else if (configured) {
+      project_clause <- paste0(
+        '"Project" is ', .od_quote_query_value(.od_connection_project(conn)$path)
+      )
+    }
   }
+  query <- .od_list_query(base, c(iter_clause, project_clause))
 
   # Avoid od_query_issues injecting conn$default_issue_state when the board
   # query is empty (match-all / no baseQuery).
