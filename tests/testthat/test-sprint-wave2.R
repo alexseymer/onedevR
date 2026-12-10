@@ -114,6 +114,7 @@ test_that("auto-merge posts enabled and an optional commit message", {
 pr_server <- function(label_fails = FALSE, fetch_fails = FALSE, env = parent.frame()) {
   label_server(function(method, endpoint, query, body) {
     if (startsWith(endpoint, "/projects/ids/")) return(20L)
+    if (endpoint == "/projects/20") return(list(id = 20L))
     if (method == "POST" && endpoint == "/pulls") return(36L)
     if (endpoint == "/pull-request-labels") {
       if (label_fails) stop("HTTP 500")
@@ -191,7 +192,7 @@ test_that("create pull request with attachments sends paths, logins and labels",
   file <- upload()
   server <- local_fake_server(function(method, endpoint, query, body) {
     switch(endpoint,
-      "/projects/20" = list(path = "group/src"),
+      "/projects/20" = list(id = 20L, path = "group/src"),
       "/users/5" = list(name = "alice"),
       "/users/6" = list(name = "bob")
     )
@@ -214,14 +215,17 @@ test_that("create pull request with attachments sends paths, logins and labels",
 test_that("an internal id from tod create-pull-request is fetched and checked", {
   file <- upload()
   local_fake_server(function(method, endpoint, query, body) {
+    if (endpoint == "/projects/42") return(list(id = 42L, path = "group/proj"))
     list(id = 36L, number = 6L, title = if (endpoint == "/pulls/36") "T")
   })
   log <- record_uploads("36")
-  pr <- od_create_pull_request("T", "f", conn = wave2_conn(), attachments = file)
+  pr <- od_create_pull_request("T", "f", source_project = "42", conn = wave2_conn(), attachments = file)
   expect_identical(pr$number, 6L)
   # A number that names a pull request with another title is not returned.
   expect_warning(
-    other <- od_create_pull_request("Other", "f", conn = wave2_conn(), attachments = file),
+    other <- od_create_pull_request(
+      "Other", "f", source_project = "42", conn = wave2_conn(), attachments = file
+    ),
     "another title.*Do not retry"
   )
   expect_identical(other, list(id = 36L))

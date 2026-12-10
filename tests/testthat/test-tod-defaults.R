@@ -25,6 +25,7 @@ test_that("pull request create targets the default branch and takes login names"
     od_resolve_user_id = function(user, conn = NULL) if (user == "alice") "7" else user,
     od_request = function(method, endpoint, query = NULL, body = NULL, conn = NULL) {
       if (method == "POST") body <<- body
+      if (endpoint == "/projects/42") return(list(id = 42))
       list(id = 1, number = 5)
     },
     .package = "onedevr"
