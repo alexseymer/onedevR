@@ -24,8 +24,8 @@ Calls that worked before can now behave differently:
   the latest update through `/~api/tod/*`, which needs a server that offers it.
   `update_id` avoids that lookup.
 * An issue, build or pull request argument must be a single number or reference.
-  A vector (before: its first element was used), a list or a one-cell tibble
-  such as `issues[1, "number"]` is an error; use `issues$number[1]`.
+  A vector (before: its first element was used) or a list is an error. A
+  one-cell tibble such as `issues[1, "number"]` still works.
 * `od_create_issue()`, `od_issue_transition_state()`, the title and description
   setters and the comment functions reject `NA` and vectors instead of sending
   them. Titles, states and comment text must not be `NULL`; titles and states

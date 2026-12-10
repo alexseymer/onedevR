@@ -29,6 +29,10 @@
 #' @return List with `number` and at most one of `path` and `key`.
 #' @noRd
 .od_ref <- function(x, label = "item") {
+  # a one-cell table, e.g. issues[1, "number"], worked before 0.8.0
+  if (is.data.frame(x) && identical(dim(x), c(1L, 1L))) {
+    x <- x[[1]]
+  }
   # as.character() would take the first element of list(id = 36) as the number
   .od_check_scalar(x, label)
   text <- .od_strip_hash(x)

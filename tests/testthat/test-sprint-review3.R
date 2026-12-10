@@ -45,3 +45,10 @@ test_that("NA is not accepted as a required value", {
   expect_error(od_get_unix_timestamp(NA, conn = list()), "description")
   expect_length(server$calls, 0L)
 })
+
+test_that("a one-cell table still works as a reference", {
+  expect_equal(onedevr:::.od_ref(tibble::tibble(number = 145L))$number, "145")
+  expect_error(onedevr:::.od_ref(tibble::tibble(number = 1:2)), "single number")
+  expect_error(onedevr:::.od_ref(tibble::tibble(number = 1L, id = 2L)), "single number")
+})
+
