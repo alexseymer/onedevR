@@ -8,6 +8,7 @@
 "_PACKAGE"
 
 ## usethis namespace: start
+#' @importFrom curl form_data form_file
 #' @importFrom rlang %||%
 #' @importFrom vctrs vec_rbind
 ## usethis namespace: end

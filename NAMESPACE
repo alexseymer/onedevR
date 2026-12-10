@@ -111,6 +111,10 @@ export(od_unlink_issue_from_pull_request)
 export(od_whoami)
 export(od_with_cache)
 export(od_write_log_file)
+importFrom(curl,
+  form_data,
+  form_file
+)
 importFrom(rlang,"%||%")
 importFrom(utils,object.size)
 importFrom(vctrs,vec_rbind)
