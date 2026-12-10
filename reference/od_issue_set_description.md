@@ -9,7 +9,7 @@ Prefer UTF-8 from R; Windows `cmd` may mangle non-ASCII in CLI wrappers.
 ``` r
 od_issue_set_description(
   issue_number,
-  description,
+  description = NULL,
   conn = NULL,
   attachments = NULL
 )
@@ -23,7 +23,8 @@ od_issue_set_description(
 
 - description:
 
-  character New description (Markdown).
+  character New description (Markdown). It replaces the old one. `NULL`
+  (only with `attachments`) sends no description. Default: `NULL`.
 
 - conn:
 
@@ -43,7 +44,9 @@ list Parsed API response.
 ## Details
 
 With `attachments` the request goes to `/~api/tod/edit-issue`, whose
-reply may have another shape.
+reply may have another shape. Leave `description` out (`NULL`) to keep
+the text and have the files appended to it, as `tod issue edit --attach`
+does. `""` empties the description.
 
 ## See also
 
@@ -84,5 +87,7 @@ Other issues:
 ``` r
 if (FALSE) { # \dontrun{
 od_issue_set_description(145, "Updated body")
+# Keep the description and append a file
+od_issue_set_description(145, attachments = "build.log")
 } # }
 ```

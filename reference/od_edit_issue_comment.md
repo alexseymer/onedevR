@@ -8,7 +8,12 @@ not the issue number.
 ## Usage
 
 ``` r
-od_edit_issue_comment(comment_id, content, conn = NULL, attachments = NULL)
+od_edit_issue_comment(
+  comment_id,
+  content = NULL,
+  conn = NULL,
+  attachments = NULL
+)
 ```
 
 ## Arguments
@@ -19,7 +24,9 @@ od_edit_issue_comment(comment_id, content, conn = NULL, attachments = NULL)
 
 - content:
 
-  character New comment text (Markdown), sent unchanged.
+  character New comment text (Markdown), sent unchanged. It replaces the
+  old text. `NULL` (only with `attachments`) sends no text. Default:
+  `NULL`.
 
 - conn:
 
@@ -42,8 +49,10 @@ list Parsed API response (`NULL` for an empty reply).
 
 ## Details
 
-With `attachments` the request goes to `/~api/tod/edit-issue-comment`,
-and `content` may be `""`.
+With `attachments` the request goes to `/~api/tod/edit-issue-comment`.
+Leave `content` out (`NULL`) to keep the text and have the files
+appended to it, as `tod issue edit-comment --attach` does. `""` does not
+empty a comment: the server keeps the old text.
 
 ## See also
 
@@ -85,5 +94,7 @@ Other issues:
 if (FALSE) { # \dontrun{
 id <- od_get_issue_comments(145)$id[1]
 od_edit_issue_comment(id, "Corrected text")
+# Keep the text and append a file
+od_edit_issue_comment(id, attachments = "build.log")
 } # }
 ```

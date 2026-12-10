@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,9 +48,30 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.8.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="onedevr-090">onedevr 0.9.0<a class="anchor" aria-label="anchor" href="#onedevr-090"></a></h2>
+<div class="section level3">
+<h3 id="upgrading-from-0-9-0">Upgrading from 0.8.0<a class="anchor" aria-label="anchor" href="#upgrading-from-0-9-0"></a></h3>
+<ul><li>
+<code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code> without <code>target_project</code> now targets the project the source project was forked from, as <code>tod</code> does, and takes that project’s default branch. Pass <code>target_project</code> to stay inside a fork. <code>""</code> or <code>NA</code> is an error (<a href="https://github.com/alexseymer/onedevR/issues/105" class="external-link">#105</a>).</li>
+<li>A description given as <code>""</code> with <code>attachments</code> empties the text before the files are added. For comments the server keeps the old text either way.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-9-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-9-0"></a></h3>
+<ul><li>New <code><a href="../reference/od_get_pull_request_assignees.html">od_get_pull_request_assignees()</a></code> and <code><a href="../reference/od_get_pull_request_labels.html">od_get_pull_request_labels()</a></code> (<a href="https://github.com/alexseymer/onedevR/issues/106" class="external-link">#106</a>).</li>
+<li>New <code><a href="../reference/od_wait_for_build.html">od_wait_for_build()</a></code> follows the log of a build and returns its final status, as <code>tod build run</code> does (<a href="https://github.com/alexseymer/onedevR/issues/107" class="external-link">#107</a>). Experimental.</li>
+<li>New <code><a href="../reference/od_get_current_branch.html">od_get_current_branch()</a></code>: the branch of a local checkout (<a href="https://github.com/alexseymer/onedevR/issues/109" class="external-link">#109</a>).</li>
+<li>
+<code><a href="../reference/od_get_config.html">od_get_config()</a></code> falls back to <code>ONEDEV_SERVER_URL</code> / <code>ONEDEV_ACCESS_TOKEN</code> and to <code>tod</code>’s config file. Credentials always come from the same source as the server (<a href="https://github.com/alexseymer/onedevR/issues/111" class="external-link">#111</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-9-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-9-0"></a></h3>
+<ul><li>Setting a description or editing a comment with <code>attachments</code> and no new text now appends the files to the existing text, as <code>tod --attach</code> does, instead of requiring a text that replaced it (<a href="https://github.com/alexseymer/onedevR/issues/108" class="external-link">#108</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="onedevr-080">onedevr 0.8.0<a class="anchor" aria-label="anchor" href="#onedevr-080"></a></h2>
 <p><strong>Update from any earlier version.</strong> Earlier versions could read or change an item of another project when you named it by number (<a href="https://github.com/alexseymer/onedevR/issues/61" class="external-link">#61</a>), and could expose the access token (see “Bug fixes”).</p>

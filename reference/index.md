@@ -14,7 +14,7 @@ connection, Basic Auth or Bearer).
 - [`od_get_connection()`](https://alexseymer.github.io/onedevR/reference/od_get_connection.md)
   : Get the package-default OneDev connection
 - [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)
-  : Read OneDev connection settings from environment variables
+  : Read OneDev connection settings from the environment
 
 ## Issues
 
@@ -93,6 +93,8 @@ Query builds, logs, artifacts, and run/rebuild/cancel jobs.
   : Get parameters for a build
 - [`od_get_build_log()`](https://alexseymer.github.io/onedevR/reference/od_get_build_log.md)
   : Get build log lines
+- [`od_wait_for_build()`](https://alexseymer.github.io/onedevR/reference/od_wait_for_build.md)
+  : Wait for a build to finish, following its log
 - [`od_get_build_code_problems()`](https://alexseymer.github.io/onedevR/reference/od_get_build_code_problems.md)
   : Get code problems reported in a build
 - [`od_get_build_unit_test_report()`](https://alexseymer.github.io/onedevR/reference/od_get_build_unit_test_report.md)
@@ -128,6 +130,8 @@ comments are experimental and not verified live.
   : Query OneDev pull requests
 - [`od_get_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request.md)
   : Get a single pull request by UI number
+- [`od_get_pull_request_assignees()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_assignees.md)
+  : Get the assignees of a pull request
 - [`od_get_pull_request_builds()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_builds.md)
   : Get the builds of a pull request
 - [`od_get_pull_request_code_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_code_comments.md)
@@ -139,6 +143,8 @@ comments are experimental and not verified live.
   : Get the requirements for pull request texts
 - [`od_get_pull_request_issues()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_issues.md)
   : Get the issues a pull request fixes
+- [`od_get_pull_request_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_labels.md)
+  : Get the labels of a pull request
 - [`od_get_pull_request_patch()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_patch.md)
   : Get the patch for a pull request
 - [`od_get_pull_request_reviews()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_reviews.md)
@@ -194,6 +200,8 @@ out branches, and run a job against local changes.
   : Get the OneDev project of a local Git checkout
 - [`od_get_git_remote()`](https://alexseymer.github.io/onedevR/reference/od_get_git_remote.md)
   : Get the git remote that points at the OneDev project
+- [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md)
+  : Get the branch of a local Git checkout
 - [`od_get_current_issue_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_issue_number.md)
   : Get the issue number of the current branch
 - [`od_get_current_pull_request_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_pull_request_number.md)

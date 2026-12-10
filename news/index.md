@@ -1,5 +1,48 @@
 # Changelog
 
+## onedevr 0.9.0
+
+### Upgrading from 0.8.0
+
+- [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
+  without `target_project` now targets the project the source project
+  was forked from, as `tod` does, and takes that project’s default
+  branch. Pass `target_project` to stay inside a fork. `""` or `NA` is
+  an error ([\#105](https://github.com/alexseymer/onedevR/issues/105)).
+- A description given as `""` with `attachments` empties the text before
+  the files are added. For comments the server keeps the old text either
+  way.
+
+### New features
+
+- New
+  [`od_get_pull_request_assignees()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_assignees.md)
+  and
+  [`od_get_pull_request_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_labels.md)
+  ([\#106](https://github.com/alexseymer/onedevR/issues/106)).
+- New
+  [`od_wait_for_build()`](https://alexseymer.github.io/onedevR/reference/od_wait_for_build.md)
+  follows the log of a build and returns its final status, as
+  `tod build run` does
+  ([\#107](https://github.com/alexseymer/onedevR/issues/107)).
+  Experimental.
+- New
+  [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md):
+  the branch of a local checkout
+  ([\#109](https://github.com/alexseymer/onedevR/issues/109)).
+- [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)
+  falls back to `ONEDEV_SERVER_URL` / `ONEDEV_ACCESS_TOKEN` and to
+  `tod`’s config file. Credentials always come from the same source as
+  the server
+  ([\#111](https://github.com/alexseymer/onedevR/issues/111)).
+
+### Bug fixes
+
+- Setting a description or editing a comment with `attachments` and no
+  new text now appends the files to the existing text, as `tod --attach`
+  does, instead of requiring a text that replaced it
+  ([\#108](https://github.com/alexseymer/onedevR/issues/108)).
+
 ## onedevr 0.8.0
 
 **Update from any earlier version.** Earlier versions could read or

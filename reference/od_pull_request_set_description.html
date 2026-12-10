@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Set a pull request description</h1>
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.8.0/R/pull_requests.R" class="external-link"><code>R/pull_requests.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/R/pull_requests.R" class="external-link"><code>R/pull_requests.R</code></a></small>
       <div class="d-none name"><code>od_pull_request_set_description.Rd</code></div>
     </div>
 
@@ -60,7 +60,7 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">od_pull_request_set_description</span><span class="op">(</span></span>
 <span>  <span class="va">pull_request_number</span>,</span>
-<span>  <span class="va">description</span>,</span>
+<span>  description <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conn <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  attachments <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -75,7 +75,8 @@
 
 
 <dt id="arg-description">description<a class="anchor" aria-label="anchor" href="#arg-description"></a></dt>
-<dd><p>character New description (Markdown).</p></dd>
+<dd><p>character New description (Markdown). It replaces the old
+one. <code>NULL</code> (only with <code>attachments</code>) sends no description. Default: <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-conn">conn<a class="anchor" aria-label="anchor" href="#arg-conn"></a></dt>
@@ -96,7 +97,9 @@ exactly as given here; files that are not referenced are appended. Default:
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>With <code>attachments</code> the request goes to <code>/~api/tod/edit-pull-request</code>, whose
-reply may have another shape.</p>
+reply may have another shape. Leave <code>description</code> out (<code>NULL</code>) to keep the
+text and have the files appended to it, as <code>tod pr edit --attach</code> does. <code>""</code>
+empties the description.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -107,10 +110,12 @@ reply may have another shape.</p>
 <code><a href="od_discard_pull_request.html">od_discard_pull_request()</a></code>,
 <code><a href="od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code>,
 <code><a href="od_get_pull_request.html">od_get_pull_request()</a></code>,
+<code><a href="od_get_pull_request_assignees.html">od_get_pull_request_assignees()</a></code>,
 <code><a href="od_get_pull_request_builds.html">od_get_pull_request_builds()</a></code>,
 <code><a href="od_get_pull_request_comments.html">od_get_pull_request_comments()</a></code>,
 <code><a href="od_get_pull_request_description_requirement.html">od_get_pull_request_description_requirement()</a></code>,
 <code><a href="od_get_pull_request_issues.html">od_get_pull_request_issues()</a></code>,
+<code><a href="od_get_pull_request_labels.html">od_get_pull_request_labels()</a></code>,
 <code><a href="od_get_pull_request_patch.html">od_get_pull_request_patch()</a></code>,
 <code><a href="od_get_pull_request_reviews.html">od_get_pull_request_reviews()</a></code>,
 <code><a href="od_merge_pull_request.html">od_merge_pull_request()</a></code>,
@@ -129,6 +134,8 @@ reply may have another shape.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">od_pull_request_set_description</span><span class="op">(</span><span class="fl">109</span>, <span class="st">"Updated body"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Keep the description and append a file</span></span></span>
+<span class="r-in"><span><span class="fu">od_pull_request_set_description</span><span class="op">(</span><span class="fl">109</span>, attachments <span class="op">=</span> <span class="st">"build.log"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Coming from tod</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.8.0/vignettes/coming-from-tod.Rmd" class="external-link"><code>vignettes/coming-from-tod.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/vignettes/coming-from-tod.Rmd" class="external-link"><code>vignettes/coming-from-tod.Rmd</code></a></small>
       <div class="d-none name"><code>coming-from-tod.Rmd</code></div>
     </div>
 
@@ -630,13 +630,13 @@ then <code>od_set_connection(conn)</code>
 <td></td>
 <td>
 <code><a href="../reference/od_get_connection.html">od_get_connection()</a></code>, or <code><a href="../reference/od_get_config.html">od_get_config()</a></code>
-for the environment variables</td>
+for the variables and the config file</td>
 </tr>
 <tr class="odd">
 <td><code>config path</code></td>
 <td></td>
-<td>none: settings come from your code or <code>.Renviron</code>
-</td>
+<td>none: <code><a href="../reference/od_get_config.html">od_get_config()</a></code> only reads <code>tod</code>’s
+file</td>
 </tr>
 <tr class="even">
 <td><code>get-login-name</code></td>
@@ -833,7 +833,8 @@ update, including commits pushed after you last looked.</li>
 <code><a href="../reference/od_get_current_project.html">od_get_current_project()</a></code> and Git yourself). As in
 <code>tod</code>, <code>target_branch</code> defaults to the default
 branch of the target project, and reviewers and assignees may be login
-names.</li>
+names. From a fork the target is the parent project unless
+<code>target_project</code> is given.</li>
 <li>
 <code><a href="../reference/od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code> sets the complete list,
 like <code>tod pr edit --assignee</code>. Reviewers and labels are added
@@ -844,23 +845,24 @@ and removed one at a time.</li>
 <h3 id="where-behaviour-still-differs">Where behaviour still differs<a class="anchor" aria-label="anchor" href="#where-behaviour-still-differs"></a>
 </h3>
 <ul>
-<li>From a fork, <code>tod pr create</code> targets the parent project;
-<code><a href="../reference/od_create_pull_request.html">od_create_pull_request()</a></code> targets the fork unless
-<code>target_project</code> is given.</li>
 <li>
 <code><a href="../reference/od_run_job.html">od_run_job()</a></code> and <code><a href="../reference/od_run_job_local.html">od_run_job_local()</a></code> return
-once the build is queued. <code>tod</code> streams the log; use
-<code><a href="../reference/od_get_build.html">od_get_build()</a></code> and <code><a href="../reference/od_stream_build_log.html">od_stream_build_log()</a></code>.</li>
+once the build is queued. <code>tod</code> streams the log; pass the
+result to <code><a href="../reference/od_wait_for_build.html">od_wait_for_build()</a></code> to follow it. Interrupting it
+does not cancel the build.</li>
 <li>
 <code>tod issue get</code> includes the custom fields; here call
-<code><a href="../reference/od_get_issue_fields.html">od_get_issue_fields()</a></code>. Assignees and labels of a pull
-request cannot be read yet.</li>
-<li>To attach files to an existing text, pass the whole text again:
-<code>""</code> with <code>attachments</code> replaces it.</li>
-<li>onedevr reads <code>ONEDEV_HOST</code> and
-<code>ONEDEV_API_TOKEN</code>, not <code>tod</code>’s config file or its
-<code>ONEDEV_SERVER_URL</code> and
-<code>ONEDEV_ACCESS_TOKEN</code>.</li>
+<code><a href="../reference/od_get_issue_fields.html">od_get_issue_fields()</a></code>. <code>tod pr get</code> includes
+assignees and labels of a pull request; here they are read
+separately.</li>
+<li>Editing with <code>attachments</code> and no text appends the files,
+as <code>tod</code> does. A description given as <code>""</code> is
+emptied first; a comment keeps its text.</li>
+<li>onedevr also reads <code>tod</code>’s config file and its
+<code>ONEDEV_SERVER_URL</code> and <code>ONEDEV_ACCESS_TOKEN</code>,
+after <code>ONEDEV_HOST</code>. Unlike <code>tod</code>, it never
+combines the server of one of these with the token of another (see
+<code><a href="../reference/od_get_config.html">od_get_config()</a></code>).</li>
 </ul>
 </div>
 <div class="section level3">

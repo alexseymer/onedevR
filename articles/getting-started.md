@@ -86,6 +86,11 @@ od_query_issues(state = "Open")
 | `ONEDEV_PROJECT_PATH` | Default project | `group/project` |
 | `ONEDEV_PROJECT_ID` | Default project ID | `1` |
 
+If `ONEDEV_HOST` is not set, `ONEDEV_SERVER_URL` with
+`ONEDEV_ACCESS_TOKEN`, or else the config file of the `tod` CLI, is
+used. The server and the token always come from the same place; see
+[`?od_get_config`](https://alexseymer.github.io/onedevR/reference/od_get_config.md).
+
 See `.env.example` in the repository for additional variables.
 
 ### Advanced: Explicit Connection Objects

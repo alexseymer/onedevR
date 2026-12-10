@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>tod parity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.8.0/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
     </div>
 
 <div id="tod-parity" class="section level1">
@@ -134,7 +134,7 @@
 </td>
 <td>differs</td>
 <td>partly</td>
-<td>attaching without new text: see gaps. Estimate not checked; setting iterations only checked by clearing them</td>
+<td>estimate not checked; setting iterations only checked by clearing them</td>
 </tr><tr><td>
 <code>change-state</code> <code>--comment --field</code>
 </td>
@@ -165,9 +165,9 @@
 <code>edit-comment</code> <code>--attach</code>
 </td>
 <td><code><a href="reference/od_edit_issue_comment.html">od_edit_issue_comment()</a></code></td>
-<td>differs</td>
-<td>partly</td>
-<td>attaching without new text: see gaps. Attachments on edit not checked</td>
+<td>full</td>
+<td>hand</td>
+<td></td>
 </tr><tr><td>
 <code>log-work</code> <code>--comment</code>
 </td>
@@ -221,10 +221,12 @@
 <td>auto</td>
 <td>100 results by default (tod: 25)</td>
 </tr><tr><td><code>get</code></td>
-<td><code><a href="reference/od_get_pull_request.html">od_get_pull_request()</a></code></td>
-<td>partial</td>
-<td>auto</td>
-<td>no assignees, labels or latest update id in the result, and no function reads assignees or labels</td>
+<td>
+<code><a href="reference/od_get_pull_request.html">od_get_pull_request()</a></code>, <code><a href="reference/od_get_pull_request_assignees.html">od_get_pull_request_assignees()</a></code>, <code><a href="reference/od_get_pull_request_labels.html">od_get_pull_request_labels()</a></code>
+</td>
+<td>differs</td>
+<td>partly</td>
+<td>assignees and labels need their own calls; no latest update id. Only an empty label list seen</td>
 </tr><tr><td><code>get-comments</code></td>
 <td><code><a href="reference/od_get_pull_request_comments.html">od_get_pull_request_comments()</a></code></td>
 <td>full</td>
@@ -253,17 +255,19 @@
 <td><code><a href="reference/od_create_pull_request.html">od_create_pull_request()</a></code></td>
 <td>differs</td>
 <td>partly</td>
-<td>source branch not read from Git; from a fork the target stays the fork. Reviewers, labels and attachments not checked</td>
+<td>branch via <code><a href="reference/od_get_current_branch.html">od_get_current_branch()</a></code>. Fork target, reviewers, labels and attachments not checked</td>
 </tr><tr><td><code>get-title-and-description-requirement</code></td>
 <td><code><a href="reference/od_get_pull_request_description_requirement.html">od_get_pull_request_description_requirement()</a></code></td>
 <td>differs</td>
 <td>hand</td>
-<td>source branch not read from Git</td>
+<td>branch via <code><a href="reference/od_get_current_branch.html">od_get_current_branch()</a></code>
+</td>
 </tr><tr><td><code>get-commit-message-requirement</code></td>
 <td><code><a href="reference/od_get_pull_request_description_requirement.html">od_get_pull_request_commit_requirement()</a></code></td>
 <td>differs</td>
 <td>no</td>
-<td>source branch not read from Git</td>
+<td>branch via <code><a href="reference/od_get_current_branch.html">od_get_current_branch()</a></code>
+</td>
 </tr><tr><td>
 <code>edit</code> <code>--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach</code>
 </td>
@@ -312,9 +316,9 @@
 <code>edit-comment</code> <code>--attach</code>
 </td>
 <td><code><a href="reference/od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code></td>
-<td>differs</td>
+<td>full</td>
 <td>no</td>
-<td>attaching without new text: see gaps</td>
+<td></td>
 </tr><tr><td>
 <code>add-code-comment</code> <code>--on-file --from-line --to-line --attach</code>
 </td>
@@ -413,17 +417,21 @@
 </tr><tr><td>
 <code>run</code> <code>--branch --tag --project -p</code>
 </td>
-<td><code><a href="reference/od_run_job.html">od_run_job()</a></code></td>
-<td>partial</td>
-<td>no</td>
-<td>returns after queueing; tod streams the log and the final status. In <code>scripts/smoke-exports.R</code>; result not rechecked</td>
+<td>
+<code><a href="reference/od_run_job.html">od_run_job()</a></code>, <code><a href="reference/od_wait_for_build.html">od_wait_for_build()</a></code>
+</td>
+<td>full</td>
+<td>hand</td>
+<td>two calls: queue, then follow the log</td>
 </tr><tr><td>
 <code>run</code> <code>--local</code>
 </td>
-<td><code><a href="reference/od_run_job_local.html">od_run_job_local()</a></code></td>
-<td>partial</td>
-<td>hand</td>
-<td>returns after queueing, no log</td>
+<td>
+<code><a href="reference/od_run_job_local.html">od_run_job_local()</a></code>, <code><a href="reference/od_wait_for_build.html">od_wait_for_build()</a></code>
+</td>
+<td>full</td>
+<td>partly</td>
+<td>waiting on a local run not checked</td>
 </tr><tr><td><code>cancel</code></td>
 <td><code><a href="reference/od_cancel_job.html">od_cancel_job()</a></code></td>
 <td>full</td>
@@ -486,10 +494,9 @@
 <td>
 <code><a href="reference/od_connection.html">od_connection()</a></code>, <code><a href="reference/od_get_config.html">od_get_config()</a></code>
 </td>
-<td>partial</td>
+<td>differs</td>
 <td>auto</td>
-<td>tod’s config file and <code>ONEDEV_SERVER_URL</code> / <code>ONEDEV_ACCESS_TOKEN</code> are not read; onedevr uses <code>ONEDEV_HOST</code> / <code>ONEDEV_API_TOKEN</code>
-</td>
+<td>tod’s variables and config file are fallbacks and only read, never written; a token is never combined with a server from another source</td>
 </tr><tr><td>
 <code>get-login-name</code> <code>--user</code>
 </td>
@@ -516,7 +523,8 @@
 <td><code><a href="reference/od_get_commit_message_requirement.html">od_get_commit_message_requirement()</a></code></td>
 <td>differs</td>
 <td>hand</td>
-<td>branch not read from Git</td>
+<td>branch via <code><a href="reference/od_get_current_branch.html">od_get_current_branch()</a></code>
+</td>
 </tr><tr><td><code>download</code></td>
 <td><code><a href="reference/od_download.html">od_download()</a></code></td>
 <td>full</td>
@@ -549,46 +557,34 @@
 <th>Checked</th>
 <th>Rows</th>
 </tr></thead><tbody><tr><td>full</td>
-<td>43</td>
+<td>47</td>
 <td></td>
 <td>auto</td>
-<td>12</td>
+<td>11</td>
 </tr><tr><td>differs</td>
 <td>15</td>
 <td></td>
 <td>hand</td>
-<td>25</td>
+<td>26</td>
 </tr><tr><td>partial</td>
-<td>4</td>
+<td>0</td>
 <td></td>
 <td>partly</td>
-<td>13</td>
+<td>14</td>
 </tr><tr><td>excluded</td>
 <td>1</td>
 <td></td>
 <td>no</td>
-<td>12</td>
+<td>11</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="open-gaps">Open gaps<a class="anchor" aria-label="anchor" href="#open-gaps"></a></h2>
-<p>In the suggested order.</p>
 <ol style="list-style-type: decimal"><li>
 <strong>Time estimates.</strong> <a href="https://github.com/alexseymer/onedevR/issues/104" class="external-link">#104</a>. tod takes hours, with fractions. onedevr takes a whole number and sends it unchanged to the REST API, which probably counts in another unit. Needs a subscription to check.</li>
 <li>
-<strong>Pull request from a fork.</strong> <a href="https://github.com/alexseymer/onedevR/issues/105" class="external-link">#105</a>. tod targets the project the fork came from; <code><a href="reference/od_create_pull_request.html">od_create_pull_request()</a></code> targets the fork.</li>
-<li>
-<strong>Reading a pull request.</strong> <a href="https://github.com/alexseymer/onedevR/issues/106" class="external-link">#106</a>. Assignees and labels cannot be read.</li>
-<li>
-<strong>Running a job.</strong> <a href="https://github.com/alexseymer/onedevR/issues/107" class="external-link">#107</a>. No log and no final status; compose with <code><a href="reference/od_get_build.html">od_get_build()</a></code> and <code><a href="reference/od_stream_build_log.html">od_stream_build_log()</a></code>, or add a waiting function.</li>
-<li>
-<strong>Attachments without new text.</strong> <a href="https://github.com/alexseymer/onedevR/issues/108" class="external-link">#108</a>. <code>tod issue edit --attach</code> and <code>edit-comment --attach</code> append to the existing text. In onedevr, passing <code>""</code> with <code>attachments</code> replaces it (seen in the code, not tried).</li>
-<li>
-<strong>Branch from Git.</strong> <a href="https://github.com/alexseymer/onedevR/issues/109" class="external-link">#109</a>. Create pull request and the three requirement functions need the branch as an argument.</li>
-<li>
 <strong>Labels on edit.</strong> <a href="https://github.com/alexseymer/onedevR/issues/110" class="external-link">#110</a>. Add and remove only; check whether <code>tod pr edit --label</code> replaces the set before adding a setter.</li>
-<li>
-<strong>Config.</strong> <a href="https://github.com/alexseymer/onedevR/issues/111" class="external-link">#111</a>. tod’s config file and its environment variable names.</li>
-</ol></div>
+</ol><p>Closed in 0.9.0: fork target (<a href="https://github.com/alexseymer/onedevR/issues/105" class="external-link">#105</a>), reading assignees and labels (<a href="https://github.com/alexseymer/onedevR/issues/106" class="external-link">#106</a>), waiting for a build (<a href="https://github.com/alexseymer/onedevR/issues/107" class="external-link">#107</a>), appending attachments (<a href="https://github.com/alexseymer/onedevR/issues/108" class="external-link">#108</a>), current branch (<a href="https://github.com/alexseymer/onedevR/issues/109" class="external-link">#109</a>), tod configuration (<a href="https://github.com/alexseymer/onedevR/issues/111" class="external-link">#111</a>).</p>
+</div>
 <div class="section level2">
 <h2 id="open-checks">Open checks<a class="anchor" aria-label="anchor" href="#open-checks"></a></h2>
 <ul><li>

@@ -103,6 +103,7 @@ Other builds:
 
 ``` r
 if (FALSE) { # \dontrun{
-od_run_job("CI", branch = "main")
+id <- od_run_job("CI", branch = "main")
+od_wait_for_build(id, callback = message, use_internal_id = TRUE)
 } # }
 ```

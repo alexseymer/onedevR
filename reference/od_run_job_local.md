@@ -87,6 +87,6 @@ Other builds:
 ``` r
 if (FALSE) { # \dontrun{
 build <- od_run_job_local("CI")
-od_get_build_log(build$number)
+od_wait_for_build(build, callback = message)
 } # }
 ```

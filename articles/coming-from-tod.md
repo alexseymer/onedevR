@@ -135,8 +135,8 @@ Take the ids from
 | `tod ...` | Main flags | onedevr |
 |----|----|----|
 | `config set` | `server-url`, `access-token`, `trust-certs-file` | `od_connection(host = url, token = token, ca_file = path)`, then `od_set_connection(conn)` |
-| `config get` |  | [`od_get_connection()`](https://alexseymer.github.io/onedevR/reference/od_get_connection.md), or [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md) for the environment variables |
-| `config path` |  | none: settings come from your code or `.Renviron` |
+| `config get` |  | [`od_get_connection()`](https://alexseymer.github.io/onedevR/reference/od_get_connection.md), or [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md) for the variables and the config file |
+| `config path` |  | none: [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md) only reads `tod`’s file |
 | `get-login-name` |  | [`od_whoami()`](https://alexseymer.github.io/onedevR/reference/od_whoami.md) |
 |  | `--user` | `od_get_user(user)` |
 | `get-unix-timestamp <description>` |  | `od_get_unix_timestamp(description)` |
@@ -297,30 +297,32 @@ does not accept `own_estimated_time`.
   [`od_get_current_project()`](https://alexseymer.github.io/onedevR/reference/od_get_current_project.md)
   and Git yourself). As in `tod`, `target_branch` defaults to the
   default branch of the target project, and reviewers and assignees may
-  be login names.
+  be login names. From a fork the target is the parent project unless
+  `target_project` is given.
 - [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md)
   sets the complete list, like `tod pr edit --assignee`. Reviewers and
   labels are added and removed one at a time.
 
 ### Where behaviour still differs
 
-- From a fork, `tod pr create` targets the parent project;
-  [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md)
-  targets the fork unless `target_project` is given.
 - [`od_run_job()`](https://alexseymer.github.io/onedevR/reference/od_run_job.md)
   and
   [`od_run_job_local()`](https://alexseymer.github.io/onedevR/reference/od_run_job_local.md)
-  return once the build is queued. `tod` streams the log; use
-  [`od_get_build()`](https://alexseymer.github.io/onedevR/reference/od_get_build.md)
-  and
-  [`od_stream_build_log()`](https://alexseymer.github.io/onedevR/reference/od_stream_build_log.md).
+  return once the build is queued. `tod` streams the log; pass the
+  result to
+  [`od_wait_for_build()`](https://alexseymer.github.io/onedevR/reference/od_wait_for_build.md)
+  to follow it. Interrupting it does not cancel the build.
 - `tod issue get` includes the custom fields; here call
   [`od_get_issue_fields()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_fields.md).
-  Assignees and labels of a pull request cannot be read yet.
-- To attach files to an existing text, pass the whole text again: `""`
-  with `attachments` replaces it.
-- onedevr reads `ONEDEV_HOST` and `ONEDEV_API_TOKEN`, not `tod`’s config
-  file or its `ONEDEV_SERVER_URL` and `ONEDEV_ACCESS_TOKEN`.
+  `tod pr get` includes assignees and labels of a pull request; here
+  they are read separately.
+- Editing with `attachments` and no text appends the files, as `tod`
+  does. A description given as `""` is emptied first; a comment keeps
+  its text.
+- onedevr also reads `tod`’s config file and its `ONEDEV_SERVER_URL` and
+  `ONEDEV_ACCESS_TOKEN`, after `ONEDEV_HOST`. Unlike `tod`, it never
+  combines the server of one of these with the token of another (see
+  [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md)).
 
 ### Experimental parts
 

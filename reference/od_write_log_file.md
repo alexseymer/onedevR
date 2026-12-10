@@ -61,7 +61,8 @@ invisible(list) Invisibly returns a summary list with:
 Other streaming:
 [`od_chunked_foreach()`](https://alexseymer.github.io/onedevR/reference/od_chunked_foreach.md),
 [`od_stream_build_log()`](https://alexseymer.github.io/onedevR/reference/od_stream_build_log.md),
-[`od_stream_query_results()`](https://alexseymer.github.io/onedevR/reference/od_stream_query_results.md)
+[`od_stream_query_results()`](https://alexseymer.github.io/onedevR/reference/od_stream_query_results.md),
+[`od_wait_for_build()`](https://alexseymer.github.io/onedevR/reference/od_wait_for_build.md)
 
 ## Examples
 

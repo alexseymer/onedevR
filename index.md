@@ -56,9 +56,12 @@ is for you.
 
 ## Status
 
-**v0.8.0** — current release. Covers the features of the OneDev CLI
-`tod` except `tod stack`: issues, pull requests and code comments,
-builds, attachments and local Git checkouts. **Update from any earlier
+**v0.9.0** — current release. 0.9.0 targets the parent project for pull
+requests from a fork (as `tod` does), reads assignees and labels, waits
+for builds (experimental), appends attachments on edit and reads `tod`’s
+configuration. Covers the features of the OneDev CLI `tod` except
+`tod stack`: issues, pull requests and code comments, builds,
+attachments and local Git checkouts. **Update from any earlier
 version:** older releases could hit another project’s item by number and
 could expose the access token. See
 [`vignette("coming-from-tod")`](https://alexseymer.github.io/onedevR/articles/coming-from-tod.md)

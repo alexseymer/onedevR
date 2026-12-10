@@ -14,7 +14,7 @@ again, add them with od_pull_request_add_label()."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@ again, add them with od_pull_request_add_label()."><meta property="og:image" con
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Create a pull request</h1>
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.8.0/R/pull_requests.R" class="external-link"><code>R/pull_requests.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/R/pull_requests.R" class="external-link"><code>R/pull_requests.R</code></a></small>
       <div class="d-none name"><code>od_create_pull_request.Rd</code></div>
     </div>
 
@@ -107,8 +107,11 @@ connection project. Default: <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-target-project">target_project<a class="anchor" aria-label="anchor" href="#arg-target-project"></a></dt>
-<dd><p>character Optional target project path/id; defaults to
-<code>source_project</code>. Default: <code>NULL</code>.</p></dd>
+<dd><p>character Optional target project path/id. Default:
+<code>NULL</code>, as in <code>tod</code>: the project <code>source_project</code> was forked from, or
+<code>source_project</code> itself if it is no fork. If that cannot be determined,
+nothing is created. A pull request from a fork is numbered in its target,
+so refer to it as <code>"parent/project#42"</code> from a fork connection.</p></dd>
 
 
 <dt id="arg-reviewer-ids">reviewer_ids<a class="anchor" aria-label="anchor" href="#arg-reviewer-ids"></a></dt>
@@ -166,10 +169,12 @@ on the server before retrying.</p>
 <code><a href="od_discard_pull_request.html">od_discard_pull_request()</a></code>,
 <code><a href="od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code>,
 <code><a href="od_get_pull_request.html">od_get_pull_request()</a></code>,
+<code><a href="od_get_pull_request_assignees.html">od_get_pull_request_assignees()</a></code>,
 <code><a href="od_get_pull_request_builds.html">od_get_pull_request_builds()</a></code>,
 <code><a href="od_get_pull_request_comments.html">od_get_pull_request_comments()</a></code>,
 <code><a href="od_get_pull_request_description_requirement.html">od_get_pull_request_description_requirement()</a></code>,
 <code><a href="od_get_pull_request_issues.html">od_get_pull_request_issues()</a></code>,
+<code><a href="od_get_pull_request_labels.html">od_get_pull_request_labels()</a></code>,
 <code><a href="od_get_pull_request_patch.html">od_get_pull_request_patch()</a></code>,
 <code><a href="od_get_pull_request_reviews.html">od_get_pull_request_reviews()</a></code>,
 <code><a href="od_merge_pull_request.html">od_merge_pull_request()</a></code>,

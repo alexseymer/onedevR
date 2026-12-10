@@ -10,7 +10,7 @@ not the pull request number.
 ``` r
 od_edit_pull_request_comment(
   comment_id,
-  content,
+  content = NULL,
   conn = NULL,
   attachments = NULL
 )
@@ -24,7 +24,9 @@ od_edit_pull_request_comment(
 
 - content:
 
-  character New comment text (Markdown), sent unchanged.
+  character New comment text (Markdown), sent unchanged. It replaces the
+  old text. `NULL` (only with `attachments`) sends no text. Default:
+  `NULL`.
 
 - conn:
 
@@ -48,7 +50,10 @@ list Parsed API response (`NULL` for an empty reply).
 ## Details
 
 With `attachments` the request goes to
-`/~api/tod/edit-pull-request-comment`, and `content` may be `""`.
+`/~api/tod/edit-pull-request-comment`. Leave `content` out (`NULL`) to
+keep the text and have the files appended to it, as
+`tod pr edit-comment --attach` does. `""` does not empty a comment: the
+server keeps the old text.
 
 ## See also
 
@@ -58,10 +63,12 @@ Other pull requests:
 [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md),
 [`od_discard_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_discard_pull_request.md),
 [`od_get_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request.md),
+[`od_get_pull_request_assignees()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_assignees.md),
 [`od_get_pull_request_builds()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_builds.md),
 [`od_get_pull_request_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_comments.md),
 [`od_get_pull_request_description_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md),
 [`od_get_pull_request_issues()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_issues.md),
+[`od_get_pull_request_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_labels.md),
 [`od_get_pull_request_patch()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_patch.md),
 [`od_get_pull_request_reviews()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_reviews.md),
 [`od_merge_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_merge_pull_request.md),
@@ -82,5 +89,7 @@ Other pull requests:
 if (FALSE) { # \dontrun{
 id <- od_get_pull_request_comments(1)$id[1]
 od_edit_pull_request_comment(id, "Corrected text")
+# Keep the text and append a file
+od_edit_pull_request_comment(id, attachments = "build.log")
 } # }
 ```

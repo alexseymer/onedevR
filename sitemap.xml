@@ -74,6 +74,7 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_commit_statuses.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_config.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_connection.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_current_branch.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_current_issue_number.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_current_project.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_current_pull_request_number.html</loc></url>
@@ -97,11 +98,13 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_project_clone_url.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_project_setting.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_assignees.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_builds.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_code_comments.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_comments.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_issues.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_labels.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_patch.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pull_request_reviews.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_query_description.html</loc></url>
@@ -172,6 +175,7 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_stream_query_results.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_unlink_issue_from_pull_request.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_unlink_issues.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_wait_for_build.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_whoami.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_with_cache.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_write_log_file.html</loc></url>
