@@ -178,8 +178,11 @@ od_get_pull_request_reviews <- function(
 #' @param description {character} Optional Markdown description. Default: `""`.
 #' @param source_project {character} Optional source project path/id; defaults to the
 #'   connection project. Default: `NULL`.
-#' @param target_project {character} Optional target project path/id; defaults to
-#'   `source_project`. Default: `NULL`.
+#' @param target_project {character} Optional target project path/id. Default:
+#'   `NULL`, as in `tod`: the project `source_project` was forked from, or
+#'   `source_project` itself if it is no fork. If that cannot be determined,
+#'   nothing is created. A pull request from a fork is numbered in its target,
+#'   so refer to it as `"parent/project#42"` from a fork connection.
 #' @param reviewer_ids {character|numeric} Reviewers: login names or user ids.
 #'   Default: `NULL`.
 #' @param assignee_ids {character|numeric} Assignees: login names or user ids.
@@ -231,11 +234,18 @@ od_create_pull_request <- function(
   if (!is.null(merge_strategy)) {
     merge_strategy <- .od_check_merge_strategy(merge_strategy)
   }
+  if (!is.null(target_project)) {
+    # "" would otherwise mean the connection project
+    target_project <- .od_check_text(target_project, "target_project")
+  }
   conn <- .od_conn(conn)
   source_branch <- .od_check_text(source_branch, "source_branch")
+  if (is.null(target_project)) {
+    target_project <- .od_default_target_project(source_project, conn)
+  }
   if (is.null(target_branch)) {
     # as tod: the default branch of the target project
-    target_branch <- od_get_default_branch(project = target_project %||% source_project, conn = conn)
+    target_branch <- od_get_default_branch(project = target_project, conn = conn)
     if (is.null(target_branch)) {
       stop("The target project has no default branch; give `target_branch`.", call. = FALSE)
     }
@@ -253,11 +263,9 @@ od_create_pull_request <- function(
   source_project_id <- as.integer(
     od_resolve_project_id(project = source_project, conn = conn)
   )
-  target_project_id <- if (is.null(target_project)) {
-    source_project_id
-  } else {
-    as.integer(od_resolve_project_id(project = target_project, conn = conn))
-  }
+  target_project_id <- as.integer(
+    od_resolve_project_id(project = target_project, conn = conn)
+  )
 
   body <- list(
     targetProjectId = target_project_id,
@@ -281,6 +289,33 @@ od_create_pull_request <- function(
     .od_label_new_pull_request(created, spec_ids, conn)
   }
   .od_created_pull_request(created, conn)
+}
+
+#' Id of the project a pull request from `source_project` targets by default
+#'
+#' As `tod`: the project the source was forked from, else the source itself.
+#' A reply that is not clearly that project is an error, as guessing would
+#' create the pull request in the wrong place.
+#' @noRd
+.od_default_target_project <- function(source_project, conn) {
+  source_id <- od_resolve_project_id(project = source_project, conn = conn)
+  project <- od_request("GET", paste0("/projects/", source_id), conn = conn)
+  parent_id <- NULL
+  known <- is.list(project) && identical(.od_id_string(project$id), .od_id_string(source_id))
+  if (known) {
+    if (is.null(project$forkedFromId)) {
+      return(source_id)
+    }
+    parent_id <- .od_id_string(project$forkedFromId)
+  }
+  if (is.null(parent_id)) {
+    stop(
+      "Could not determine whether OneDev project ", source_id,
+      " is a fork; give `target_project`.",
+      call. = FALSE
+    )
+  }
+  parent_id
 }
 
 #' @noRd
@@ -310,6 +345,14 @@ od_create_pull_request <- function(
   unique(unname(labels))
 }
 
+#' All label specs of the server
+#' @noRd
+.od_label_specs <- function(conn) {
+  .od_normalize_collection(
+    .od_get_list("/label-specs", count = 10000L, conn = conn, request = od_request)
+  )
+}
+
 #' Label spec ids for label names, named by the label name
 #'
 #' Names match exactly. An unknown name is an error.
@@ -318,9 +361,7 @@ od_create_pull_request <- function(
   if (!length(labels)) {
     return(character())
   }
-  specs <- .od_normalize_collection(
-    .od_get_list("/label-specs", count = 10000L, conn = conn, request = od_request)
-  )
+  specs <- .od_label_specs(conn)
   known <- vapply(specs, function(s) .od_coerce_string(s$name, trim = FALSE), character(1))
   ids <- vapply(labels, function(label) {
     hit <- which(known == label)
@@ -480,11 +521,7 @@ od_create_pull_request <- function(
     if (length(ids)) as.list(unname(vapply(ids, .od_user_login, character(1), conn = conn)))
   }
   source_path <- .od_project_path_of(source_project, conn)
-  target_path <- if (is.null(target_project)) {
-    source_path
-  } else {
-    .od_project_path_of(target_project, conn)
-  }
+  target_path <- .od_project_path_of(target_project, conn)
   description <- as.character(description %||% "")[1]
   data <- list(
     title = as.character(title)[1],
@@ -791,10 +828,13 @@ od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
 #' Calls `POST /pulls/{requestId}/description` with the text unchanged.
 #'
 #' With `attachments` the request goes to `/~api/tod/edit-pull-request`, whose
-#' reply may have another shape.
+#' reply may have another shape. Leave `description` out (`NULL`) to keep the
+#' text and have the files appended to it, as `tod pr edit --attach` does. `""`
+#' empties the description.
 #'
 #' @param pull_request_number {character|numeric} UI number.
-#' @param description {character} New description (Markdown).
+#' @param description {character} New description (Markdown). It replaces the old
+#'   one. `NULL` (only with `attachments`) sends no description. Default: `NULL`.
 #' @param conn {list} Connection list. Default: `NULL`.
 #' @param attachments {character} Paths of local files to upload. Place a file with
 #'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
@@ -807,12 +847,16 @@ od_pull_request_set_title <- function(pull_request_number, title, conn = NULL) {
 #' @examples
 #' \dontrun{
 #' od_pull_request_set_description(109, "Updated body")
+#' # Keep the description and append a file
+#' od_pull_request_set_description(109, attachments = "build.log")
 #' }
 #' @export
-od_pull_request_set_description <- function(pull_request_number, description, conn = NULL,
+od_pull_request_set_description <- function(pull_request_number, description = NULL, conn = NULL,
                                             attachments = NULL) {
   files <- .od_attachment_files(attachments)
-  description <- .od_check_text(description, "description", allow_empty = TRUE)
+  if (!is.null(description) || !length(files)) {
+    description <- .od_check_text(description, "description", allow_empty = TRUE)
+  }
   conn <- .od_conn(conn)
   if (length(files)) {
     return(.od_markdown_post(
@@ -1175,6 +1219,118 @@ od_pull_request_set_auto_merge <- function(pull_request_number, enabled, commit_
   od_request("POST", path, body = body, conn = conn)
 }
 
+#' `GET /pulls/{requestId}/assignments`
+#' @param base REST path of the pull request.
+#' @noRd
+.od_pull_request_assignments <- function(base, conn) {
+  .od_normalize_collection(od_request("GET", paste0(base, "/assignments"), conn = conn))
+}
+
+#' @noRd
+.od_assignment_user_ids <- function(assignments) {
+  vapply(assignments, function(a) {
+    id <- .od_id_string(a$userId)
+    if (is.null(id)) {
+      stop("OneDev returned a pull request assignment without a user id.", call. = FALSE)
+    }
+    as.integer(id)
+  }, integer(1))
+}
+
+#' Login names of user ids, `NA` with one warning where the lookup fails
+#' @noRd
+.od_login_names <- function(user_ids, conn) {
+  failed <- character()
+  names <- vapply(user_ids, function(id) {
+    tryCatch(
+      .od_user_login(id, conn),
+      error = function(e) {
+        failed <<- c(failed, paste0(id, " (", conditionMessage(e), ")"))
+        NA_character_
+      }
+    )
+  }, character(1))
+  if (length(failed)) {
+    warning(
+      "Could not look up the login name of OneDev user ",
+      paste(failed, collapse = "; "), ".",
+      call. = FALSE
+    )
+  }
+  unname(names)
+}
+
+#' Get the assignees of a pull request
+#'
+#' Calls `GET /pulls/{requestId}/assignments`, then `GET /users/{userId}` for
+#' the login names. If the server does not let you read a user, `name` is `NA`
+#' and a warning is raised.
+#'
+#' @param pull_request_number {character|numeric} UI number or reference
+#'   (`42`, `"#42"`, `"group/project#42"`, `"PROJ-42"`).
+#' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
+#'   a tibble via [od_as_tibble()]. Default: `NULL`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {tibble|list} A tibble with the columns `userId` and `name` (login
+#'   name), or with `as_tibble = FALSE` the assignments as returned by the
+#'   server, each with `name` added.
+#' @endpoint GET /pulls/{requestId}/assignments
+#' @endpoint GET /users/{userId}
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_get_pull_request_assignees(42)
+#' }
+#' @export
+od_get_pull_request_assignees <- function(pull_request_number, as_tibble = NULL, conn = NULL) {
+  conn <- .od_conn(conn)
+  base <- .od_ref_path(pull_request_number, "pull", "", conn = conn)
+  assignments <- .od_pull_request_assignments(base, conn)
+  ids <- .od_assignment_user_ids(assignments)
+  names <- .od_login_names(ids, conn)
+  if (!.od_as_tibble_default(as_tibble)) {
+    return(Map(function(a, name) c(a, list(name = name)), assignments, names))
+  }
+  tibble::tibble(userId = ids, name = names)
+}
+
+#' Get the labels of a pull request
+#'
+#' Calls `GET /pulls/{requestId}/labels` and `GET /label-specs` for the names.
+#'
+#' @inheritParams od_get_pull_request_assignees
+#' @return {tibble|list} A tibble with the columns `specId` and `name`, or with
+#'   `as_tibble = FALSE` the labels as returned by the server, each with `name`
+#'   added. `name` is `NA` for a label the server does not list.
+#' @endpoint GET /pulls/{requestId}/labels
+#' @endpoint GET /label-specs
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_get_pull_request_labels(42)
+#' }
+#' @export
+od_get_pull_request_labels <- function(pull_request_number, as_tibble = NULL, conn = NULL) {
+  conn <- .od_conn(conn)
+  path <- .od_ref_path(pull_request_number, "pull", "/labels", conn = conn)
+  assigned <- .od_normalize_collection(od_request("GET", path, conn = conn))
+  specs <- if (length(assigned)) .od_label_specs(conn) else list()
+  spec_names <- vapply(specs, function(s) .od_coerce_string(s$name, trim = FALSE), character(1))
+  names(spec_names) <- vapply(specs, function(s) .od_id_string(s$id) %||% "", character(1))
+  ids <- vapply(assigned, function(x) {
+    id <- .od_id_string(x$specId %||% x$spec$id)
+    if (is.null(id)) {
+      stop("OneDev returned a pull request label without a label spec id.", call. = FALSE)
+    }
+    id
+  }, character(1))
+  names <- unname(spec_names[ids])
+  if (!.od_as_tibble_default(as_tibble)) {
+    return(Map(function(x, name) c(x, list(name = name)), assigned, names))
+  }
+  tibble::tibble(specId = as.integer(ids), name = as.character(names))
+}
+
 #' Set the assignees of a pull request
 #'
 #' Makes `users` the complete list of assignees, as `tod pr edit --assignee`
@@ -1201,10 +1357,7 @@ od_pull_request_set_assignees <- function(pull_request_number, users, conn = NUL
   conn <- .od_conn(conn)
   wanted <- unique(.od_user_ids(users, conn))
   base <- .od_ref_path(pull_request_number, "pull", "", conn = conn)
-  current <- vapply(
-    .od_normalize_collection(od_request("GET", paste0(base, "/assignments"), conn = conn)),
-    function(a) as.integer(a$userId), integer(1)
-  )
+  current <- .od_assignment_user_ids(.od_pull_request_assignments(base, conn))
   added <- setdiff(wanted, current)
   removed <- setdiff(current, wanted)
   for (id in added) od_request("POST", paste0(base, "/assignees/", id), conn = conn)

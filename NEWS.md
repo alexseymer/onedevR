@@ -1,3 +1,31 @@
+# onedevr 0.9.0
+
+## Upgrading from 0.8.0
+
+* `od_create_pull_request()` without `target_project` now targets the project
+  the source project was forked from, as `tod` does, and takes that project's
+  default branch. Pass `target_project` to stay inside a fork. `""` or `NA` is
+  an error (#105).
+* A description given as `""` with `attachments` empties the text before the
+  files are added. For comments the server keeps the old text either way.
+
+## New features
+
+* New `od_get_pull_request_assignees()` and `od_get_pull_request_labels()`
+  (#106).
+* New `od_wait_for_build()` follows the log of a build and returns its final
+  status, as `tod build run` does (#107). Experimental.
+* New `od_get_current_branch()`: the branch of a local checkout (#109).
+* `od_get_config()` falls back to `ONEDEV_SERVER_URL` / `ONEDEV_ACCESS_TOKEN`
+  and to `tod`'s config file. Credentials always come from the same source as
+  the server (#111).
+
+## Bug fixes
+
+* Setting a description or editing a comment with `attachments` and no new text
+  now appends the files to the existing text, as `tod --attach` does, instead of
+  requiring a text that replaced it (#108).
+
 # onedevr 0.8.0
 
 **Update from any earlier version.** Earlier versions could read or change an

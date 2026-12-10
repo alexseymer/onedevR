@@ -59,6 +59,7 @@ close(file_conn)
 Other streaming:
 \code{\link[=od_chunked_foreach]{od_chunked_foreach()}},
 \code{\link[=od_stream_query_results]{od_stream_query_results()}},
+\code{\link[=od_wait_for_build]{od_wait_for_build()}},
 \code{\link[=od_write_log_file]{od_write_log_file()}}
 }
 \concept{streaming}

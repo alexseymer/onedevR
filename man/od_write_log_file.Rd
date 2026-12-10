@@ -47,6 +47,7 @@ cat(sprintf("Wrote \%d lines to \%s\n", result$line_count, result$file_path))
 Other streaming:
 \code{\link[=od_chunked_foreach]{od_chunked_foreach()}},
 \code{\link[=od_stream_build_log]{od_stream_build_log()}},
-\code{\link[=od_stream_query_results]{od_stream_query_results()}}
+\code{\link[=od_stream_query_results]{od_stream_query_results()}},
+\code{\link[=od_wait_for_build]{od_wait_for_build()}}
 }
 \concept{streaming}

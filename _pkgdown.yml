@@ -53,6 +53,7 @@ reference:
       - od_get_build
       - od_get_build_params
       - od_get_build_log
+      - od_wait_for_build
       - od_get_build_code_problems
       - od_get_build_unit_test_report
       - od_download_unit_test_artifact
@@ -89,6 +90,7 @@ reference:
     contents:
       - od_get_current_project
       - od_get_git_remote
+      - od_get_current_branch
       - od_get_current_issue_number
       - od_get_current_pull_request_number
       - od_checkout_issue

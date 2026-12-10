@@ -2,7 +2,7 @@
 % Please edit documentation in R/config.R
 \name{od_get_config}
 \alias{od_get_config}
-\title{Read OneDev connection settings from environment variables}
+\title{Read OneDev connection settings from the environment}
 \usage{
 od_get_config(validate = TRUE)
 }
@@ -15,17 +15,41 @@ od_get_config(validate = TRUE)
 \code{default_issue_state}, \code{ca_file}, and \code{insecure_ssl}.
 }
 \description{
-Reads \verb{ONEDEV_*} variables (see \code{.Renviron.example} / \code{.env.example}) and
-returns a connection list used by high-level \verb{od_*} helpers. Prefer an
-explicit \code{\link[=od_connection]{od_connection()}} (optionally registered with
-\code{\link[=od_set_connection]{od_set_connection()}}) for scripts; env remains the fallback when no
-connection is passed or registered.
+Reads \verb{ONEDEV_*} variables (see \code{.Renviron.example} / \code{.env.example}) and, as
+a fallback, the settings of the \code{tod} CLI, and returns a connection list used
+by high-level \verb{od_*} helpers. Prefer an explicit \code{\link[=od_connection]{od_connection()}}
+(optionally registered with \code{\link[=od_set_connection]{od_set_connection()}}) for scripts; this is the
+fallback when no connection is passed or registered.
 }
 \details{
 Auth: Bearer via \code{ONEDEV_API_TOKEN} (or aliases). Basic Auth when
 \code{ONEDEV_USERNAME} is set (password from \code{ONEDEV_PASSWORD}, or the token as
 password). Override with \code{ONEDEV_AUTH=bearer|basic}.
 }
+\section{Server and credentials}{
+
+The first of these that names a server is used, and the credentials are taken
+from the same one only, so that a token is never sent to a server it was not
+configured for:
+\enumerate{
+\item \code{ONEDEV_HOST}, with \code{ONEDEV_API_TOKEN} (or \code{ONEDEV_TOKEN},
+\code{ONEDEV_ISSUE_REPORTER_API_KEY}) or \code{ONEDEV_USERNAME} / \code{ONEDEV_PASSWORD}.
+\item \code{ONEDEV_SERVER_URL}, with \code{ONEDEV_ACCESS_TOKEN} (the names \code{tod} uses).
+\item The \code{tod} config file, \verb{$XDG_CONFIG_HOME/tod/config} or
+\verb{~/.config/tod/config}, with \code{server-url} and \code{access-token}. It is only
+read, never written.
+}
+
+Unlike \code{tod}, which lets a variable override a single setting of its file,
+this never mixes them: for example, \code{ONEDEV_ACCESS_TOKEN} without
+\code{ONEDEV_SERVER_URL} is not used. With the second and third, authentication is
+always Bearer.
+
+\code{ONEDEV_TRUST_CERTS_FILE} applies to all three; without it, the third also
+takes \code{trust-certs-file} from the file. The other \verb{ONEDEV_*} settings
+(project, issue state, TLS verification) apply to all three.
+}
+
 \examples{
 \dontrun{
 Sys.setenv(

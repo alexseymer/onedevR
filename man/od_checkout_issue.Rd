@@ -41,6 +41,7 @@ od_checkout_issue(145)
 \seealso{
 Other git:
 \code{\link[=od_checkout_pull_request]{od_checkout_pull_request()}},
+\code{\link[=od_get_current_branch]{od_get_current_branch()}},
 \code{\link[=od_get_current_issue_number]{od_get_current_issue_number()}},
 \code{\link[=od_get_current_project]{od_get_current_project()}},
 \code{\link[=od_get_current_pull_request_number]{od_get_current_pull_request_number()}},

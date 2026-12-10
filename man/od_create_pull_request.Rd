@@ -32,8 +32,11 @@ branch of the target project, as in \code{tod}.}
 \item{source_project}{{character} Optional source project path/id; defaults to the
 connection project. Default: \code{NULL}.}
 
-\item{target_project}{{character} Optional target project path/id; defaults to
-\code{source_project}. Default: \code{NULL}.}
+\item{target_project}{{character} Optional target project path/id. Default:
+\code{NULL}, as in \code{tod}: the project \code{source_project} was forked from, or
+\code{source_project} itself if it is no fork. If that cannot be determined,
+nothing is created. A pull request from a fork is numbered in its target,
+so refer to it as \code{"parent/project#42"} from a fork connection.}
 
 \item{reviewer_ids}{{character|numeric} Reviewers: login names or user ids.
 Default: \code{NULL}.}
@@ -85,10 +88,12 @@ Other pull requests:
 \code{\link[=od_discard_pull_request]{od_discard_pull_request()}},
 \code{\link[=od_edit_pull_request_comment]{od_edit_pull_request_comment()}},
 \code{\link[=od_get_pull_request]{od_get_pull_request()}},
+\code{\link[=od_get_pull_request_assignees]{od_get_pull_request_assignees()}},
 \code{\link[=od_get_pull_request_builds]{od_get_pull_request_builds()}},
 \code{\link[=od_get_pull_request_comments]{od_get_pull_request_comments()}},
 \code{\link[=od_get_pull_request_description_requirement]{od_get_pull_request_description_requirement()}},
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
+\code{\link[=od_get_pull_request_labels]{od_get_pull_request_labels()}},
 \code{\link[=od_get_pull_request_patch]{od_get_pull_request_patch()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
