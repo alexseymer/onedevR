@@ -39,11 +39,11 @@ If your constraint is "I have R, I have Git, I need OneDev", `onedevr` is for yo
 
 ## Status
 
-**v0.7.9** — current release. Issue/build/PR workflows, boards, jobs, packages,
-repository helpers, tibbles by default, and Bearer + Basic Auth. **Update from
-any earlier version:** 0.7.9 looks up issue, build and pull request numbers only
-in the connection project; before, a number could hit an item of another
-project. It also adds setters for pull request titles and descriptions. 0.7.8 fixes
+**v0.8.0** — current release. Covers the features of the OneDev CLI `tod` except
+`tod stack`: issues, pull requests and code comments, builds, attachments and
+local Git checkouts. **Update from any earlier version:** older releases could
+hit another project's item by number and could expose the access token. See
+`vignette("coming-from-tod")` and [`NEWS.md`](NEWS.md). 0.7.8 fixes
 artifact root listing (`od_list_build_artifacts()`) and adds playground
 seed/smoke scripts for live export coverage. 0.7.0 added iteration names
 wherever iteration ids are accepted, credential-safe caching, query-string

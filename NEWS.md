@@ -1,4 +1,8 @@
-# onedevr (development)
+# onedevr 0.8.0
+
+**Update from any earlier version.** Earlier versions could read or change an
+item of another project when you named it by number (#61), and could expose the
+access token (see "Bug fixes").
 
 ## New features
 
@@ -74,6 +78,11 @@
   `tod build run --local` (`POST /~api/tod/run-job`) (#94).
 * New vignette "Coming from tod": the onedevr call for each `tod` command and
   the differences between the two.
+* `od_pull_request_set_title()` and `od_pull_request_set_description()` change
+  the title and description of an existing pull request
+  (`POST /pulls/{requestId}/title` and `/description`, listed in the instance's
+  API description). They send the plain text first, as
+  `od_issue_set_title()` does, so the text is stored without literal quotes.
 
 ## Bug fixes
 
@@ -107,19 +116,6 @@
   another pull request. It now returns the pull request itself; if fetching it
   fails, it warns and returns `list(id = ...)`.
 
-## Changes
-
-* The title and description setters send the plain text only; the JSON body
-  fallbacks are gone (#65).
-* Server replies are parsed with `jsonlite::parse_json()`, so a plain-text reply
-  that looks like a file name or URL is never read.
-* `od_create_issue()` sends only the documented `POST /issues` body
-  (`projectId`) and looks up iteration names in the project the issue is
-  created in. `conn` comes after the new arguments: pass it by name (#68).
-* `od_issue_transition_state()` sends only `{state, fields, comment}`; `conn`
-  is now the fifth argument: pass it by name (#70).
-
-## Bug fixes
 
 * Ids and paths that go into a request URL are checked, so a value such as
   `"../issues/283"` can no longer reach another endpoint.
@@ -130,22 +126,6 @@
 * `od_get_config()` returns an `od_connection`, so printing it masks the token
   and password. A host without a scheme now uses `https`.
 * `od_write_log_file()` keeps the existing file when the download fails.
-
-# onedevr 0.7.9
-
-**Update soon:** earlier versions could read or change an item of another
-project when you named it by number (#61).
-
-## New features
-
-* `od_pull_request_set_title()` and `od_pull_request_set_description()` change
-  the title and description of an existing pull request
-  (`POST /pulls/{requestId}/title` and `/description`, listed in the instance's
-  API description). They send the plain text first, as
-  `od_issue_set_title()` does, so the text is stored without literal quotes.
-
-## Bug fixes
-
 * **Functions that take an issue, build or pull request number could act on an
   item of another project** (#61). OneDev numbers are per project, and the
   lookup fell back to a query without a project, using the first hit. The form
@@ -165,6 +145,15 @@ project when you named it by number (#61).
 
 ## Changes
 
+* The title and description setters send the plain text only; the JSON body
+  fallbacks are gone (#65).
+* Server replies are parsed with `jsonlite::parse_json()`, so a plain-text reply
+  that looks like a file name or URL is never read.
+* `od_create_issue()` sends only the documented `POST /issues` body
+  (`projectId`) and looks up iteration names in the project the issue is
+  created in. `conn` comes after the new arguments: pass it by name (#68).
+* `od_issue_transition_state()` sends only `{state, fields, comment}`; `conn`
+  is now the fifth argument: pass it by name (#70).
 * `curl` is now a direct dependency (it was already installed with `httr2`). It
   is needed for multipart attachment uploads (#66); the maintainer decided the
   addition on 2026-12-10.
