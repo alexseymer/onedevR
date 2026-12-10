@@ -38,8 +38,8 @@ issue in. Default: \code{NULL}, the connection project.}
 Default: \code{NULL}.}
 
 \item{own_estimated_time}{{numeric} Optional estimated time of this issue
-only, a non-negative whole number; see
-\code{\link[=od_issue_set_own_estimated_time]{od_issue_set_own_estimated_time()}} for the unit. Default: \code{NULL}.}
+only in \strong{hours}, as in \code{tod}; fractions must be whole minutes (\code{1.5}).
+With \code{attachments} only whole hours. Default: \code{NULL}.}
 
 \item{attachments}{{character} Paths of local files to upload. Place a file with
 \verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path

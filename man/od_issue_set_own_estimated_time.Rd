@@ -9,7 +9,8 @@ od_issue_set_own_estimated_time(issue_number, own_estimated_time, conn = NULL)
 \arguments{
 \item{issue_number}{{character|numeric} UI number (\code{145} or \code{"#145"}).}
 
-\item{own_estimated_time}{{numeric} Non-negative whole number.}
+\item{own_estimated_time}{{numeric} Estimated time in \strong{hours}, as in \code{tod}.
+Fractions must be whole minutes: \code{1.5} or \code{0.25}.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
 }
@@ -17,10 +18,9 @@ od_issue_set_own_estimated_time(issue_number, own_estimated_time, conn = NULL)
 {list} Parsed API response (\code{NULL} for an empty reply).
 }
 \description{
-Sets the estimate of this issue only, without linked issues. The number is
-sent unchanged to the REST API. Its unit is not verified against a live
-server: OneDev records work in minutes (\code{POST /issue-works}), so expect
-minutes, not the hours of \code{tod}. Check the result in the web interface.
+The REST API counts in minutes (read from the source of OneDev 17.2.11), so
+hours are multiplied by 60. Issues read with \code{\link[=od_get_issue]{od_get_issue()}} report
+\code{ownEstimatedTime} in minutes.
 }
 \details{
 Time tracking needs a OneDev subscription; without one the server answers
@@ -28,7 +28,7 @@ HTTP 406 (so this part is not verified live).
 }
 \examples{
 \dontrun{
-od_issue_set_own_estimated_time(145, 120)
+od_issue_set_own_estimated_time(145, 1.5)
 }
 }
 \seealso{

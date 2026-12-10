@@ -10,7 +10,7 @@ test_that("od_create_issue sends only the options that are given", {
   expect_identical(names(server$calls[[1]]$body), c("projectId", "title", "description"))
 
   od_create_issue(
-    "T", confidential = FALSE, own_estimated_time = 90, iteration_ids = 7,
+    "T", confidential = FALSE, own_estimated_time = 1.5, iteration_ids = 7,
     fields = list(Assignees = list("alice")), conn = list(project_id = "42")
   )
   body <- server$calls[[2]]$body
@@ -45,7 +45,7 @@ test_that("od_create_issue rejects invalid input before any request", {
   expect_error(od_create_issue("T", fields = list("x"), conn = list()), "named list")
   expect_error(od_create_issue("T", project = c("a", "b"), conn = list()), "project")
   expect_error(od_create_issue("T", confidential = NA, conn = list()), "confidential")
-  expect_error(od_create_issue("T", own_estimated_time = 1.5, conn = list()), "own_estimated_time")
+  expect_error(od_create_issue("T", own_estimated_time = 0.001, conn = list()), "own_estimated_time")
   expect_error(od_create_issue("T", own_estimated_time = -1, conn = list()), "own_estimated_time")
   expect_error(od_create_issue("T", iteration_ids = NA, conn = list()), "iteration_ids")
   expect_length(server$calls, 0L)

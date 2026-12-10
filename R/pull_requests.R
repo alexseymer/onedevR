@@ -1364,3 +1364,36 @@ od_pull_request_set_assignees <- function(pull_request_number, users, conn = NUL
   for (id in removed) od_request("DELETE", paste0(base, "/assignees/", id), conn = conn)
   invisible(list(added = added, removed = removed))
 }
+
+#' Set the labels of a pull request
+#'
+#' Makes `labels` the complete set of labels, as `tod pr edit --label` does:
+#' labels not named are removed. One call to `POST /tod/edit-pull-request`; the
+#' server replaces the set (read from the source of OneDev 17.2.11).
+#'
+#' @param pull_request_number {character|numeric} UI number or reference.
+#' @param labels {character} Label names, see [od_get_valid_labels()];
+#'   `character(0)` removes all labels.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response.
+#' @endpoint POST /tod/edit-pull-request
+#' @family pull requests
+#' @examples
+#' \dontrun{
+#' od_pull_request_set_labels(42, c("backend", "urgent"))
+#' }
+#' @export
+od_pull_request_set_labels <- function(pull_request_number, labels, conn = NULL) {
+  if (is.null(labels)) {
+    stop("`labels` is required; use `character(0)` to remove all labels.", call. = FALSE)
+  }
+  labels <- .od_check_labels(labels)
+  conn <- .od_conn(conn)
+  .od_tod(
+    "edit-pull-request",
+    query = .od_pr_tod_query(pull_request_number, conn),
+    body = list(labels = as.list(labels)),
+    method = "POST",
+    conn = conn
+  )
+}

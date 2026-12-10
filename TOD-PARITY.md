@@ -40,8 +40,8 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 | `list` `--project --query --offset --count` | `od_query_issues()` | differs | auto | 100 results by default (tod: 25); applies `ONEDEV_ISSUE_STATE` when no query or state is given |
 | `get` | `od_get_issue()`, `od_get_issue_fields()` | differs | auto | custom fields need the second call; no `link` or `reference` in the result |
 | `get-comments` | `od_get_issue_comments()` | full | auto |  |
-| `create` `--description --project --field --iteration --confidential --own-estimated-time --attach` | `od_create_issue()` | differs | partly | estimate: see gaps; not with `attachments`. Estimate not checked |
-| `edit` `--title --description --field --iteration --confidential --own-estimated-time --attach` | `od_issue_set_title()`, `od_issue_set_description()`, `od_issue_set_fields()`, `od_issue_set_iterations()`, `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()` | differs | partly | estimate not checked; setting iterations only checked by clearing them |
+| `create` `--description --project --field --iteration --confidential --own-estimated-time --attach` | `od_create_issue()` | differs | partly | with `attachments` the estimate must be whole hours. Estimate not checked (needs a subscription) |
+| `edit` `--title --description --field --iteration --confidential --own-estimated-time --attach` | `od_issue_set_title()`, `od_issue_set_description()`, `od_issue_set_fields()`, `od_issue_set_iterations()`, `od_issue_set_confidential()`, `od_issue_set_own_estimated_time()` | full | partly | estimate not checked (needs a subscription); setting iterations only checked by clearing them |
 | `change-state` `--comment --field` | `od_issue_transition_state()` | full | partly | state change `auto`, comment `hand`, fields not checked |
 | `link, unlink` | `od_link_issues()`, `od_unlink_issues()` | full | hand |  |
 | `get-valid-links` | `od_get_issue_link_names()` | full | hand |  |
@@ -67,7 +67,7 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 | `create` `--source-branch --target-branch --source-project --target-project --description --assignee --reviewer --label --merge-strategy --attach` | `od_create_pull_request()` | differs | partly | branch via `od_get_current_branch()`. Fork target, reviewers, labels and attachments not checked |
 | `get-title-and-description-requirement` | `od_get_pull_request_description_requirement()` | differs | hand | branch via `od_get_current_branch()` |
 | `get-commit-message-requirement` | `od_get_pull_request_commit_requirement()` | differs | no | branch via `od_get_current_branch()` |
-| `edit` `--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach` | `od_pull_request_set_title()`, `od_pull_request_set_description()`, `od_pull_request_set_assignees()`, `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()`, `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | differs | partly | labels are added and removed one at a time. Reviewers, labels and auto-merge not checked |
+| `edit` `--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach` | `od_pull_request_set_title()`, `od_pull_request_set_description()`, `od_pull_request_set_assignees()`, `od_pull_request_add_reviewer()`, `od_pull_request_remove_reviewer()`, `od_pull_request_set_labels()`, `od_pull_request_add_label()`, `od_pull_request_remove_label()`, `od_pull_request_set_merge_strategy()`, `od_pull_request_set_auto_merge()` | full | partly | reviewers, a non-empty label set and auto-merge not checked |
 | `approve` `--summary --attach` | `od_approve_pull_request()` | full | no | only the refusal for a non-reviewer was seen; needs a second user |
 | `request-changes` `--summary --attach` | `od_request_pull_request_changes()` | full | no | needs a second user |
 | `merge` `--commit-message` | `od_merge_pull_request()` | full | no | in `scripts/smoke-exports.R`; result not rechecked |
@@ -130,18 +130,17 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 
 | Parity | Rows | | Checked | Rows |
 |---|---|---|---|---|
-| full | 47 | | auto | 11 |
-| differs | 15 | | hand | 26 |
+| full | 49 | | auto | 11 |
+| differs | 13 | | hand | 26 |
 | partial | 0 | | partly | 14 |
 | excluded | 1 | | no | 11 |
 
 ## Open gaps
 
-1. **Time estimates.** [#104](https://github.com/alexseymer/onedevR/issues/104). tod takes hours, with fractions. onedevr
-   takes a whole number and sends it unchanged to the REST API, which probably
-   counts in another unit. Needs a subscription to check.
-2. **Labels on edit.** [#110](https://github.com/alexseymer/onedevR/issues/110). Add and remove only; check whether
-   `tod pr edit --label` replaces the set before adding a setter.
+No known differences in behaviour that are not design decisions. Estimates
+([#104](https://github.com/alexseymer/onedevR/issues/104)) and the label set
+([#110](https://github.com/alexseymer/onedevR/issues/110)) were settled from the
+OneDev 17.2.11 sources; see "Open checks" for what is still untested.
 
 Closed in 0.9.0: fork target ([#105](https://github.com/alexseymer/onedevR/issues/105)), reading
 assignees and labels ([#106](https://github.com/alexseymer/onedevR/issues/106)), waiting for a build ([#107](https://github.com/alexseymer/onedevR/issues/107)), appending
