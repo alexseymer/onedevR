@@ -1,14 +1,17 @@
 #' Query OneDev issues
 #'
-#' Not limited to the connection project: this returns the matching issues of
-#' the whole instance that the token may see. To scope it to one project, add
-#' `'"Project" is "group/name"'` to `query` (verified live: 85 of 85 issues of a
-#' project, all with that project's id). Issue numbers are per project.
+#' Not limited to the connection project: with `project = NULL` (the default)
+#' this returns the matching issues of the whole instance that the token may
+#' see. Pass `project` (path or numeric id) to add `'"Project" is "…"'`
+#' (verified live). Issue numbers are per project. You can still put a project
+#' criterion in `query` yourself.
 #'
 #' For fuzzy title/description search use OneDev text criteria such as
 #' `~GeoJSON~` (see [od_get_query_description()] with `kind = "issue"`). Forms
 #' like `"Title" contains "…"` are often rejected (HTTP 406) by the issue query
 #' parser — prefer the server grammar from `od_get_query_description("issue")`.
+#' An `order by ...` suffix in `query` stays outside any parentheses added for
+#' filters.
 #'
 #' @param query {character} Raw OneDev issue query string (see [od_get_query_description()]
 #'   / OneDev query DSL). Example: `'"Project" is "group/project" and "Number" is "#145"'`. Default: `NULL`.
@@ -20,6 +23,8 @@
 #' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
 #'   a tibble via [od_as_tibble()]; if `FALSE`, the raw list payload / items. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
+#' @param project {character|numeric} Optional project path or id. Adds
+#'   `'"Project" is "…"'`. `NULL` keeps instance-wide behaviour. Default: `NULL`.
 #'
 #' @return {tibble|list} A tibble of issues (default), or a list when `as_tibble = FALSE`.
 #' @endpoint GET /issues
@@ -27,7 +32,8 @@
 #' @examples
 #' \dontrun{
 #' od_query_issues(state = "Open", count = 20L)
-#' od_query_issues(query = "~GeoJSON~")
+#' od_query_issues(project = "group/my-project", state = "Open")
+#' od_query_issues(query = '~GeoJSON~ order by "Number" desc')
 #' }
 #' @export
 od_query_issues <- function(
@@ -36,7 +42,8 @@ od_query_issues <- function(
   count = 100L,
   offset = 0L,
   as_tibble = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL
 ) {
   conn <- .od_conn(conn)
   query <- .od_coerce_string(query)
@@ -45,14 +52,13 @@ od_query_issues <- function(
   if (!nzchar(query) && !nzchar(state)) {
     state <- conn$default_issue_state %||% ""
   }
-  if (nzchar(state)) {
-    state_clause <- paste0('"State" is ', .od_quote_query_value(state))
-    query <- if (nzchar(query)) {
-      paste0("(", query, ") and ", state_clause)
-    } else {
-      state_clause
-    }
+  state_clause <- if (nzchar(state)) {
+    paste0('"State" is ', .od_quote_query_value(state))
+  } else {
+    ""
   }
+  project_clause <- .od_project_list_clause(project, criterion = "Project", conn = conn)
+  query <- .od_list_query(query, c(state_clause, project_clause))
 
   payload <- .od_get_list(
     "/issues",

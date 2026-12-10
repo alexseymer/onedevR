@@ -73,6 +73,91 @@
   paste0('"', x, '"')
 }
 
+#' Combine a user query with extra OneDev list-query clauses
+#'
+#' Parenthesises the user query body and joins non-empty `clauses` with `and`.
+#' An `order by ...` suffix on the user query stays outside the parentheses
+#' (and after the joined clauses).
+#'
+#' @param query {character} Raw user query (may include `order by ...`).
+#' @param clauses {character} Extra clauses such as `"State" is "Open"`.
+#' @return {character} Combined query string (possibly empty).
+#' @noRd
+.od_list_query <- function(query, clauses = character()) {
+  query <- .od_coerce_string(query)
+  if (!length(clauses)) {
+    clauses <- character()
+  }
+  clauses <- vapply(clauses, .od_coerce_string, character(1), USE.NAMES = FALSE)
+  clauses <- clauses[nzchar(clauses)]
+
+  order_by <- ""
+  body <- query
+  if (nzchar(query)) {
+    # "order by" inside "..." or ~...~ is search text, not the sort clause
+    masked <- query
+    quoted <- gregexpr('"(\\\\.|[^"\\\\])*"|~[^~]*~', masked, perl = TRUE)
+    regmatches(masked, quoted) <- list(
+      strrep("_", nchar(regmatches(masked, quoted)[[1]]))
+    )
+    m <- regexpr("(?i)\\border\\s+by\\b", masked, perl = TRUE)
+    if (m[1] > 0L) {
+      order_by <- substr(query, m[1], nchar(query))
+      body <- trimws(substr(query, 1L, m[1] - 1L))
+    }
+  }
+
+  # Parenthesise the user body only when joining extra clauses (otherwise
+  # leave a bare query unchanged for backwards compatibility).
+  if (nzchar(body) && length(clauses)) {
+    parts <- c(paste0("(", body, ")"), clauses)
+  } else if (nzchar(body)) {
+    parts <- body
+  } else {
+    parts <- clauses
+  }
+  combined <- paste(parts, collapse = " and ")
+
+  if (nzchar(order_by)) {
+    combined <- if (nzchar(combined)) {
+      paste(combined, order_by)
+    } else {
+      order_by
+    }
+  }
+  combined
+}
+
+#' Build a project-scope clause for a list query
+#'
+#' Issues and builds use `"Project" is "..."`; pull requests use
+#' `"Target Project" is "..."` (verified live). A numeric `project` is treated
+#' as an id and resolved to a path via `GET /projects/{id}`.
+#'
+#' @param project {character|numeric} Project path or id, or empty/NULL.
+#' @param criterion {character} Field name (`"Project"` or `"Target Project"`).
+#' @param conn Connection list (needed when `project` is numeric).
+#' @return {character} Clause or `""`.
+#' @noRd
+.od_project_list_clause <- function(project, criterion = "Project", conn = NULL) {
+  project <- .od_coerce_string(project)
+  if (!nzchar(project)) {
+    return("")
+  }
+  path <- project
+  if (grepl("^[0-9]+$", project)) {
+    info <- od_request("GET", paste0("/projects/", project), conn = conn)
+    path <- .od_coerce_string(info$path %||% "")
+    if (!nzchar(path)) {
+      stop(
+        "Could not determine the path of OneDev project ", project, ".",
+        call. = FALSE
+      )
+    }
+  }
+  paste0('"', criterion, '" is ', .od_quote_query_value(path))
+}
+
 #' Require a non-empty string parameter
 #'
 #' Validates that a parameter is non-empty; stops with an error if not.

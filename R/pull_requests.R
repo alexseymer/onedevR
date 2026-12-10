@@ -1,9 +1,11 @@
 #' Query OneDev pull requests
 #'
-#' Not limited to the connection project: this returns the matching pull requests
-#' of the whole instance. To scope it to one project, add
-#' `'"Target Project" is "group/name"'` (or `"Source Project"`) to `query`. The
-#' field `"Project"` is rejected with HTTP 500 for pull requests (verified live).
+#' Not limited to the connection project: with `project = NULL` (the default)
+#' this returns the matching pull requests of the whole instance. Pass
+#' `project` (path or numeric id) to add `'"Target Project" is "…"'` (verified
+#' live). The field `"Project"` is rejected with HTTP 500 for pull requests.
+#' An `order by ...` suffix in `query` stays outside any parentheses added for
+#' filters.
 #'
 #' @param query {character} Raw OneDev pull-request query string (see
 #'   [od_get_query_description()] with `kind = "pull_request"`). Default: `NULL`.
@@ -14,6 +16,8 @@
 #' @param as_tibble {logical} If `TRUE` (default via `options(onedevr.as_tibble)`), return
 #'   a tibble via [od_as_tibble()]. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
+#' @param project {character|numeric} Optional project path or id. Adds
+#'   `'"Target Project" is "…"'`. `NULL` keeps instance-wide behaviour. Default: `NULL`.
 #'
 #' @return {tibble|list} A tibble of pull requests (default), or a list when `as_tibble = FALSE`.
 #' @endpoint GET /pulls
@@ -21,6 +25,7 @@
 #' @examples
 #' \dontrun{
 #' od_query_pull_requests(status = "open", count = 10L)
+#' od_query_pull_requests(project = "group/my-project", status = "open")
 #' }
 #' @export
 od_query_pull_requests <- function(
@@ -29,12 +34,14 @@ od_query_pull_requests <- function(
   count = 100L,
   offset = 0L,
   as_tibble = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL
 ) {
   conn <- .od_conn(conn)
   query <- .od_coerce_string(query)
   status <- tolower(.od_coerce_string(status))
 
+  status_clause <- ""
   if (nzchar(status)) {
     if (!status %in% c("open", "merged", "discarded")) {
       stop(
@@ -42,12 +49,14 @@ od_query_pull_requests <- function(
         call. = FALSE
       )
     }
-    query <- if (nzchar(query)) {
-      paste0("(", query, ") and ", status)
-    } else {
-      status
-    }
+    status_clause <- status
   }
+  project_clause <- .od_project_list_clause(
+    project,
+    criterion = "Target Project",
+    conn = conn
+  )
+  query <- .od_list_query(query, c(status_clause, project_clause))
 
   payload <- .od_get_list(
     "/pulls",
