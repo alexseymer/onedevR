@@ -39,6 +39,9 @@
 }
 
 .od_prepare_request <- function(method, url, conn, accept = "application/json") {
+  if (!identical(toupper(method), "GET")) {
+    .od_cache_drop()
+  }
   req <- httr2::request(url)
   req <- httr2::req_method(req, method)
   req <- httr2::req_headers(req, Accept = accept)

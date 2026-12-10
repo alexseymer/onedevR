@@ -12,7 +12,8 @@ od_query_board_issues(
   offset = 0L,
   as_tibble = NULL,
   project = NULL,
-  conn = NULL
+  conn = NULL,
+  all_projects = FALSE
 )
 }
 \arguments{
@@ -35,6 +36,11 @@ query (\verb{"Iteration" is "…"}). Default: \code{NULL}.}
 is a name. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list. Default: \code{NULL}.}
+
+\item{all_projects}{{logical} The result holds only issues of \code{project}, or of
+the connection project when \code{project} is \code{NULL}. \code{TRUE} returns what the
+board query matches in the whole instance; issue numbers are then not
+unique. A connection without any project is not scoped. Default: \code{FALSE}.}
 }
 \value{
 {tibble|list} Issues matching the composed board query.
