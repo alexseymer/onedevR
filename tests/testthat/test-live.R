@@ -497,7 +497,10 @@ test_that("pull request title round-trips unchanged (no literal quotes)", {
   pulls <- od_query_pull_requests(count = 1L, as_tibble = FALSE)
   skip_if(length(pulls) < 1L, "No pull requests available in project")
   number <- pulls[[1]]$number
-  title <- od_get_pull_request(number)$title
-  od_pull_request_set_title(number, title)
-  expect_identical(od_get_pull_request(number)$title, title)
+  # Numbers are looked up in the connection project: use the PR's own.
+  conn <- od_get_config()
+  conn$project_id <- as.character(pulls[[1]]$targetProjectId)
+  title <- od_get_pull_request(number, conn = conn)$title
+  od_pull_request_set_title(number, title, conn = conn)
+  expect_identical(od_get_pull_request(number, conn = conn)$title, title)
 })
