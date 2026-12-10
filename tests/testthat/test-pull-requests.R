@@ -199,3 +199,28 @@ test_that("od_get_pull_request_issues returns an empty result when no issue is f
   expect_equal(nrow(tbl), 0L)
   expect_named(tbl, "id")
 })
+
+test_that("od_pull_request_set_title and _description send the plain text first", {
+  skip_if_not_installed("mockery")
+  text <- 'feat: say "hi" \\ back\nsecond line \u00e4'
+  cases <- list(
+    list(fn = "od_pull_request_set_title", path = "/pulls/900/title", key = "title"),
+    list(fn = "od_pull_request_set_description", path = "/pulls/900/description", key = "description")
+  )
+  for (case in cases) {
+    f <- get(case$fn)
+    mockery::stub(f, "od_resolve_pull_request_id", function(...) "900")
+    mockery::stub(f, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
+      expect_equal(method, "POST")
+      expect_equal(endpoint, case$path)
+      # A JSON string would be stored with literal quotes, so the first variant
+      # is the text itself, not JSON-encoded.
+      expect_s3_class(body_variants[[1]], "od_raw_text")
+      expect_identical(unclass(body_variants[[1]]), text)
+      expect_identical(body_variants[[2]], text)
+      expect_identical(body_variants[[3]], stats::setNames(list(text), case$key))
+      list(ok = TRUE)
+    })
+    expect_true(f(42, text, conn = list())$ok)
+  }
+})

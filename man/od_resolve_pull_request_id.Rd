@@ -15,7 +15,8 @@ od_resolve_pull_request_id(pull_request_number, conn = NULL)
 {character} Character internal pull request id.
 }
 \description{
-Same Number-query variants as \code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}}.
+Looked up among the pull requests that target the connection project, as
+\code{\link[=od_resolve_issue_id]{od_resolve_issue_id()}} does for issues.
 }
 \examples{
 \dontrun{
@@ -33,6 +34,8 @@ Other pull requests:
 \code{\link[=od_get_pull_request_issues]{od_get_pull_request_issues()}},
 \code{\link[=od_get_pull_request_reviews]{od_get_pull_request_reviews()}},
 \code{\link[=od_merge_pull_request]{od_merge_pull_request()}},
+\code{\link[=od_pull_request_set_description]{od_pull_request_set_description()}},
+\code{\link[=od_pull_request_set_title]{od_pull_request_set_title()}},
 \code{\link[=od_query_pull_requests]{od_query_pull_requests()}},
 \code{\link[=od_request_pull_request_changes]{od_request_pull_request_changes()}}
 }

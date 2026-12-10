@@ -16,9 +16,10 @@ od_resolve_issue_id(issue_number, conn = NULL)
 }
 \description{
 OneDev UI numbers (\verb{#145}) differ from internal REST \code{id} values. High-level
-helpers always take the UI number. Tries \verb{"Number" is "<projectPath>#<n>"}
-then bare \code{"#n"} / \code{"n"} (same idea as \href{https://github.com/theonedev/tod}{tod};
-bare forms are required on some OneDev versions).
+helpers always take the UI number. The number is looked up only in the
+project of the connection (\code{project_id}, else the project path); a number
+that does not exist there is an error. Items of a fork network share one
+number sequence, and only those of the connection project itself are found.
 }
 \examples{
 \dontrun{

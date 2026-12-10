@@ -1,106 +1,104 @@
-test_that(".od_number_query_variants prefers path then bare forms", {
-  variants <- onedevr:::.od_number_query_variants("group/proj", "#145")
-  expect_equal(
-    variants,
-    c(
-      '"Number" is "group/proj#145"',
-      '"Number" is "#145"',
-      '"Number" is "145"'
-    )
+# Runs a resolver against stubbed queries; `hits` is what the query returns.
+resolve_with <- function(resolver, query_fn, hits, number, conn = list(project_id = "42")) {
+  seen <- new.env()
+  bindings <- list(
+    od_request = function(method, endpoint, ..., conn = NULL) {
+      expect_equal(endpoint, "/projects/42")
+      list(id = 42L, path = "group/proj")
+    }
+  )
+  bindings[[query_fn]] <- function(query, count, offset, as_tibble = NULL, conn = NULL) {
+    seen$queries <- c(seen$queries, query)
+    hits
+  }
+  do.call(local_mocked_bindings, c(bindings, list(.package = "onedevr", .env = environment())))
+  list(id = resolver(number, conn = conn), queries = seen$queries)
+}
+
+test_that("issue numbers are looked up in the connection project only", {
+  out <- resolve_with(
+    od_resolve_issue_id, "od_query_issues",
+    list(list(id = 283, projectId = 42)), "#145"
+  )
+  expect_equal(out$id, "283")
+  expect_equal(out$queries, '"Project" is "group/proj" and "Number" is "#145"')
+})
+
+test_that("pull request numbers are looked up by target project", {
+  out <- resolve_with(
+    od_resolve_pull_request_id, "od_query_pull_requests",
+    list(list(id = 900, targetProjectId = 42)), 42
+  )
+  expect_equal(out$id, "900")
+  expect_equal(out$queries, '"Target Project" is "group/proj" and "Number" is "#42"')
+})
+
+test_that("a hit from another project is never used", {
+  expect_error(
+    resolve_with(od_resolve_issue_id, "od_query_issues", list(list(id = 7, projectId = 55)), 1),
+    "issue #1 was not found in project 'group/proj'"
+  )
+  expect_error(
+    resolve_with(od_resolve_build_id, "od_query_builds", list(list(id = 7, projectId = 55)), 1),
+    "build #1 was not found"
+  )
+  expect_error(
+    resolve_with(
+      od_resolve_pull_request_id, "od_query_pull_requests",
+      list(list(id = 7, targetProjectId = 55, sourceProjectId = 42)), 1
+    ),
+    "pull request #1 was not found"
+  )
+  # no project id in the hit: rejected, not trusted
+  expect_error(
+    resolve_with(od_resolve_issue_id, "od_query_issues", list(list(id = 7)), 1),
+    "was not found"
   )
 })
 
-test_that("od_resolve_issue_id tries path then bare Number queries", {
-  skip_if_not_installed("mockery")
-
-  seen <- character()
-  with_mocked_bindings(
-    od_resolve_project_path = function(conn = NULL) "my-project",
-    od_query_issues = function(query, count, offset, as_tibble = NULL, conn = NULL) {
-      seen <<- c(seen, query)
-      if (grepl("my-project#", query, fixed = TRUE)) {
-        stop("Invalid number: my-project#145", call. = FALSE)
-      }
-      expect_equal(count, 1L)
-      expect_false(isTRUE(as_tibble))
-      list(list(id = 283, number = 145))
-    },
-    {
-      issue_id <- od_resolve_issue_id("#145", conn = list(host = "https://git.example.test"))
-      expect_equal(issue_id, "283")
-    },
-    .package = "onedevr"
+test_that("empty and ambiguous results are errors", {
+  expect_error(
+    resolve_with(od_resolve_issue_id, "od_query_issues", list(), 999),
+    "issue #999 was not found"
   )
-  expect_equal(seen[[1]], '"Number" is "my-project#145"')
-  expect_true(any(grepl('"Number" is "#145"', seen, fixed = TRUE)))
-})
-
-test_that("od_resolve_issue_id errors when issue not found", {
-  with_mocked_bindings(
-    od_resolve_project_path = function(conn = NULL) "my-project",
-    od_query_issues = function(...) list(),
-    {
-      expect_error(od_resolve_issue_id("#999", conn = list()), "#999 was not found")
-    },
-    .package = "onedevr"
+  expect_error(
+    resolve_with(
+      od_resolve_issue_id, "od_query_issues",
+      list(list(id = 1, projectId = 42), list(id = 2, projectId = 42)), 5
+    ),
+    "ambiguous"
   )
 })
 
-test_that("od_resolve_build_id falls back to bare Number query", {
-  with_mocked_bindings(
-    od_resolve_project_path = function(conn = NULL) "my-project",
-    od_query_builds = function(query, count, offset, as_tibble = NULL, conn = NULL) {
-      if (grepl("my-project#", query, fixed = TRUE)) {
-        stop("Invalid number", call. = FALSE)
-      }
-      list(list(id = 501, number = 100))
+test_that("without a project id the path is resolved to one", {
+  local_mocked_bindings(
+    od_request = function(method, endpoint, ..., conn = NULL) {
+      expect_equal(endpoint, "/projects/ids/group/proj")
+      42L
     },
-    {
-      expect_equal(od_resolve_build_id("#100", conn = list()), "501")
-    },
+    od_query_issues = function(query, ...) list(list(id = 283, projectId = 42)),
     .package = "onedevr"
   )
+  expect_equal(od_resolve_issue_id(145, conn = list(project_path = "group/proj")), "283")
 })
 
-test_that("od_resolve_build_id errors when build not found", {
-  with_mocked_bindings(
-    od_resolve_project_path = function(conn = NULL) "my-project",
-    od_query_builds = function(...) list(),
-    {
-      expect_error(od_resolve_build_id("#999", conn = list()), "build #999 was not found")
-    },
-    .package = "onedevr"
-  )
+test_that("anything but a number is rejected before a request is made", {
+  expect_error(od_resolve_issue_id('1" or "Number" is "2', conn = list()), "must look like 145")
+  expect_error(od_resolve_issue_id("other/project#5", conn = list()), "must look like 145")
 })
 
-test_that("od_resolve_pull_request_id falls back to bare Number query", {
-  with_mocked_bindings(
-    od_resolve_project_path = function(conn = NULL) "my-project",
-    od_query_pull_requests = function(query, count, offset, as_tibble = NULL, conn = NULL) {
-      if (grepl("my-project#", query, fixed = TRUE)) {
-        stop("Invalid number", call. = FALSE)
-      }
-      list(list(id = 900, number = 42))
-    },
-    {
-      expect_equal(od_resolve_pull_request_id("#42", conn = list()), "900")
+test_that("a failing query is passed on, not retried without the project", {
+  calls <- 0L
+  local_mocked_bindings(
+    od_request = function(...) list(path = "group/proj"),
+    od_query_issues = function(...) {
+      calls <<- calls + 1L
+      stop("HTTP 406", call. = FALSE)
     },
     .package = "onedevr"
   )
-})
-
-test_that("od_resolve_pull_request_id errors when PR not found", {
-  with_mocked_bindings(
-    od_resolve_project_path = function(conn = NULL) "my-project",
-    od_query_pull_requests = function(...) list(),
-    {
-      expect_error(
-        od_resolve_pull_request_id("#999", conn = list()),
-        "pull request #999 was not found"
-      )
-    },
-    .package = "onedevr"
-  )
+  expect_error(od_resolve_issue_id(5, conn = list(project_id = "42")), "HTTP 406")
+  expect_equal(calls, 1L)
 })
 
 test_that("od_resolve_project_path uses conn fields", {

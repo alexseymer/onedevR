@@ -1,3 +1,33 @@
+# onedevr (development)
+
+## New features
+
+* `od_pull_request_set_title()` and `od_pull_request_set_description()` change
+  the title and description of an existing pull request
+  (`POST /pulls/{requestId}/title` and `/description`, listed in the instance's
+  API description). They send the plain text first, as
+  `od_issue_set_title()` does, so the text is stored without literal quotes.
+
+## Bug fixes
+
+* **Functions that take an issue, build or pull request number could act on an
+  item of another project** (#61). OneDev numbers are per project, and the
+  lookup fell back to a query without a project, using the first hit. The form
+  scoped by path (`"Number" is "group/project#5"`) is rejected by the verified
+  server, so the fallback was the normal case. Numbers are now looked up only in
+  the connection project (pull requests: its target project), and every hit is
+  checked against the project id. A number that does not exist there is an
+  error. **If you changed items by number with an earlier version, check that the
+  intended ones were changed.**
+* A configured `project_id` takes precedence over `project_path` for these
+  lookups, as it already does when creating items.
+
+## Changes
+
+* `curl` is now a direct dependency (it was already installed with `httr2`). It
+  is needed for multipart attachment uploads (#66); the maintainer decided the
+  addition on 2026-12-10.
+
 # onedevr 0.7.8
 
 ## Bug fixes

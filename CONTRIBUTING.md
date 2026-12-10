@@ -83,7 +83,7 @@ is the section "Leitprinzip" in [`project_plan.md`](project_plan.md). In short:
 3. **Plain data is the interface.** Return tibbles or plain lists. Custom
    classes only for the connection and for errors (`od_http_error`).
 4. **Small is beautiful.** The dependency budget is fixed (`digest`, `httr2`,
-   `jsonlite`, `rlang`, `tibble`, `vctrs`). Anything beyond the core is
+   `jsonlite`, `rlang`, `tibble`, `vctrs`, `curl`). Anything beyond the core is
    experimental or belongs in its own package.
 5. **No captive interface.** Library code never prompts and never writes to
    stdout: data via return values, diagnostics via `message()` and conditions.

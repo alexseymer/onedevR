@@ -50,7 +50,7 @@ From `CONTRIBUTING.md` "Design principles", enforced by
   positional callers.
 - No prompts, no stdout from library code (`message()` or conditions only).
 - Plain data in and out (tibbles or lists); fixed dependency budget (`digest`,
-  `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs`).
+  `curl`, `httr2`, `jsonlite`, `rlang`, `tibble`, `vctrs`).
 
 Domain traps in this package:
 
