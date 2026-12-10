@@ -93,7 +93,8 @@ od_get_issue <- function(issue_number, conn = NULL, use_internal_id = FALSE) {
 #' Get custom fields for an issue
 #'
 #' Calls `GET /issues/{id}/fields`. Field names and allowed values are
-#' installation-specific (see `project_plan.md` sec 10).
+#' installation-specific; [od_get_issue_field_specs()] lists what a project
+#' accepts.
 #'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
@@ -120,8 +121,9 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 
 #' Create a OneDev issue
 #'
-#' Tries both common create body shapes (`projectId` scalar and
-#' `project = list(id = ...)`) via the internal request-variants helper.
+#' Posts the documented `POST /issues` body with `projectId`. Options left at
+#' `NULL` are not sent, so the server applies its defaults. All input is checked
+#' before the first request.
 #'
 #' Pass UTF-8 strings from R. On Windows, `cmd.exe` / legacy codepages may
 #' corrupt non-ASCII characters in CLI wrappers; prefer calling from R
@@ -129,9 +131,19 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 #'
 #' @param title {character} Issue title.
 #' @param description {character} Issue description (Markdown). Default: `""`.
-#' @param fields {list} Named list of custom fields (installation-specific). Default: `list()`.
+#' @param fields {list} Named list of custom fields (installation-specific, see
+#'   [od_get_issue_field_specs()]). Give a multi-value field with a single value
+#'   as `list("value")` so that it is sent as an array. Default: `list()`.
 #' @param iteration_ids {numeric|character} Optional iteration ids or names (see
-#'   [od_resolve_iteration_ids()]); sent as `iterationIds` in the create body. Default: `NULL`.
+#'   [od_resolve_iteration_ids()]); names are looked up in the project the issue
+#'   is created in. Sent as `iterationIds`. Default: `NULL`.
+#' @param project {character} Optional project path or numeric id to create the
+#'   issue in. Default: `NULL`, the connection project.
+#' @param confidential {logical} Optional; `TRUE` creates a confidential issue.
+#'   Default: `NULL`.
+#' @param own_estimated_time {numeric} Optional estimated time of this issue
+#'   only, a non-negative whole number; see
+#'   [od_issue_set_own_estimated_time()] for the unit. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
 #' @return {list} Parsed created issue. If the issue was created but fetching it
 #'   failed, a warning is raised and the result is `list(id = <internal id>)`
@@ -141,6 +153,7 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 #' @examples
 #' \dontrun{
 #' od_create_issue(title = "API test", description = "From R")
+#' od_create_issue("Rotate the key", project = "group/ops", confidential = TRUE)
 #' }
 #' @export
 od_create_issue <- function(
@@ -148,39 +161,45 @@ od_create_issue <- function(
   description = "",
   fields = list(),
   iteration_ids = NULL,
-  conn = NULL
+  conn = NULL,
+  project = NULL,
+  confidential = NULL,
+  own_estimated_time = NULL
 ) {
-  conn <- .od_conn(conn)
-  project_id <- as.integer(od_resolve_project_id(conn = conn))
-  title <- as.character(title)[1]
-  description <- as.character(description %||% "")[1]
+  title <- .od_check_text(title, "title")
+  description <- .od_check_text(description %||% "", "description", allow_empty = TRUE)
+  fields <- .od_check_fields(fields)
+  iterations <- .od_check_iterations(iteration_ids)
+  if (!is.null(project)) {
+    project <- .od_check_text(project, "project")
+  }
+  if (!is.null(confidential)) {
+    confidential <- .od_check_flag(confidential, "confidential")
+  }
+  if (!is.null(own_estimated_time)) {
+    own_estimated_time <- .od_check_whole(own_estimated_time, "own_estimated_time")
+  }
 
-  base_a <- list(
+  conn <- .od_conn(conn)
+  project_id <- as.integer(od_resolve_project_id(project = project, conn = conn))
+
+  body <- list(
     projectId = project_id,
     title = title,
     description = description
   )
-  base_b <- list(
-    project = list(id = project_id),
-    title = title,
-    description = description
-  )
-  if (length(fields) > 0) {
-    base_a$fields <- fields
-    base_b$fields <- fields
-  }
-  if (!is.null(iteration_ids) && length(iteration_ids) > 0) {
-    ids <- as.list(od_resolve_iteration_ids(iteration_ids, conn = conn))
-    base_a$iterationIds <- ids
-    base_b$iterationIds <- ids
+  body$confidential <- confidential
+  body$ownEstimatedTime <- own_estimated_time
+  body$fields <- fields
+  if (length(iterations) > 0L) {
+    body$iterationIds <- as.list(od_resolve_iteration_ids(
+      iterations,
+      project = if (!is.null(project)) as.character(project_id),
+      conn = conn
+    ))
   }
 
-  created <- .od_request_with_variants(
-    method = "POST",
-    endpoint = "/issues",
-    body_variants = list(base_a, base_b),
-    conn = conn
-  )
+  created <- od_request("POST", "/issues", body = body, conn = conn)
   # OneDev answers the create POST with the new issue's internal id, not the
   # issue object. Fetch the issue so the result has the documented shape
   # (`$number` is the UI number). The issue exists at this point: if the fetch
@@ -278,34 +297,49 @@ od_issue_set_fields <- function(issue_number, fields, conn = NULL) {
 
 #' Transition an issue to a new state
 #'
-#' Tries the known body shapes (`list(state=)`, `list(transition=)`, raw
-#' string) - see `project_plan.md` sec 10 and `tod issue change-state`.
 #' State names are installation- and board-specific (e.g. `"Closed"` vs
 #' `"Done"`); use a name that exists on the project's issue board.
 #'
-#' @param issue_number {character|numeric} UI number.
+#' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
 #' @param state {character} Target state name (e.g. `"Closed"`).
+#' @param comment {character} Optional comment on the state change (Markdown).
+#'   `NULL` or `""` sends none. Default: `NULL`.
+#' @param fields {list} Optional named list of fields to set with the
+#'   transition. Give a multi-value field with a single value as
+#'   `list("value")`. Default: `NULL`.
 #' @param conn {list} Connection list. Default: `NULL`.
-#' @return {list} Parsed API response.
+#' @return {list} Parsed API response (`NULL` for an empty reply).
 #' @endpoint POST /issues/{issueId}/state-transitions
 #' @family issues
 #' @examples
 #' \dontrun{
 #' od_issue_transition_state(145, "Closed")
+#' od_issue_transition_state(145, "Closed", comment = "Fixed in 1.2")
 #' }
 #' @export
-od_issue_transition_state <- function(issue_number, state, conn = NULL) {
+od_issue_transition_state <- function(
+  issue_number,
+  state,
+  conn = NULL,
+  comment = NULL,
+  fields = NULL
+) {
+  state <- .od_check_text(state, "state")
+  if (!is.null(comment)) {
+    comment <- .od_check_text(comment, "comment", allow_empty = TRUE)
+  }
+  fields <- .od_check_fields(fields)
+
   conn <- .od_conn(conn)
-  issue_id <- od_resolve_issue_id(issue_number, conn = conn)
-  state <- as.character(state)[1]
-  .od_request_with_variants(
+  body <- list(state = state)
+  body$fields <- fields
+  if (!is.null(comment) && nzchar(comment)) {
+    body$comment <- comment
+  }
+  od_request(
     method = "POST",
-    endpoint = paste0("/issues/", issue_id, "/state-transitions"),
-    body_variants = list(
-      list(state = state),
-      list(transition = state),
-      state
-    ),
+    endpoint = .od_ref_path(issue_number, "issue", "/state-transitions", conn = conn),
+    body = body,
     conn = conn
   )
 }
@@ -507,4 +541,378 @@ od_unlink_issue_from_pull_request <- function(
     conn = conn,
     request = od_request
   )
+}
+
+#' Make an issue confidential or public
+#'
+#' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
+#' @param confidential {logical} `TRUE` or `FALSE`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response (`NULL` for an empty reply).
+#' @endpoint POST /issues/{issueId}/confidential
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_issue_set_confidential(145, TRUE)
+#' }
+#' @export
+od_issue_set_confidential <- function(issue_number, confidential, conn = NULL) {
+  confidential <- .od_check_flag(confidential, "confidential")
+  conn <- .od_conn(conn)
+  .od_post_value(issue_number, "issue", "/confidential", confidential, conn = conn)
+}
+
+#' Set the estimated time of an issue
+#'
+#' Sets the estimate of this issue only, without linked issues. The number is
+#' sent unchanged to the REST API. Its unit is not verified against a live
+#' server: OneDev records work in minutes (`POST /issue-works`), so expect
+#' minutes, not the hours of `tod`. Check the result in the web interface.
+#'
+#' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
+#' @param own_estimated_time {numeric} Non-negative whole number.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response (`NULL` for an empty reply).
+#' @endpoint POST /issues/{issueId}/own-estimated-time
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_issue_set_own_estimated_time(145, 120)
+#' }
+#' @export
+od_issue_set_own_estimated_time <- function(issue_number, own_estimated_time, conn = NULL) {
+  own_estimated_time <- .od_check_whole(own_estimated_time, "own_estimated_time")
+  conn <- .od_conn(conn)
+  .od_post_value(issue_number, "issue", "/own-estimated-time", own_estimated_time, conn = conn)
+}
+
+#' Set the iterations of an issue
+#'
+#' Replaces all iterations of the issue; [od_add_issue_iterations()] is the
+#' older function for the same endpoint.
+#'
+#' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
+#' @param iteration_ids {numeric|character} Iteration ids or names (see
+#'   [od_resolve_iteration_ids()]); names are looked up in the project of the
+#'   issue. `integer(0)` removes the issue from all iterations.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list} Parsed API response (`NULL` for an empty reply).
+#' @endpoint POST /issues/{issueId}/iterations
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_issue_set_iterations(145, c("Version 3.0.0", "Version 3.1.0"))
+#' od_issue_set_iterations(145, integer(0))
+#' }
+#' @export
+od_issue_set_iterations <- function(issue_number, iteration_ids, conn = NULL) {
+  if (is.null(iteration_ids)) {
+    stop("`iteration_ids` is required; use `integer(0)` to remove all iterations.", call. = FALSE)
+  }
+  iterations <- .od_check_iterations(iteration_ids)
+  .od_issue_reference(issue_number)
+  conn <- .od_conn(conn)
+
+  ids <- integer(0)
+  if (length(iterations) > 0L) {
+    project <- NULL
+    if (is.character(iterations) && !all(grepl("^[0-9]+$", iterations))) {
+      ref <- .od_ref(issue_number, "issue")
+      if (!is.null(ref$path)) {
+        project <- ref$path
+      } else if (!is.null(ref$key)) {
+        project <- as.character(od_get_issue(issue_number, conn = conn)$projectId)
+      }
+    }
+    ids <- od_resolve_iteration_ids(iterations, project = project, conn = conn)
+  }
+  .od_post_value(issue_number, "issue", "/iterations", ids, conn = conn, array = TRUE)
+}
+
+#' Link two issues
+#'
+#' Adds the target issue as `link_name` of the source issue, as `tod issue link`
+#' does. The valid names come from [od_get_issue_link_names()]. Both issues may
+#' be given as `145`, `"#145"`, `"group/project#145"` or `"PROJ-145"`; the
+#' server resolves bare numbers in the connection project. The server changes
+#' data on a `GET` here, so the request never uses the response cache.
+#'
+#' @param issue_number {character|numeric} Source issue.
+#' @param link_name {character} Link name, e.g. `"Child Issue"`
+#'   (installation-specific).
+#' @param target_number {character|numeric} Target issue.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {character} Reply of the server.
+#' @endpoint GET /tod/link-issues
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_link_issues(145, "Child Issue", 146)
+#' }
+#' @export
+od_link_issues <- function(issue_number, link_name, target_number, conn = NULL) {
+  .od_change_issue_link(
+    "link-issues", issue_number, link_name, target_number,
+    method = "GET", conn = conn
+  )
+}
+
+#' Remove a link between two issues
+#'
+#' The counterpart of [od_link_issues()]. It is an error if the link does not
+#' exist.
+#'
+#' @inheritParams od_link_issues
+#' @return {character} Reply of the server.
+#' @endpoint POST /tod/unlink-issues
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_unlink_issues(145, "Child Issue", 146)
+#' }
+#' @export
+od_unlink_issues <- function(issue_number, link_name, target_number, conn = NULL) {
+  .od_change_issue_link(
+    "unlink-issues", issue_number, link_name, target_number,
+    method = "POST", conn = conn
+  )
+}
+
+#' Names of the issue links the server offers
+#'
+#' These are the values accepted as `link_name` by [od_link_issues()] and
+#' [od_unlink_issues()].
+#'
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {character} Link names. A reply that is not a plain list of names is
+#'   returned as parsed.
+#' @endpoint GET /tod/get-valid-issue-links
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_get_issue_link_names()
+#' }
+#' @export
+od_get_issue_link_names <- function(conn = NULL) {
+  reply <- .od_tod("get-valid-issue-links", conn = conn)
+  is_name <- function(x) is.character(x) && length(x) == 1L
+  if (is.null(reply)) {
+    character(0)
+  } else if (is.list(reply) && all(vapply(reply, is_name, logical(1)))) {
+    as.character(unlist(reply, use.names = FALSE))
+  } else {
+    reply
+  }
+}
+
+#' Log time spent on an issue
+#'
+#' Records work of the current user, as `tod issue log-work` does.
+#'
+#' @param issue_number {character|numeric} Issue as `145`, `"#145"`,
+#'   `"group/project#145"` or `"PROJ-145"`.
+#' @param hours {numeric} Time spent, a positive whole number of hours.
+#' @param note {character} Optional note on the work (Markdown). Default: `NULL`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {character} Reply of the server.
+#' @endpoint POST /tod/log-work
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_log_issue_work(145, 2, "Reviewed the design")
+#' }
+#' @export
+od_log_issue_work <- function(issue_number, hours, note = NULL, conn = NULL) {
+  reference <- .od_issue_reference(issue_number)
+  hours <- .od_check_whole(hours, "hours", min = 1L)
+  # The endpoint always takes a text body; without a note it is empty.
+  note <- if (is.null(note)) "" else .od_check_text(note, "note", allow_empty = TRUE)
+  conn <- .od_conn(conn)
+  .od_tod(
+    "log-work",
+    query = list(
+      currentProject = .od_current_project(conn),
+      reference = reference,
+      spentHours = as.character(hours)
+    ),
+    body = note,
+    method = "POST",
+    conn = conn
+  )
+}
+
+#' Create the branch of an issue on the server
+#'
+#' Creates the issue branch if it does not exist yet and returns its name, so
+#' calling it again is safe. Nothing changes in a local checkout.
+#'
+#' @inheritParams od_log_issue_work
+#' @return {character} Branch name.
+#' @endpoint POST /tod/ensure-issue-branch
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_ensure_issue_branch(145)
+#' }
+#' @export
+od_ensure_issue_branch <- function(issue_number, conn = NULL) {
+  reference <- .od_issue_reference(issue_number)
+  conn <- .od_conn(conn)
+  branch <- .od_coerce_string(.od_tod(
+    "ensure-issue-branch",
+    query = list(
+      currentProject = .od_current_project(conn),
+      reference = reference
+    ),
+    method = "POST",
+    conn = conn
+  ))
+  if (is.na(branch) || !nzchar(branch)) {
+    stop("OneDev returned no branch name for issue ", reference, ".", call. = FALSE)
+  }
+  branch
+}
+
+#' Issue fields a project accepts
+#'
+#' The catalogue of custom fields with their types, allowed values and whether
+#' they are required when an issue is created. This describes what can be
+#' written; [od_get_issue_fields()] returns the values of one existing issue.
+#'
+#' @param project {character} Optional project path. Default: `NULL`, the
+#'   connection project.
+#' @param as_tibble {logical} If `TRUE`, return a tibble with one row per field
+#'   and the columns `name`, `type`, `description`, `requiredOnCreate` and
+#'   `enum` (list column of allowed values). Default: `FALSE`.
+#' @param conn {list} Connection list. Default: `NULL`.
+#' @return {list|tibble} Named list with one element per field, as the server
+#'   describes it (`type`, `enum`, `description`, `requiredOnCreate`), or a
+#'   tibble.
+#' @endpoint GET /tod/get-valid-issue-fields
+#' @family issues
+#' @examples
+#' \dontrun{
+#' od_get_issue_field_specs()$Type$enum
+#' od_get_issue_field_specs("group/project", as_tibble = TRUE)
+#' }
+#' @export
+od_get_issue_field_specs <- function(project = NULL, as_tibble = FALSE, conn = NULL) {
+  if (!is.null(project)) {
+    project <- .od_check_text(project, "project")
+  }
+  as_tibble <- .od_check_flag(as_tibble, "as_tibble")
+  conn <- .od_conn(conn)
+  specs <- .od_tod(
+    "get-valid-issue-fields",
+    query = list(project = project %||% .od_current_project(conn)),
+    conn = conn
+  )
+  if (!as_tibble) {
+    return(specs %||% list())
+  }
+  .od_field_specs_tibble(specs)
+}
+
+# One row per field. Allowed values of a multi-value field may be nested below
+# `items`, as in a JSON schema.
+.od_field_specs_tibble <- function(specs) {
+  specs <- as.list(specs)
+  text <- function(x) as.character(x %||% NA_character_)[1]
+  tibble::tibble(
+    name = as.character(names(specs) %||% character(0)),
+    type = vapply(unname(specs), function(x) text(x$type), character(1)),
+    description = vapply(unname(specs), function(x) text(x$description), character(1)),
+    requiredOnCreate = vapply(
+      unname(specs),
+      function(x) as.logical(x$requiredOnCreate %||% NA)[1],
+      logical(1)
+    ),
+    enum = lapply(
+      unname(specs),
+      function(x) as.character(unlist(x$enum %||% x$items$enum, use.names = FALSE))
+    )
+  )
+}
+
+# A validated issue reference without the leading "#", as the tod operations
+# take it.
+.od_issue_reference <- function(x) {
+  if (length(x) != 1L || is.na(x)) {
+    stop("The issue reference must be a single value.", call. = FALSE)
+  }
+  text <- .od_strip_hash(x)
+  .od_ref(text, "issue")
+  text
+}
+
+# Shared by od_link_issues() and od_unlink_issues(). `link-issues` is a GET
+# that changes data.
+.od_change_issue_link <- function(operation, source, link_name, target, method, conn) {
+  source <- .od_issue_reference(source)
+  link_name <- .od_check_text(link_name, "link_name")
+  target <- .od_issue_reference(target)
+  conn <- .od_conn(conn)
+  .od_tod(
+    operation,
+    query = list(
+      currentProject = .od_current_project(conn),
+      sourceReference = source,
+      linkName = link_name,
+      targetReference = target
+    ),
+    method = method,
+    conn = conn,
+    changes_data = identical(method, "GET")
+  )
+}
+
+.od_check_flag <- function(x, name) {
+  if (!isTRUE(x) && !isFALSE(x)) {
+    stop("`", name, "` must be TRUE or FALSE.", call. = FALSE)
+  }
+  isTRUE(x)
+}
+
+.od_check_whole <- function(x, name, min = 0L) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x) || x != round(x) ||
+      x < min || x > .Machine$integer.max) {
+    stop(
+      "`", name, "` must be a single ",
+      if (min > 0L) "positive" else "non-negative", " whole number.",
+      call. = FALSE
+    )
+  }
+  as.integer(x)
+}
+
+# `NULL` when there is nothing to send.
+.od_check_fields <- function(fields) {
+  if (length(fields) == 0L) {
+    return(NULL)
+  }
+  keys <- names(fields)
+  if (!is.list(fields) || is.null(keys) || anyNA(keys) || any(!nzchar(keys))) {
+    stop("`fields` must be a named list.", call. = FALSE)
+  }
+  fields
+}
+
+# Iteration ids and names as one atomic vector, `integer(0)` for none.
+.od_check_iterations <- function(x) {
+  x <- unlist(x, use.names = FALSE)
+  if (is.factor(x)) {
+    x <- as.character(x)
+  }
+  if (length(x) == 0L) {
+    return(integer(0))
+  }
+  valid <- if (is.numeric(x)) {
+    all(is.finite(x) & x == round(x) & x > 0)
+  } else {
+    is.character(x) && !anyNA(x) && all(nzchar(trimws(x)))
+  }
+  if (!valid) {
+    stop("`iteration_ids` must be iteration ids or names.", call. = FALSE)
+  }
+  x
 }

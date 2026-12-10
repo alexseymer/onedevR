@@ -62,17 +62,13 @@ test_that("unrecognized-field errors keep the server message (comment body 400)"
   expect_error(.od_http_error(resp, msg), "HTTP 400\\]: Unrecognized field")
 })
 
-test_that("a state transition that fails on every body reports all errors (Done -> 400)", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_issue_transition_state, "od_resolve_issue_id", function(...) "283")
-  mockery::stub(od_issue_transition_state, ".od_request_with_variants", function(method, endpoint, body_variants, conn = NULL) {
-    expect_length(body_variants, 3L)
-    stop("All request body variants failed:\n1. HTTP 400 StateTransitionData", call. = FALSE)
-  })
+test_that("a rejected state transition keeps the server error (Done -> 400)", {
+  server <- local_fake_server(function(...) stop("HTTP 400 StateTransitionData", call. = FALSE))
   expect_error(
     od_issue_transition_state(252, "Done", conn = list()),
-    "All request body variants failed"
+    "HTTP 400 StateTransitionData"
   )
+  expect_length(server$calls, 1L)
 })
 
 test_that("a named iteration that does not exist lists the available ones", {
