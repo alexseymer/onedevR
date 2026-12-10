@@ -51,6 +51,16 @@ Cache, Webhooks und SSH-Keys sind als **experimentell** markiert, bis
 sie live verifiziert sind. Der CLI-Wrapper `onedevr.cmd` bleibt
 außerhalb des Pakets im Consumer-Projekt.
 
+**Ziel (ergänzt 2026-12-10): tod-Parität.** onedevr bildet den vollen
+Funktionsumfang von `tod` (offizielle OneDev-CLI,
+github.com/theonedev/tod) ab: Jeder `tod`-Befehl, der mit dem
+OneDev-Server spricht, hat eine `od_*`-Funktion oder eine dokumentierte
+Kombination mit denselben Optionen. Stand, Lücken und Reihenfolge stehen
+in `TOD-PARITY.md`; die Datei ist das Backlog für die KI-Agenten und
+wird mit jeder Änderung nachgeführt. Dazu gehören auch die lokalen
+Git-Befehle (`checkout`, `current-reference`, `build run --local`), als
+letzte Phase. `tod stack` ist ausgenommen (Entscheidung 2026-12-10).
+
 | Aspekt | Entscheidung |
 |----|----|
 | **Paketname** | `onedevr` (lowercase, R-Konvention) |

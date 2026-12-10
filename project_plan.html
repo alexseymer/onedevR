@@ -77,6 +77,7 @@
 <div class="section level2">
 <h2 id="id_1-executive-summary">1. Executive Summary<a class="anchor" aria-label="anchor" href="#id_1-executive-summary"></a></h2>
 <p><strong>Ziel (präzisiert 2026-11-12):</strong> Öffentliches Allzweck-Paket für die OneDev-REST-API. Maßstab ist nachgewiesene Funktion: Der Kern (Issues, Kommentare, Iterationen, Boards, PRs, Projekte, Verbindung) ist im täglichen Einsatz gegen eine echte Instanz; Batch, Parallel, Streaming, Cache, Webhooks und SSH-Keys sind als <strong>experimentell</strong> markiert, bis sie live verifiziert sind. Der CLI-Wrapper <code>onedevr.cmd</code> bleibt außerhalb des Pakets im Consumer-Projekt.</p>
+<p><strong>Ziel (ergänzt 2026-12-10): tod-Parität.</strong> onedevr bildet den vollen Funktionsumfang von <code>tod</code> (offizielle OneDev-CLI, github.com/theonedev/tod) ab: Jeder <code>tod</code>-Befehl, der mit dem OneDev-Server spricht, hat eine <code>od_*</code>-Funktion oder eine dokumentierte Kombination mit denselben Optionen. Stand, Lücken und Reihenfolge stehen in <code>TOD-PARITY.md</code>; die Datei ist das Backlog für die KI-Agenten und wird mit jeder Änderung nachgeführt. Dazu gehören auch die lokalen Git-Befehle (<code>checkout</code>, <code>current-reference</code>, <code>build run --local</code>), als letzte Phase. <code>tod stack</code> ist ausgenommen (Entscheidung 2026-12-10).</p>
 <table class="table"><colgroup><col width="36%"><col width="63%"></colgroup><thead><tr><th>Aspekt</th>
 <th>Entscheidung</th>
 </tr></thead><tbody><tr><td><strong>Paketname</strong></td>

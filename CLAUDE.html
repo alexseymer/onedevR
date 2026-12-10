@@ -58,6 +58,10 @@
 <p><code>onedevr</code> (display name <strong>onedevR</strong>) is an R client for the OneDev REST API: issues, iterations, boards, builds, pull requests, projects, users, packages. Public, general-purpose, <code>od_*</code> prefix, modelled on <code>gitlabr</code>. OneDev is the API target; code is hosted on GitHub (<code>alexseymer/onedevR</code>). A change is done when it meets the Definition of Done in <code>project_plan.md</code> §11: roxygen docs with example, <code>_pkgdown.yml</code> entry, at least one offline test, a <code>NEWS.md</code> entry, no new <code>R CMD check</code> warnings.</p>
 </div>
 <div class="section level2">
+<h2 id="project-goal-tod-parity">Project goal: tod parity<a class="anchor" aria-label="anchor" href="#project-goal-tod-parity"></a></h2>
+<p>onedevr covers the full functionality of <code>tod</code>, the official OneDev CLI (github.com/theonedev/tod). <code>TOD-PARITY.md</code> maps every tod command to <code>od_*</code> functions with a status and the open gaps; it is the backlog for agents. Rules: work its “Order” section phase by phase, update the matching row in the same PR that closes or narrows a gap, prefer the REST API (<code>/~api/help</code>) and use <code>/~api/tod/*</code> only where REST has no equivalent. When tod has a new release, compare it against the baseline commit in <code>TOD-PARITY.md</code> and add new rows.</p>
+</div>
+<div class="section level2">
 <h2 id="stack">Stack<a class="anchor" aria-label="anchor" href="#stack"></a></h2>
 <ul><li>R package (<code>DESCRIPTION</code>), R 4.6. Runtime deps: <code>curl</code>, <code>digest</code>, <code>httr2</code>, <code>jsonlite</code>, <code>rlang</code>, <code>tibble</code>, <code>vctrs</code> (fixed dependency budget, enforced by <code>tests/testthat/test-principles.R</code>).</li>
 <li>Dev: <code>testthat</code>, <code>mockery</code>, <code>withr</code>, <code>devtools</code>, <code>roxygen2</code>, <code>knitr</code>, <code>rmarkdown</code>, <code>pkgdown</code>.</li>

@@ -88,6 +88,24 @@ CRAN name check: `onedevr` appears **available** (no CRAN page as of
 2026-08-02). Actual CRAN submission deferred; GitHub (+ optional
 R-universe) is the distribution path for v0.1.0.
 
+## Phase 5 — tod parity (goal set 2026-12-10)
+
+Goal: `od_*` functions cover all `tod` features (except `tod stack`).
+Tracking matrix and feature list:
+[`TOD-PARITY.md`](https://alexseymer.github.io/onedevR/TOD-PARITY.md)
+(baseline tod v4.6.1); tracking issue:
+<https://github.com/alexseymer/onedevR/issues/97>
+
+Phase 5.0: resolver bug and shared helpers (F0–F6)
+
+Phase 5.1: issues (I1–I8)
+
+Phase 5.2: pull requests and code comments (P1–P10)
+
+Phase 5.3: builds and misc reads (B1–B4, M1)
+
+Phase 5.4: local Git commands (L1–L4)
+
 ## Settled questions (plan §17)
 
 1.  GitHub org — stay under `alexseymer` (no dedicated org for now).
