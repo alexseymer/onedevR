@@ -41,16 +41,23 @@
     config <- c(config, list(c(paste0("http.", host, "/.sslVerify"), "false")))
   }
 
+  c(
+    .od_git_config_env(config),
+    list(GIT_TERMINAL_PROMPT = "0", GIT_TRACE_REDACT = "1")
+  )
+}
+
+#' Git configuration as environment variables
+#'
+#' @param config List of `c(key, value)` pairs.
+#' @noRd
+.od_git_config_env <- function(config) {
   # Append to configuration the caller already passes this way
   first <- suppressWarnings(as.integer(Sys.getenv("GIT_CONFIG_COUNT", "0")))
   if (is.na(first)) {
     first <- 0L
   }
-  env <- list(
-    GIT_CONFIG_COUNT = as.character(first + length(config)),
-    GIT_TERMINAL_PROMPT = "0",
-    GIT_TRACE_REDACT = "1"
-  )
+  env <- list(GIT_CONFIG_COUNT = as.character(first + length(config)))
   for (i in seq_along(config)) {
     n <- first + i - 1L
     env[[paste0("GIT_CONFIG_KEY_", n)]] <- config[[i]][[1]]
@@ -140,10 +147,61 @@
   invisible()
 }
 
+#' Submodules named in `.gitmodules`, with those of retrieved submodules
+#'
+#' Not `git submodule foreach`, which fails on a gitlink without an entry in
+#' `.gitmodules`; `git submodule update` skips such a gitlink.
+#'
+#' @return List of `list(dir =, name =)`, `dir` being the superproject.
+#' @noRd
+.od_git_submodule_names <- function(dir) {
+  read <- function(...) {
+    .od_git(c("config", "--file", ".gitmodules", ...), dir, check = FALSE)$out
+  }
+  keys <- strsplit(
+    read("--name-only", "--get-regexp", "^submodule\\..*\\.path$"), "\r?\n"
+  )[[1]]
+  found <- list()
+  for (key in keys) {
+    name <- sub("^submodule\\.(.*)\\.path$", "\\1", key)
+    found <- c(found, list(list(dir = dir, name = name)))
+    path <- read("--get", key)
+    below <- file.path(dir, path)
+    parts <- strsplit(path, "/", fixed = TRUE)[[1]]
+    if (nzchar(path) && !any(parts %in% c(".", "..")) &&
+          file.exists(file.path(below, ".git"))) {
+      found <- c(found, .od_git_submodule_names(below))
+    }
+  }
+  found
+}
+
+#' Configuration that keeps `git submodule update` from overwriting ignored files
+#'
+#' Its plain checkout replaces them, and it has no option against that, so the
+#' default update mode is replaced by a command. A mode the user configured
+#' (`none`, `merge`, `rebase`) is kept.
+#'
+#' @noRd
+.od_git_submodule_env <- function(dir) {
+  config <- list()
+  for (submodule in .od_git_submodule_names(dir)) {
+    key <- paste0("submodule.", submodule$name, ".update")
+    mode <- .od_git(c("config", "--get", key), submodule$dir, check = FALSE)$out
+    if (mode %in% c("", "checkout")) {
+      config <- c(config, list(c(key, "!git checkout -q --detach --no-overwrite-ignore")))
+    }
+  }
+  if (length(config)) .od_git_config_env(config) else list()
+}
+
 #' Move retrieved submodules to the commits of the current checkout
 #' @noRd
 .od_git_update_submodules <- function(dir) {
-  done <- .od_git(c("submodule", "update", "--recursive"), dir, check = FALSE)
+  done <- .od_git(
+    c("submodule", "update", "--recursive"), dir,
+    env = .od_git_submodule_env(dir), check = FALSE
+  )
   if (done$status != 0L) {
     stop(
       "Retrieved submodules could not be updated (the checkout itself succeeded): ",
@@ -157,20 +215,25 @@
 #' Check out a fetched commit as a local branch that tracks the remote
 #'
 #' Creates the branch or fast-forwards it. Neither step overwrites ignored
-#' files.
+#' files. Submodules are left to `.od_git_update_submodules()`, as git's own
+#' recursion (`submodule.recurse`) would overwrite ignored files in them.
 #'
+#' @param before_submodules Function run once the branch is checked out.
 #' @noRd
-.od_checkout_fetched <- function(dir, remote, branch, commit) {
+.od_checkout_fetched <- function(dir, remote, branch, commit,
+                                 before_submodules = function() NULL) {
+  checkout <- c("checkout", "--no-overwrite-ignore", "--no-recurse-submodules")
   if (.od_git_has_branch(dir, branch)) {
-    .od_git(c("checkout", "--no-overwrite-ignore", branch, "--"), dir)
+    .od_git(c(checkout, branch, "--"), dir)
     .od_git(c("merge", "--ff-only", "--no-overwrite-ignore", commit), dir)
   } else {
-    .od_git(c("checkout", "--no-overwrite-ignore", "-b", branch, commit, "--"), dir)
+    .od_git(c(checkout, "-b", branch, commit, "--"), dir)
   }
   .od_git(c("update-ref", paste0("refs/remotes/", remote, "/", branch), commit), dir)
   # `git branch --set-upstream-to` fails in single-branch clones
   .od_git(c("config", paste0("branch.", branch, ".remote"), remote), dir)
   .od_git(c("config", paste0("branch.", branch, ".merge"), paste0("refs/heads/", branch)), dir)
+  before_submodules()
   .od_git_update_submodules(dir)
 }
 
@@ -351,13 +414,24 @@ od_checkout_pull_request <- function(pull_request_number, dir = ".", for_write =
   .od_git_require_clean(dir)
   if (use_branch) {
     .od_git_check_fast_forward(dir, branch, commit)
-    if (isTRUE(for_write) && !identical(project, source)) {
-      .od_git_switch_remote(dir, found$remote, found$url, source, conn)
+    switch_remote <- isTRUE(for_write) && !identical(project, source)
+    # Only after the checkout, so that a failed one leaves the remote alone
+    .od_checkout_fetched(dir, found$remote, branch, commit, function() {
+      if (switch_remote) {
+        .od_git_switch_remote(dir, found$remote, found$url, source, conn)
+      }
+    })
+    if (switch_remote) {
       project <- source
     }
-    .od_checkout_fetched(dir, found$remote, branch, commit)
   } else {
-    .od_git(c("checkout", "--no-overwrite-ignore", "--detach", commit, "--"), dir)
+    .od_git(
+      c(
+        "checkout", "--no-overwrite-ignore", "--no-recurse-submodules",
+        "--detach", commit, "--"
+      ),
+      dir
+    )
     .od_git_update_submodules(dir)
   }
   invisible(list(project = project, remote = found$remote, branch = branch, commit = commit))

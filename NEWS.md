@@ -75,6 +75,13 @@
 
 ## Bug fixes
 
+* `od_checkout_issue()` and `od_checkout_pull_request()` no longer overwrite
+  ignored files inside submodules, also with `submodule.recurse` set.
+* `od_checkout_pull_request(for_write = TRUE)` re-points the git remote of a
+  fork only after the branch was checked out.
+* Error messages of git operations hide a URL password that contains `@`
+  completely.
+
 * `od_approve_pull_request()` and `od_request_pull_request_changes()` posted to
   the pull request id instead of the update id, which could review another
   revision (#76).

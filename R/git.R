@@ -7,7 +7,8 @@
   for (secret in secrets[nzchar(secrets)]) {
     x <- gsub(secret, "***", x, fixed = TRUE)
   }
-  gsub("(://)[^/@[:space:]']+@", "\\1***@", x)
+  # Up to the last "@" before the path: a password may contain one
+  gsub("(://)[^/[:space:]']+@", "\\1***@", x)
 }
 
 #' Run git in a directory
