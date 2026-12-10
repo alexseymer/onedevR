@@ -78,6 +78,185 @@ od_stream_build_log <- function(
   invisible(NULL)
 }
 
+# Build statuses after which OneDev sends no more log
+.od_final_build_statuses <- c("SUCCESSFUL", "FAILED", "CANCELLED", "TIMED_OUT")
+
+#' Process the frames of a build log stream as they arrive
+#'
+#' Frames are read one by one, with their exact size, as `tod`'s
+#' `streamBuildLog` does: a blocking read of more than that would hold lines
+#' back until enough later output has arrived.
+#'
+#' @param read {function} `read(n)` blocks until `n` bytes are there and returns
+#'   them; it returns fewer only at the end of the stream.
+#' @param callback {function} Called with each log line, or `NULL`.
+#' @return {character} The final build status, or `NULL` if the stream ended
+#'   without one.
+#' @noRd
+.od_follow_build_log <- function(read, callback = NULL) {
+  repeat {
+    header <- read(4L)
+    if (length(header) < 4L) {
+      return(NULL)
+    }
+    len <- .od_read_i32be(header, 1L)
+    if (len == 0) {
+      next
+    }
+    payload <- read(abs(len))
+    if (length(payload) < abs(len)) {
+      return(NULL)
+    }
+    if (len < 0) {
+      # also sent while the build is waiting, pending or running
+      status <- rawToChar(payload)
+      if (status %in% .od_final_build_statuses) {
+        return(status)
+      }
+    } else if (!is.null(callback)) {
+      for (line in .od_parse_build_log_raw(c(header, payload))) {
+        callback(line)
+      }
+    }
+  }
+}
+
+#' Wait for a build to finish, following its log
+#'
+#' Reads `GET /streaming/build-logs/{buildId}` while the build runs, hands each
+#' log line to `callback` as it arrives and returns the final status, as
+#' `tod build run` does after queueing a build. A failed build is a result, not
+#' an error: check the returned status.
+#'
+#' Interrupting the wait, or reaching `timeout`, does not stop the build; use
+#' [od_cancel_job()] for that.
+#'
+#' **Experimental:** not verified against a live server.
+#'
+#' @param build {list|character|numeric} The build: the result of [od_run_job_local()] (or any build
+#'   record with an `id`), or a UI build number (`100` or `"#100"`). For the
+#'   internal id that [od_run_job()] returns, set `use_internal_id = TRUE`.
+#' @param callback {function} Called as `callback(line)` for each log line, for
+#'   example `message`. An error in it ends the wait. Default: `NULL` (the log
+#'   is discarded).
+#' @param timeout {numeric} Seconds to wait in total; `Inf` for no limit.
+#'   Default: `3600`.
+#' @param use_internal_id {logical} If `TRUE`, treat a number given as `build`
+#'   as the internal REST id. Default: `FALSE`.
+#' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
+#' @return {character} The final status: `"SUCCESSFUL"`, `"FAILED"`,
+#'   `"CANCELLED"` or `"TIMED_OUT"` (the build's own time limit). Reaching
+#'   `timeout` is an error of class `od_timeout_error`, and a log that ends
+#'   without a final status one of class `od_stream_error`.
+#' @endpoint GET /streaming/build-logs/{buildId}
+#' @family streaming
+#' @examples
+#' \dontrun{
+#' id <- od_run_job("CI", branch = "main")
+#' status <- od_wait_for_build(id, callback = message, use_internal_id = TRUE)
+#'
+#' status <- od_wait_for_build(od_run_job_local("CI"), callback = message)
+#' stopifnot(status == "SUCCESSFUL")
+#' }
+#' @export
+od_wait_for_build <- function(
+  build,
+  callback = NULL,
+  timeout = 3600,
+  use_internal_id = FALSE,
+  conn = NULL
+) {
+  if (!is.null(callback) && !is.function(callback)) {
+    stop("`callback` must be a function or NULL.", call. = FALSE)
+  }
+  if (!is.numeric(timeout) || length(timeout) != 1L || is.na(timeout) || timeout < 0.001) {
+    stop("`timeout` must be a positive number of seconds.", call. = FALSE)
+  }
+  conn <- .od_conn(conn)
+  build_id <- if (is.list(build)) {
+    if (length(build$id) != 1L) {
+      stop("`build` must be a single build with an `id`, or a build number.", call. = FALSE)
+    }
+    .od_check_id(build$id, "build$id")
+  } else {
+    .od_resolve_entity_id(
+      build,
+      od_resolve_build_id,
+      use_internal_id = use_internal_id,
+      conn = conn
+    )
+  }
+
+  url <- .od_resolve_api_url(paste0("/streaming/build-logs/", build_id), conn)
+  req <- .od_prepare_request("GET", url, conn, accept = "*/*")
+  # replaces the 30 seconds of .od_prepare_request(); 0 is no limit
+  req <- httr2::req_options(
+    req,
+    timeout_ms = if (is.finite(timeout)) ceiling(timeout * 1000) else 0,
+    # a build may be silent for a long time
+    low_speed_limit = 0, low_speed_time = 0
+  )
+
+  started <- proc.time()[["elapsed"]]
+  # a read that fails after `timeout` seconds is the timeout
+  within_timeout <- function(expr) {
+    tryCatch(expr, error = function(e) {
+      if (proc.time()[["elapsed"]] - started < timeout - 0.1) {
+        stop(e)
+      }
+      rlang::abort(
+        paste0(
+          "Build (id ", build_id, ") did not finish within ", timeout,
+          " seconds; it is still running."
+        ),
+        class = "od_timeout_error",
+        call = NULL
+      )
+    })
+  }
+
+  response <- within_timeout(httr2::req_perform_connection(req))
+  on.exit(close(response), add = TRUE)
+  read <- function(n) {
+    bytes <- raw()
+    while (length(bytes) < n) {
+      chunk <- within_timeout(
+        httr2::resp_stream_raw(response, kb = (n - length(bytes)) / 1024)
+      )
+      if (!length(chunk)) {
+        break
+      }
+      bytes <- c(bytes, chunk)
+    }
+    bytes
+  }
+
+  if (httr2::resp_status(response) >= 400L) {
+    error <- httr2::response(
+      status_code = httr2::resp_status(response),
+      url = url,
+      body = read(65536L)
+    )
+    .od_http_error(error, .od_parse_response_body(error), method = "GET")
+  }
+
+  # a callback error must not be taken for a timeout, so it is not wrapped
+  status <- .od_follow_build_log(read, callback)
+  if (is.null(status)) {
+    rlang::abort(
+      paste0(
+        "The log of build (id ", build_id, ") ended without a final status;",
+        " check the build with od_get_build()."
+      ),
+      class = "od_stream_error",
+      call = NULL
+    )
+  }
+  # cached reads of this build are out of date now
+  .od_cache_drop()
+  status
+}
+
 #' Stream large query results with chunking
 #'
 #' Repeatedly calls a fetcher function (e.g., [od_query_issues()]) to retrieve

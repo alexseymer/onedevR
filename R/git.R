@@ -259,6 +259,29 @@ od_get_git_remote <- function(dir = ".", conn = NULL) {
   .od_git_infer(dir, .od_conn(conn))$remote
 }
 
+#' Get the branch of a local Git checkout
+#'
+#' The branch that `tod` uses by default for pull requests. No other `od_*`
+#' function reads the branch from a checkout implicitly, so pass the result on.
+#' A detached HEAD is an error. No server call is made.
+#'
+#' @param dir {character} Directory inside the checkout. Default: `"."`.
+#' @param conn {list} Not used, as no server call is made. Default: `NULL`.
+#' @return {character} Branch name, e.g. `"main"`.
+#' @family git
+#' @examples
+#' \dontrun{
+#' od_create_pull_request("My change", od_get_current_branch())
+#' }
+#' @export
+od_get_current_branch <- function(dir = ".", conn = NULL) {
+  branch <- .od_git_branch(dir)
+  if (!nzchar(branch)) {
+    stop("Could not detect the current branch (detached HEAD).", call. = FALSE)
+  }
+  branch
+}
+
 #' Get the issue number of the current branch
 #'
 #' Reads the number from a branch named

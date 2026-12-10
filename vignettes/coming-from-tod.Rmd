@@ -147,8 +147,8 @@ Take the ids from `od_get_pull_request_code_comments()`.
 | `tod ...` | Main flags | onedevr |
 |---|---|---|
 | `config set` | `server-url`, `access-token`, `trust-certs-file` | `od_connection(host = url, token = token, ca_file = path)`, then `od_set_connection(conn)` |
-| `config get` | | `od_get_connection()`, or `od_get_config()` for the environment variables |
-| `config path` | | none: settings come from your code or `.Renviron` |
+| `config get` | | `od_get_connection()`, or `od_get_config()` for the variables and the config file |
+| `config path` | | none: `od_get_config()` only reads `tod`'s file |
 | `get-login-name` | | `od_whoami()` |
 | | `--user` | `od_get_user(user)` |
 | `get-unix-timestamp <description>` | | `od_get_unix_timestamp(description)` |
@@ -288,14 +288,16 @@ not accept `user`, and `od_create_issue()` does not accept `own_estimated_time`.
 ## Where behaviour still differs
 
 * `od_run_job()` and `od_run_job_local()` return once the build is queued. `tod`
-  streams the log; use `od_get_build()` and `od_stream_build_log()`.
+  streams the log; pass the result to `od_wait_for_build` to follow it. Interrupting it does
+  not cancel the build.
 * `tod issue get` includes the custom fields; here call `od_get_issue_fields()`.
   `tod pr get` includes assignees and labels of a pull request; here they are
   read separately.
 * To attach files to an existing text, pass the whole text again: `""` with
   `attachments` replaces it.
-* onedevr reads `ONEDEV_HOST` and `ONEDEV_API_TOKEN`, not `tod`'s config file or
-  its `ONEDEV_SERVER_URL` and `ONEDEV_ACCESS_TOKEN`.
+* onedevr also reads `tod`'s config file and its `ONEDEV_SERVER_URL` and
+  `ONEDEV_ACCESS_TOKEN`, after `ONEDEV_HOST`. Unlike `tod`, it never combines the
+  server of one of these with the token of another (see `od_get_config()`).
 
 ## Experimental parts
 
