@@ -1,6 +1,6 @@
-# onedevr (development)
+# onedevr 0.10.0
 
-## Upgrading
+## Upgrading from 0.9.0
 
 * `own_estimated_time` in `od_create_issue()` and
   `od_issue_set_own_estimated_time()` is now in **hours**, as in `tod`. It was
