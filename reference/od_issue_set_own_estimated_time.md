@@ -1,10 +1,9 @@
 # Set the estimated time of an issue
 
-Sets the estimate of this issue only, without linked issues. The number
-is sent unchanged to the REST API. Its unit is not verified against a
-live server: OneDev records work in minutes (`POST /issue-works`), so
-expect minutes, not the hours of `tod`. Check the result in the web
-interface.
+The REST API counts in minutes (read from the source of OneDev 17.2.11),
+so hours are multiplied by 60. Issues read with
+[`od_get_issue()`](https://alexseymer.github.io/onedevR/reference/od_get_issue.md)
+report `ownEstimatedTime` in minutes.
 
 ## Usage
 
@@ -20,7 +19,8 @@ od_issue_set_own_estimated_time(issue_number, own_estimated_time, conn = NULL)
 
 - own_estimated_time:
 
-  numeric Non-negative whole number.
+  numeric Estimated time in **hours**, as in `tod`. Fractions must be
+  whole minutes: `1.5` or `0.25`.
 
 - conn:
 
@@ -73,6 +73,6 @@ Other issues:
 
 ``` r
 if (FALSE) { # \dontrun{
-od_issue_set_own_estimated_time(145, 120)
+od_issue_set_own_estimated_time(145, 1.5)
 } # }
 ```

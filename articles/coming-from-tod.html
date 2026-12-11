@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Coming from tod</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.9.0/vignettes/coming-from-tod.Rmd" class="external-link"><code>vignettes/coming-from-tod.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/vignettes/coming-from-tod.Rmd" class="external-link"><code>vignettes/coming-from-tod.Rmd</code></a></small>
       <div class="d-none name"><code>coming-from-tod.Rmd</code></div>
     </div>
 
@@ -360,10 +360,7 @@ all projects: <code>all_projects = TRUE</code>
 <tr class="odd">
 <td></td>
 <td><code>--label</code></td>
-<td>
-<code>od_pull_request_add_label(ref, label)</code>,
-<code>od_pull_request_remove_label(ref, label)</code>
-</td>
+<td><code>od_pull_request_set_labels(ref, labels)</code></td>
 </tr>
 <tr class="even">
 <td></td>
@@ -815,8 +812,8 @@ the Markdown with <code>![alt](attachment:path)</code> or
 appended. With <code>attachments</code>,
 <code><a href="../reference/od_add_issue_comment.html">od_add_issue_comment()</a></code> and
 <code><a href="../reference/od_add_pull_request_comment.html">od_add_pull_request_comment()</a></code> do not accept
-<code>user</code>, and <code><a href="../reference/od_create_issue.html">od_create_issue()</a></code> does not accept
-<code>own_estimated_time</code>.</p>
+<code>user</code>, and <code><a href="../reference/od_create_issue.html">od_create_issue()</a></code> accepts only whole
+hours for <code>own_estimated_time</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a>
@@ -837,8 +834,10 @@ names. From a fork the target is the parent project unless
 <code>target_project</code> is given.</li>
 <li>
 <code><a href="../reference/od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code> sets the complete list,
-like <code>tod pr edit --assignee</code>. Reviewers and labels are added
-and removed one at a time.</li>
+like <code>tod pr edit --assignee</code>.
+<code><a href="../reference/od_pull_request_set_labels.html">od_pull_request_set_labels()</a></code> does the same for labels, like
+<code>tod pr edit --label</code>. Reviewers are added and removed one at
+a time.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -889,10 +888,10 @@ and resolving or unresolving one.</li>
 <code><a href="../reference/od_issue_set_own_estimated_time.html">od_issue_set_own_estimated_time()</a></code> and
 <code><a href="../reference/od_log_issue_work.html">od_log_issue_work()</a></code>. Without one the server answers HTTP
 406, and these have not been verified live.</p>
-<p>Check the unit of estimates. <code>tod</code> takes hours. onedevr
-sends the number unchanged to the REST API, which probably expects
-minutes. <code><a href="../reference/od_log_issue_work.html">od_log_issue_work()</a></code> takes whole hours, as
-<code>tod</code> does.</p>
+<p>Estimates are given in hours, as in <code>tod</code>; with
+<code>attachments</code> on create only whole hours.
+<code><a href="../reference/od_log_issue_work.html">od_log_issue_work()</a></code> takes whole hours, as <code>tod</code>
+does.</p>
 </div>
 <div class="section level3">
 <h3 id="not-covered">Not covered<a class="anchor" aria-label="anchor" href="#not-covered"></a>

@@ -1,5 +1,30 @@
 # Changelog
 
+## onedevr 0.10.0
+
+### Upgrading from 0.9.0
+
+- `own_estimated_time` in
+  [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
+  and
+  [`od_issue_set_own_estimated_time()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_own_estimated_time.md)
+  is now in **hours**, as in `tod`. It was sent unchanged to the REST
+  API, which counts in minutes, so a value meant as hours was recorded
+  as minutes. Scripts that passed minutes must divide by 60
+  ([\#104](https://github.com/alexseymer/onedevR/issues/104)).
+
+### New features
+
+- New
+  [`od_pull_request_set_labels()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_labels.md)
+  replaces the labels of a pull request, as `tod pr edit --label` does
+  ([\#110](https://github.com/alexseymer/onedevR/issues/110)).
+
+### Bug fixes
+
+- Time estimates were recorded in minutes where hours were meant
+  ([\#104](https://github.com/alexseymer/onedevR/issues/104)).
+
 ## onedevr 0.9.0
 
 ### Upgrading from 0.8.0

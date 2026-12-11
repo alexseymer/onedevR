@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>tod parity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.9.0/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
     </div>
 
 <div id="tod-parity" class="section level1">
@@ -125,16 +125,16 @@
 <td><code><a href="reference/od_create_issue.html">od_create_issue()</a></code></td>
 <td>differs</td>
 <td>partly</td>
-<td>estimate: see gaps; not with <code>attachments</code>. Estimate not checked</td>
+<td>with <code>attachments</code> the estimate must be whole hours. Estimate not checked (needs a subscription)</td>
 </tr><tr><td>
 <code>edit</code> <code>--title --description --field --iteration --confidential --own-estimated-time --attach</code>
 </td>
 <td>
 <code><a href="reference/od_issue_set_title.html">od_issue_set_title()</a></code>, <code><a href="reference/od_issue_set_description.html">od_issue_set_description()</a></code>, <code><a href="reference/od_issue_set_fields.html">od_issue_set_fields()</a></code>, <code><a href="reference/od_issue_set_iterations.html">od_issue_set_iterations()</a></code>, <code><a href="reference/od_issue_set_confidential.html">od_issue_set_confidential()</a></code>, <code><a href="reference/od_issue_set_own_estimated_time.html">od_issue_set_own_estimated_time()</a></code>
 </td>
-<td>differs</td>
+<td>full</td>
 <td>partly</td>
-<td>estimate not checked; setting iterations only checked by clearing them</td>
+<td>estimate not checked (needs a subscription); setting iterations only checked by clearing them</td>
 </tr><tr><td>
 <code>change-state</code> <code>--comment --field</code>
 </td>
@@ -272,11 +272,11 @@
 <code>edit</code> <code>--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach</code>
 </td>
 <td>
-<code><a href="reference/od_pull_request_set_title.html">od_pull_request_set_title()</a></code>, <code><a href="reference/od_pull_request_set_description.html">od_pull_request_set_description()</a></code>, <code><a href="reference/od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code>, <code><a href="reference/od_pull_request_add_assignee.html">od_pull_request_add_reviewer()</a></code>, <code><a href="reference/od_pull_request_add_assignee.html">od_pull_request_remove_reviewer()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_add_label()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_remove_label()</a></code>, <code><a href="reference/od_pull_request_set_merge_strategy.html">od_pull_request_set_merge_strategy()</a></code>, <code><a href="reference/od_pull_request_set_auto_merge.html">od_pull_request_set_auto_merge()</a></code>
+<code><a href="reference/od_pull_request_set_title.html">od_pull_request_set_title()</a></code>, <code><a href="reference/od_pull_request_set_description.html">od_pull_request_set_description()</a></code>, <code><a href="reference/od_pull_request_set_assignees.html">od_pull_request_set_assignees()</a></code>, <code><a href="reference/od_pull_request_add_assignee.html">od_pull_request_add_reviewer()</a></code>, <code><a href="reference/od_pull_request_add_assignee.html">od_pull_request_remove_reviewer()</a></code>, <code><a href="reference/od_pull_request_set_labels.html">od_pull_request_set_labels()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_add_label()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_remove_label()</a></code>, <code><a href="reference/od_pull_request_set_merge_strategy.html">od_pull_request_set_merge_strategy()</a></code>, <code><a href="reference/od_pull_request_set_auto_merge.html">od_pull_request_set_auto_merge()</a></code>
 </td>
-<td>differs</td>
+<td>full</td>
 <td>partly</td>
-<td>labels are added and removed one at a time. Reviewers, labels and auto-merge not checked</td>
+<td>reviewers, a non-empty label set and auto-merge not checked</td>
 </tr><tr><td>
 <code>approve</code> <code>--summary --attach</code>
 </td>
@@ -557,12 +557,12 @@
 <th>Checked</th>
 <th>Rows</th>
 </tr></thead><tbody><tr><td>full</td>
-<td>47</td>
+<td>49</td>
 <td></td>
 <td>auto</td>
 <td>11</td>
 </tr><tr><td>differs</td>
-<td>15</td>
+<td>13</td>
 <td></td>
 <td>hand</td>
 <td>26</td>
@@ -579,11 +579,8 @@
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="open-gaps">Open gaps<a class="anchor" aria-label="anchor" href="#open-gaps"></a></h2>
-<ol style="list-style-type: decimal"><li>
-<strong>Time estimates.</strong> <a href="https://github.com/alexseymer/onedevR/issues/104" class="external-link">#104</a>. tod takes hours, with fractions. onedevr takes a whole number and sends it unchanged to the REST API, which probably counts in another unit. Needs a subscription to check.</li>
-<li>
-<strong>Labels on edit.</strong> <a href="https://github.com/alexseymer/onedevR/issues/110" class="external-link">#110</a>. Add and remove only; check whether <code>tod pr edit --label</code> replaces the set before adding a setter.</li>
-</ol><p>Closed in 0.9.0: fork target (<a href="https://github.com/alexseymer/onedevR/issues/105" class="external-link">#105</a>), reading assignees and labels (<a href="https://github.com/alexseymer/onedevR/issues/106" class="external-link">#106</a>), waiting for a build (<a href="https://github.com/alexseymer/onedevR/issues/107" class="external-link">#107</a>), appending attachments (<a href="https://github.com/alexseymer/onedevR/issues/108" class="external-link">#108</a>), current branch (<a href="https://github.com/alexseymer/onedevR/issues/109" class="external-link">#109</a>), tod configuration (<a href="https://github.com/alexseymer/onedevR/issues/111" class="external-link">#111</a>).</p>
+<p>No known differences in behaviour that are not design decisions. Estimates (<a href="https://github.com/alexseymer/onedevR/issues/104" class="external-link">#104</a>) and the label set (<a href="https://github.com/alexseymer/onedevR/issues/110" class="external-link">#110</a>) were settled from the OneDev 17.2.11 sources; see “Open checks” for what is still untested.</p>
+<p>Closed in 0.9.0: fork target (<a href="https://github.com/alexseymer/onedevR/issues/105" class="external-link">#105</a>), reading assignees and labels (<a href="https://github.com/alexseymer/onedevR/issues/106" class="external-link">#106</a>), waiting for a build (<a href="https://github.com/alexseymer/onedevR/issues/107" class="external-link">#107</a>), appending attachments (<a href="https://github.com/alexseymer/onedevR/issues/108" class="external-link">#108</a>), current branch (<a href="https://github.com/alexseymer/onedevR/issues/109" class="external-link">#109</a>), tod configuration (<a href="https://github.com/alexseymer/onedevR/issues/111" class="external-link">#111</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="open-checks">Open checks<a class="anchor" aria-label="anchor" href="#open-checks"></a></h2>

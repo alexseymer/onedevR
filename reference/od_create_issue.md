@@ -65,10 +65,9 @@ od_create_issue(
 
 - own_estimated_time:
 
-  numeric Optional estimated time of this issue only, a non-negative
-  whole number; see
-  [`od_issue_set_own_estimated_time()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_own_estimated_time.md)
-  for the unit. Default: `NULL`.
+  numeric Optional estimated time of this issue only in **hours**, as in
+  `tod`; fractions must be whole minutes (`1.5`). With `attachments`
+  only whole hours. Default: `NULL`.
 
 - attachments:
 

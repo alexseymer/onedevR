@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,9 +48,25 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.9.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="onedevr-0100">onedevr 0.10.0<a class="anchor" aria-label="anchor" href="#onedevr-0100"></a></h2>
+<div class="section level3">
+<h3 id="upgrading-from-0-10-0">Upgrading from 0.9.0<a class="anchor" aria-label="anchor" href="#upgrading-from-0-10-0"></a></h3>
+<ul><li>
+<code>own_estimated_time</code> in <code><a href="../reference/od_create_issue.html">od_create_issue()</a></code> and <code><a href="../reference/od_issue_set_own_estimated_time.html">od_issue_set_own_estimated_time()</a></code> is now in <strong>hours</strong>, as in <code>tod</code>. It was sent unchanged to the REST API, which counts in minutes, so a value meant as hours was recorded as minutes. Scripts that passed minutes must divide by 60 (<a href="https://github.com/alexseymer/onedevR/issues/104" class="external-link">#104</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-10-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-10-0"></a></h3>
+<ul><li>New <code><a href="../reference/od_pull_request_set_labels.html">od_pull_request_set_labels()</a></code> replaces the labels of a pull request, as <code>tod pr edit --label</code> does (<a href="https://github.com/alexseymer/onedevR/issues/110" class="external-link">#110</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-10-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-10-0"></a></h3>
+<ul><li>Time estimates were recorded in minutes where hours were meant (<a href="https://github.com/alexseymer/onedevR/issues/104" class="external-link">#104</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="onedevr-090">onedevr 0.9.0<a class="anchor" aria-label="anchor" href="#onedevr-090"></a></h2>
 <div class="section level3">

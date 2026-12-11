@@ -77,7 +77,7 @@ od_set_connection(conn)
 |  | `--description` | `od_pull_request_set_description(ref, text)` |
 |  | `--assignee` | `od_pull_request_set_assignees(ref, users)` |
 |  | `--add-reviewer --remove-reviewer` | `od_pull_request_add_reviewer(ref, user)`, `od_pull_request_remove_reviewer(ref, user)` |
-|  | `--label` | `od_pull_request_add_label(ref, label)`, `od_pull_request_remove_label(ref, label)` |
+|  | `--label` | `od_pull_request_set_labels(ref, labels)` |
 |  | `--merge-strategy` | `od_pull_request_set_merge_strategy(ref, merge_strategy)` |
 |  | `--auto-merge --auto-merge-commit-message` | `od_pull_request_set_auto_merge(ref, enabled = TRUE, commit_message = text)` |
 | `approve <update-id>` | `--summary` | `od_approve_pull_request(ref, summary = text, update_id = u)` |
@@ -282,7 +282,7 @@ and
 [`od_add_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_comment.md)
 do not accept `user`, and
 [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)
-does not accept `own_estimated_time`.
+accepts only whole hours for `own_estimated_time`.
 
 ### Pull requests
 
@@ -300,8 +300,10 @@ does not accept `own_estimated_time`.
   be login names. From a fork the target is the parent project unless
   `target_project` is given.
 - [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md)
-  sets the complete list, like `tod pr edit --assignee`. Reviewers and
-  labels are added and removed one at a time.
+  sets the complete list, like `tod pr edit --assignee`.
+  [`od_pull_request_set_labels()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_labels.md)
+  does the same for labels, like `tod pr edit --label`. Reviewers are
+  added and removed one at a time.
 
 ### Where behaviour still differs
 
@@ -346,8 +348,8 @@ and
 Without one the server answers HTTP 406, and these have not been
 verified live.
 
-Check the unit of estimates. `tod` takes hours. onedevr sends the number
-unchanged to the REST API, which probably expects minutes.
+Estimates are given in hours, as in `tod`; with `attachments` on create
+only whole hours.
 [`od_log_issue_work()`](https://alexseymer.github.io/onedevR/reference/od_log_issue_work.md)
 takes whole hours, as `tod` does.
 

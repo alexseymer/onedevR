@@ -41,8 +41,8 @@ OneDev server **17.2.11**.
 | `list` `--project --query --offset --count` | [`od_query_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_issues.md) | differs | auto | 100 results by default (tod: 25); applies `ONEDEV_ISSUE_STATE` when no query or state is given |
 | `get` | [`od_get_issue()`](https://alexseymer.github.io/onedevR/reference/od_get_issue.md), [`od_get_issue_fields()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_fields.md) | differs | auto | custom fields need the second call; no `link` or `reference` in the result |
 | `get-comments` | [`od_get_issue_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_comments.md) | full | auto |  |
-| `create` `--description --project --field --iteration --confidential --own-estimated-time --attach` | [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md) | differs | partly | estimate: see gaps; not with `attachments`. Estimate not checked |
-| `edit` `--title --description --field --iteration --confidential --own-estimated-time --attach` | [`od_issue_set_title()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_title.md), [`od_issue_set_description()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_description.md), [`od_issue_set_fields()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_fields.md), [`od_issue_set_iterations()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_iterations.md), [`od_issue_set_confidential()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_confidential.md), [`od_issue_set_own_estimated_time()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_own_estimated_time.md) | differs | partly | estimate not checked; setting iterations only checked by clearing them |
+| `create` `--description --project --field --iteration --confidential --own-estimated-time --attach` | [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md) | differs | partly | with `attachments` the estimate must be whole hours. Estimate not checked (needs a subscription) |
+| `edit` `--title --description --field --iteration --confidential --own-estimated-time --attach` | [`od_issue_set_title()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_title.md), [`od_issue_set_description()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_description.md), [`od_issue_set_fields()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_fields.md), [`od_issue_set_iterations()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_iterations.md), [`od_issue_set_confidential()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_confidential.md), [`od_issue_set_own_estimated_time()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_own_estimated_time.md) | full | partly | estimate not checked (needs a subscription); setting iterations only checked by clearing them |
 | `change-state` `--comment --field` | [`od_issue_transition_state()`](https://alexseymer.github.io/onedevR/reference/od_issue_transition_state.md) | full | partly | state change `auto`, comment `hand`, fields not checked |
 | `link, unlink` | [`od_link_issues()`](https://alexseymer.github.io/onedevR/reference/od_link_issues.md), [`od_unlink_issues()`](https://alexseymer.github.io/onedevR/reference/od_unlink_issues.md) | full | hand |  |
 | `get-valid-links` | [`od_get_issue_link_names()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_link_names.md) | full | hand |  |
@@ -68,7 +68,7 @@ OneDev server **17.2.11**.
 | `create` `--source-branch --target-branch --source-project --target-project --description --assignee --reviewer --label --merge-strategy --attach` | [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md) | differs | partly | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md). Fork target, reviewers, labels and attachments not checked |
 | `get-title-and-description-requirement` | [`od_get_pull_request_description_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md) | differs | hand | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md) |
 | `get-commit-message-requirement` | [`od_get_pull_request_commit_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md) | differs | no | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md) |
-| `edit` `--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach` | [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md), [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md), [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md), [`od_pull_request_add_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md), [`od_pull_request_remove_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md), [`od_pull_request_add_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md), [`od_pull_request_remove_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md), [`od_pull_request_set_merge_strategy()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.md), [`od_pull_request_set_auto_merge()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_auto_merge.md) | differs | partly | labels are added and removed one at a time. Reviewers, labels and auto-merge not checked |
+| `edit` `--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach` | [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md), [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md), [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md), [`od_pull_request_add_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md), [`od_pull_request_remove_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md), [`od_pull_request_set_labels()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_labels.md), [`od_pull_request_add_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md), [`od_pull_request_remove_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md), [`od_pull_request_set_merge_strategy()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.md), [`od_pull_request_set_auto_merge()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_auto_merge.md) | full | partly | reviewers, a non-empty label set and auto-merge not checked |
 | `approve` `--summary --attach` | [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md) | full | no | only the refusal for a non-reviewer was seen; needs a second user |
 | `request-changes` `--summary --attach` | [`od_request_pull_request_changes()`](https://alexseymer.github.io/onedevR/reference/od_request_pull_request_changes.md) | full | no | needs a second user |
 | `merge` `--commit-message` | [`od_merge_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_merge_pull_request.md) | full | no | in `scripts/smoke-exports.R`; result not rechecked |
@@ -131,22 +131,19 @@ OneDev server **17.2.11**.
 
 | Parity   | Rows |     | Checked | Rows |
 |----------|------|-----|---------|------|
-| full     | 47   |     | auto    | 11   |
-| differs  | 15   |     | hand    | 26   |
+| full     | 49   |     | auto    | 11   |
+| differs  | 13   |     | hand    | 26   |
 | partial  | 0    |     | partly  | 14   |
 | excluded | 1    |     | no      | 11   |
 
 ## Open gaps
 
-1.  **Time estimates.**
-    [\#104](https://github.com/alexseymer/onedevR/issues/104). tod takes
-    hours, with fractions. onedevr takes a whole number and sends it
-    unchanged to the REST API, which probably counts in another unit.
-    Needs a subscription to check.
-2.  **Labels on edit.**
-    [\#110](https://github.com/alexseymer/onedevR/issues/110). Add and
-    remove only; check whether `tod pr edit --label` replaces the set
-    before adding a setter.
+No known differences in behaviour that are not design decisions.
+Estimates ([\#104](https://github.com/alexseymer/onedevR/issues/104))
+and the label set
+([\#110](https://github.com/alexseymer/onedevR/issues/110)) were settled
+from the OneDev 17.2.11 sources; see “Open checks” for what is still
+untested.
 
 Closed in 0.9.0: fork target
 ([\#105](https://github.com/alexseymer/onedevR/issues/105)), reading

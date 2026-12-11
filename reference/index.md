@@ -169,6 +169,8 @@ comments are experimental and not verified live.
   : Enable or disable auto-merge of a pull request
 - [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md)
   : Set a pull request description
+- [`od_pull_request_set_labels()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_labels.md)
+  : Set the labels of a pull request
 - [`od_pull_request_set_merge_strategy()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.md)
   : Set the merge strategy of a pull request
 - [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md)

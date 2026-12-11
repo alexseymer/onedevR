@@ -1,6 +1,6 @@
 # onedevr — Plan für ein R-Paket (OneDev REST API Client)
 
-**Stand:** 2026-12-10 (Paketversion 0.9.0)  
+**Stand:** 2026-12-11 (Paketversion 0.10.0)  
 **Status:** Phasen 0–4 abgeschlossen, Paket auf GitHub veröffentlicht.
 Dieses Dokument ist die **Spezifikation** (Ziel, Konventionen, bekannte
 API-Quirks). **Maßgeblich für den Ist-Stand sind** `R/*.R`, `NAMESPACE`,
@@ -233,6 +233,7 @@ gemeint ist — nicht die Laufzeitabhängigkeit.
 | 0.7.8 | Artifact-Root-Listing (`children`); Seed-/Smoke-Skripte und Skill für Live-Export-Coverage; Doku zu [`od_query_issues()`](https://alexseymer.github.io/onedevR/reference/od_query_issues.md)-Scope |
 | 0.8.0 | tod-Funktionsumfang (ohne `tod stack`); Nummern nur im Projekt der Verbindung; gehärteter URL-Aufbau, maskierte Zugangsdaten, https als Vorgabe |
 | 0.9.0 | PR aus Fork zielt auf das Elternprojekt; Assignees/Labels lesen; auf Builds warten; Anhänge ergänzen statt ersetzen; aktueller Branch; tod-Konfiguration |
+| 0.10.0 | Zeitschätzung in Stunden (an die API in Minuten); PR-Labels als Satz setzen |
 
 Zusätzlich vorhanden: Batch-Operationen, Parallel/Concurrent-Helfer,
 Streaming (Build-Logs, Query-Resultate) und optionaler Response-Cache

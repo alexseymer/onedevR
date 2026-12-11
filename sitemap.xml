@@ -143,6 +143,7 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_auto_merge.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_labels.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_query_board_issues.html</loc></url>
