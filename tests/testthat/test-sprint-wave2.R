@@ -315,7 +315,7 @@ test_that("create issue with attachments sends names, fields and options", {
     iterations = list("v1", "v2"), confidential = TRUE
   ))
   expect_error(
-    od_create_issue("T", conn = wave2_conn(), own_estimated_time = 1, attachments = file),
+    od_create_issue("T", conn = wave2_conn(), own_estimated_time = 1.5, attachments = file),
     "own_estimated_time"
   )
   expect_error(

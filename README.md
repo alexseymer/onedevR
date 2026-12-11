@@ -39,7 +39,9 @@ If your constraint is "I have R, I have Git, I need OneDev", `onedevr` is for yo
 
 ## Status
 
-**v0.9.0** — current release. 0.9.0 targets the parent project for pull requests
+**v0.10.0** — current release. 0.10.0 takes time estimates in hours, as `tod`
+does (they were recorded as minutes before), and sets pull request labels.
+0.9.0 targets the parent project for pull requests
 from a fork (as `tod` does), reads assignees and labels, waits for builds
 (experimental), appends attachments on edit and reads `tod`'s configuration. Covers the features of the OneDev CLI `tod` except
 `tod stack`: issues, pull requests and code comments, builds, attachments and

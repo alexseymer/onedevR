@@ -153,8 +153,8 @@ od_get_issue_fields <- function(issue_number, conn = NULL, use_internal_id = FAL
 #' @param confidential {logical} Optional; `TRUE` creates a confidential issue.
 #'   Default: `NULL`.
 #' @param own_estimated_time {numeric} Optional estimated time of this issue
-#'   only, a non-negative whole number; see
-#'   [od_issue_set_own_estimated_time()] for the unit. Default: `NULL`.
+#'   only in **hours**, as in `tod`; fractions must be whole minutes (`1.5`).
+#'   With `attachments` only whole hours. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
 #' @param attachments {character} Paths of local files to upload. Place a file with
 #'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
@@ -195,21 +195,24 @@ od_create_issue <- function(
   if (!is.null(confidential)) {
     confidential <- .od_check_flag(confidential, "confidential")
   }
+  minutes <- NULL
   if (!is.null(own_estimated_time)) {
-    own_estimated_time <- .od_check_whole(own_estimated_time, "own_estimated_time")
+    minutes <- .od_estimate_minutes(own_estimated_time)
   }
 
   if (length(files)) {
     # tod takes hours, the REST API (probably) minutes: do not guess.
-    if (!is.null(own_estimated_time)) {
+    # the tod operation takes whole hours only
+    if (!is.null(minutes) && minutes %% 60L != 0L) {
       stop(
-        "`own_estimated_time` cannot be used together with `attachments`;",
+        "With `attachments`, `own_estimated_time` must be whole hours;",
         " set it afterwards with od_issue_set_own_estimated_time().",
         call. = FALSE
       )
     }
     return(.od_create_issue_with_attachments(
-      title, description, fields, iterations, project, confidential, files, .od_conn(conn)
+      title, description, fields, iterations, project, confidential,
+      if (!is.null(minutes)) minutes %/% 60L, files, .od_conn(conn)
     ))
   }
 
@@ -222,7 +225,7 @@ od_create_issue <- function(
     description = description
   )
   body$confidential <- confidential
-  body$ownEstimatedTime <- own_estimated_time
+  body$ownEstimatedTime <- minutes
   body$fields <- fields
   if (length(iterations) > 0L) {
     body$iterationIds <- as.list(od_resolve_iteration_ids(
@@ -259,7 +262,7 @@ od_create_issue <- function(
 #' Create an issue with attachments through `/~api/tod/create-issue`
 #' @noRd
 .od_create_issue_with_attachments <- function(title, description, fields, iterations,
-                                              project, confidential, files, conn) {
+                                              project, confidential, hours, files, conn) {
   reserved <- c("title", "description", "iterations", "ownEstimatedTime", "confidential")
   clash <- intersect(names(fields), reserved)
   if (length(clash)) {
@@ -287,6 +290,7 @@ od_create_issue <- function(
     data$iterations <- as.list(.od_iteration_names(iterations, project, conn))
   }
   data$confidential <- confidential
+  data$ownEstimatedTime <- hours
 
   created <- .od_markdown_post(
     "create-issue", query = query, content_or_data = data,
@@ -701,29 +705,29 @@ od_issue_set_confidential <- function(issue_number, confidential, conn = NULL) {
 
 #' Set the estimated time of an issue
 #'
-#' Sets the estimate of this issue only, without linked issues. The number is
-#' sent unchanged to the REST API. Its unit is not verified against a live
-#' server: OneDev records work in minutes (`POST /issue-works`), so expect
-#' minutes, not the hours of `tod`. Check the result in the web interface.
+#' The REST API counts in minutes (read from the source of OneDev 17.2.11), so
+#' hours are multiplied by 60. Issues read with [od_get_issue()] report
+#' `ownEstimatedTime` in minutes.
 #'
 #' Time tracking needs a OneDev subscription; without one the server answers
 #' HTTP 406 (so this part is not verified live).
 #'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
-#' @param own_estimated_time {numeric} Non-negative whole number.
+#' @param own_estimated_time {numeric} Estimated time in **hours**, as in `tod`.
+#'   Fractions must be whole minutes: `1.5` or `0.25`.
 #' @param conn {list} Connection list. Default: `NULL`.
 #' @return {list} Parsed API response (`NULL` for an empty reply).
 #' @endpoint POST /issues/{issueId}/own-estimated-time
 #' @family issues
 #' @examples
 #' \dontrun{
-#' od_issue_set_own_estimated_time(145, 120)
+#' od_issue_set_own_estimated_time(145, 1.5)
 #' }
 #' @export
 od_issue_set_own_estimated_time <- function(issue_number, own_estimated_time, conn = NULL) {
-  own_estimated_time <- .od_check_whole(own_estimated_time, "own_estimated_time")
+  minutes <- .od_estimate_minutes(own_estimated_time)
   conn <- .od_conn(conn)
-  .od_post_value(issue_number, "issue", "/own-estimated-time", own_estimated_time, conn = conn)
+  .od_post_value(issue_number, "issue", "/own-estimated-time", minutes, conn = conn)
 }
 
 #' Set the iterations of an issue
@@ -1058,4 +1062,18 @@ od_get_issue_field_specs <- function(project = NULL, as_tibble = FALSE, conn = N
     stop("`iteration_ids` must be iteration ids or names.", call. = FALSE)
   }
   x
+}
+
+# tod takes estimates in hours; the REST API stores minutes.
+.od_estimate_minutes <- function(hours) {
+  minutes <- if (is.numeric(hours) && length(hours) == 1L) hours * 60 else NA_real_
+  if (is.na(minutes) || !is.finite(minutes) || minutes < 0 ||
+        abs(minutes - round(minutes)) > 1e-6 || minutes > .Machine$integer.max) {
+    stop(
+      "`own_estimated_time` must be a number of hours (0 or more) that is a ",
+      "whole number of minutes.",
+      call. = FALSE
+    )
+  }
+  as.integer(round(minutes))
 }
