@@ -176,12 +176,11 @@ test_that("od_get_issue_comments and od_add_issue_comment", {
     "hi"
   )
   mockery::stub(od_add_issue_comment, "od_resolve_issue_id", function(...) "283")
-  mockery::stub(od_add_issue_comment, "od_get_me", function(conn = NULL) stop("HTTP 403"))
-  mockery::stub(od_add_issue_comment, "od_whoami", function(conn = NULL) stop("no identity"))
+  mockery::stub(od_add_issue_comment, "od_get_me", function(conn = NULL) list(id = 42))
   mockery::stub(od_add_issue_comment, "od_request", function(method, endpoint, body = NULL, ...) {
     expect_equal(method, "POST")
     expect_equal(endpoint, "/issue-comments")
-    expect_named(body, c("issueId", "content"))
+    expect_named(body, c("issueId", "content", "userId"))
     expect_equal(body$issueId, 283L)
     expect_equal(body$content, "note")
     list(id = 9)
@@ -198,8 +197,13 @@ test_that("od_get_issue_comments and od_add_issue_comment", {
                            resolve = function(user, ...) if (user == "alex") "42" else "7") {
   env <- new.env(parent = emptyenv())
   env$sent <- NULL
+  env$tod <- NULL
   env$lookups <- 0L
   f <- od_add_issue_comment
+  mockery::stub(f, ".od_comment_with_attachments", function(operation, x, label, content, user, files, conn) {
+    env$tod <- list(operation = operation, x = x, content = content, user = user, files = files)
+    list(id = 10)
+  })
   mockery::stub(f, "od_resolve_issue_id", function(...) "283")
   mockery::stub(f, "od_get_me", function(...) {
     env$lookups <- env$lookups + 1L
@@ -261,25 +265,32 @@ test_that("od_add_issue_comment takes conn as the third positional argument", {
   expect_equal(env$sent$userId, 42L)
 })
 
-test_that("od_add_issue_comment sends no userId when the current user is unknown", {
+test_that("od_add_issue_comment posts through tod when the current user is unknown", {
   skip_if_not_installed("mockery")
+  # The REST call without userId fails with HTTP 500 (verified live), so it is
+  # not sent; tod takes the author from the token.
   env <- .comment_stubs(
     get_me = function(conn = NULL) stop("HTTP 403"),
     whoami = function(conn = NULL) stop("no identity")
   )
-  env$f(145, "note", conn = list())
-  expect_null(env$sent$userId)
-  expect_equal(env$sent$issueId, 283L)
+  expect_equal(env$f(145, "note", conn = list())$id, 10)
+  expect_null(env$sent)
+  expect_equal(env$tod$operation, "add-issue-comment")
+  expect_equal(env$tod$x, 145)
+  expect_equal(env$tod$content, "note")
+  expect_null(env$tod$user)
+  expect_length(env$tod$files, 0L)
 })
 
-test_that("od_add_issue_comment sends no userId when the default author cannot be resolved", {
+test_that("od_add_issue_comment posts through tod when the default author cannot be resolved", {
   skip_if_not_installed("mockery")
   env <- .comment_stubs(
     get_me = function(conn = NULL) stop("HTTP 403"),
     resolve = function(user, ...) stop("HTTP 403 on /users/ids")
   )
   env$f(145, "note", conn = list())
-  expect_null(env$sent$userId)
+  expect_null(env$sent)
+  expect_equal(env$tod$operation, "add-issue-comment")
 })
 
 test_that("od_add_issue_comment fails for an explicit user that cannot be resolved", {
