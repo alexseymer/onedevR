@@ -22,8 +22,8 @@ od_add_issue_comment(
 \item{user}{{character|numeric} Optional author: login name or numeric user
 id, sent as \code{userId}. Default: \code{NULL}, which uses the current user (id from
 \code{GET /users/me}, else the login name from \code{\link[=od_whoami]{od_whoami()}}). If the current
-user cannot be determined, no \code{userId} is sent. A \code{user} that is given but
-cannot be resolved is an error.}
+user cannot be determined, the tod operation is used (see Details). A
+\code{user} that is given but cannot be resolved is an error.}
 
 \item{attachments}{{character} Paths of local files to upload. Place a file with
 \verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
@@ -44,8 +44,10 @@ The documented request body (OneDev REST API help,
 comment. By default it is not sent and the server uses the authenticated
 user. A request without \code{userId} returned HTTP 500 on a live instance, so by
 default the current user from \code{\link[=od_whoami]{od_whoami()}} is sent. If the current user
-cannot be determined (for example a token without an identity), no
-\code{userId} is sent. Pass \code{user} to name the author explicitly.
+cannot be determined (for example a token that may not call
+\code{GET /users/me} and no \code{ONEDEV_USERNAME}), the comment is posted through
+\verb{/~api/tod/add-issue-comment} instead, where the server takes the author
+from the token. Pass \code{user} to name the author explicitly.
 
 Before retrying after an error, check with \code{\link[=od_get_issue_comments]{od_get_issue_comments()}} whether
 the comment was created anyway, to avoid duplicates.

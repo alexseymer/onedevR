@@ -553,7 +553,10 @@ od_create_pull_request <- function(
 #'
 #' Posts to `POST /pull-request-comments` with `requestId`, `content` and
 #' `userId`. Without an author OneDev answers HTTP 500 (verified live, as for
-#' issue comments), so the current user is sent by default.
+#' issue comments), so the current user is sent by default. If the current
+#' user cannot be determined, the comment is posted through
+#' `/~api/tod/add-pull-request-comment`, where the server takes the author
+#' from the token.
 #'
 #' With `attachments` the request goes to `/~api/tod/*` instead of the REST
 #' API: `user` is then an error, `content` may be `""`, and the reply may have
@@ -564,8 +567,8 @@ od_create_pull_request <- function(
 #' @param conn {list} Connection list. Default: `NULL`.
 #' @param user {character|numeric} Optional author: login name or numeric user
 #'   id, sent as `userId`. Default: `NULL`, which uses the current user. If the
-#'   current user cannot be determined, no `userId` is sent. A `user` that is
-#'   given but cannot be resolved is an error.
+#'   current user cannot be determined, the tod operation is used (see
+#'   Details). A `user` that is given but cannot be resolved is an error.
 #' @param attachments {character} Paths of local files to upload. Place a file with
 #'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
 #'   exactly as given here; files that are not referenced are appended. Default:
@@ -590,15 +593,21 @@ od_add_pull_request_comment <- function(pull_request_number, content, conn = NUL
     ))
   }
   conn <- .od_conn(conn)
+  # Without userId the REST call fails with HTTP 500; tod takes the author
+  # from the token.
+  user_id <- .od_comment_user_id(user, conn, get_me = od_get_me, whoami = od_whoami, resolve = od_resolve_user_id)
+  if (is.null(user_id) || !nzchar(as.character(user_id)[1])) {
+    return(.od_comment_with_attachments(
+      "add-pull-request-comment", pull_request_number, "pull request",
+      content, NULL, character(), conn
+    ))
+  }
   request_id <- as.integer(od_resolve_pull_request_id(pull_request_number, conn = conn))
   body <- list(
     requestId = request_id,
-    content = content
+    content = content,
+    userId = as.integer(user_id)
   )
-  user_id <- .od_comment_user_id(user, conn, get_me = od_get_me, whoami = od_whoami, resolve = od_resolve_user_id)
-  if (!is.null(user_id) && nzchar(as.character(user_id)[1])) {
-    body$userId <- as.integer(user_id)
-  }
   od_request(
     method = "POST",
     endpoint = "/pull-request-comments",

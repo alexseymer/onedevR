@@ -276,7 +276,7 @@ test_that("git is told to trust the CA file of the connection", {
 
 test_that("comment content must be a single string", {
   server <- local_fake_server()
-  local_mocked_bindings(.od_comment_user_id = function(...) NULL)
+  local_mocked_bindings(.od_comment_user_id = function(...) "1")
   for (add in list(od_add_issue_comment, od_add_pull_request_comment)) {
     for (bad in list(c("a", "b"), NA, NA_character_, NULL, character())) {
       expect_error(add(5, bad, conn = list()), "`content` must be a single string")

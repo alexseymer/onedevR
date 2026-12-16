@@ -1,3 +1,15 @@
+# onedevr (development version)
+
+## Bug fixes
+
+* `od_add_issue_comment()` and `od_add_pull_request_comment()` no longer fail
+  with HTTP 500 when the current user cannot be determined (a token that may
+  not call `GET /users/me` and no `ONEDEV_USERNAME`). The REST call was then
+  sent without `userId`, which OneDev answers with HTTP 500. Such a comment
+  now goes through the tod operation (`/~api/tod/add-issue-comment`,
+  `/~api/tod/add-pull-request-comment`), where the server takes the author
+  from the token (#114).
+
 # onedevr 0.10.0
 
 ## Upgrading from 0.9.0

@@ -512,8 +512,10 @@ od_get_issue_comments <- function(
 #' comment. By default it is not sent and the server uses the authenticated
 #' user. A request without `userId` returned HTTP 500 on a live instance, so by
 #' default the current user from [od_whoami()] is sent. If the current user
-#' cannot be determined (for example a token without an identity), no
-#' `userId` is sent. Pass `user` to name the author explicitly.
+#' cannot be determined (for example a token that may not call
+#' `GET /users/me` and no `ONEDEV_USERNAME`), the comment is posted through
+#' `/~api/tod/add-issue-comment` instead, where the server takes the author
+#' from the token. Pass `user` to name the author explicitly.
 #'
 #' Before retrying after an error, check with [od_get_issue_comments()] whether
 #' the comment was created anyway, to avoid duplicates.
@@ -528,8 +530,8 @@ od_get_issue_comments <- function(
 #' @param user {character|numeric} Optional author: login name or numeric user
 #'   id, sent as `userId`. Default: `NULL`, which uses the current user (id from
 #'   `GET /users/me`, else the login name from [od_whoami()]). If the current
-#'   user cannot be determined, no `userId` is sent. A `user` that is given but
-#'   cannot be resolved is an error.
+#'   user cannot be determined, the tod operation is used (see Details). A
+#'   `user` that is given but cannot be resolved is an error.
 #' @param attachments {character} Paths of local files to upload. Place a file with
 #'   `[label](attachment:path)` or `![alt](attachment:path)`, using the path
 #'   exactly as given here; files that are not referenced are appended. Default:
@@ -553,17 +555,21 @@ od_add_issue_comment <- function(issue_number, content, conn = NULL, user = NULL
     ))
   }
   conn <- .od_conn(conn)
+  # Without an author OneDev answers HTTP 500 (verified live), so default to
+  # the current user. If that cannot be determined, post through the tod
+  # operation, which takes the author from the token.
+  user_id <- .od_comment_user_id(user, conn, get_me = od_get_me, whoami = od_whoami, resolve = od_resolve_user_id)
+  if (is.null(user_id) || !nzchar(as.character(user_id)[1])) {
+    return(.od_comment_with_attachments(
+      "add-issue-comment", issue_number, "issue", content, NULL, character(), conn
+    ))
+  }
   issue_id <- as.integer(od_resolve_issue_id(issue_number, conn = conn))
   body <- list(
     issueId = issue_id,
-    content = content
+    content = content,
+    userId = as.integer(user_id)
   )
-  # Without an author OneDev answers HTTP 500 (verified live), so default to
-  # the current user. If that cannot be determined, send no userId.
-  user_id <- .od_comment_user_id(user, conn, get_me = od_get_me, whoami = od_whoami, resolve = od_resolve_user_id)
-  if (!is.null(user_id) && nzchar(as.character(user_id)[1])) {
-    body$userId <- as.integer(user_id)
-  }
   od_request(
     method = "POST",
     endpoint = "/issue-comments",

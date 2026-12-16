@@ -92,7 +92,12 @@ test_that("od_create_pull_request posts expected body", {
                               resolve = function(user, ...) if (user == "alex") "42" else "7") {
   env <- new.env(parent = emptyenv())
   env$sent <- NULL
+  env$tod <- NULL
   f <- od_add_pull_request_comment
+  mockery::stub(f, ".od_comment_with_attachments", function(operation, x, label, content, user, files, conn) {
+    env$tod <- list(operation = operation, x = x, content = content, user = user, files = files)
+    list(id = 4)
+  })
   mockery::stub(f, "od_resolve_pull_request_id", function(...) "900")
   mockery::stub(f, "od_get_me", function(...) get_me(...))
   mockery::stub(f, "od_whoami", function(...) whoami(...))
@@ -126,15 +131,18 @@ test_that("od_add_pull_request_comment sends an explicit user and takes conn as 
   expect_equal(env$sent$userId, 42L)
 })
 
-test_that("od_add_pull_request_comment sends no userId when the current user is unknown", {
+test_that("od_add_pull_request_comment posts through tod when the current user is unknown", {
   skip_if_not_installed("mockery")
   env <- .pr_comment_stubs(
     get_me = function(conn = NULL) stop("HTTP 403"),
     whoami = function(conn = NULL) stop("no identity")
   )
-  env$f(42, "x", conn = list())
-  expect_null(env$sent$userId)
-  expect_equal(env$sent$requestId, 900L)
+  expect_equal(env$f(42, "x", conn = list())$id, 4)
+  expect_null(env$sent)
+  expect_equal(env$tod$operation, "add-pull-request-comment")
+  expect_equal(env$tod$x, 42)
+  expect_null(env$tod$user)
+  expect_length(env$tod$files, 0L)
 })
 
 test_that("od_add_pull_request_comment rejects an invalid user and fails for an unknown explicit user", {

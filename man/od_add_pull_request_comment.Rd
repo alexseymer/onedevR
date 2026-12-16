@@ -21,8 +21,8 @@ od_add_pull_request_comment(
 
 \item{user}{{character|numeric} Optional author: login name or numeric user
 id, sent as \code{userId}. Default: \code{NULL}, which uses the current user. If the
-current user cannot be determined, no \code{userId} is sent. A \code{user} that is
-given but cannot be resolved is an error.}
+current user cannot be determined, the tod operation is used (see
+Details). A \code{user} that is given but cannot be resolved is an error.}
 
 \item{attachments}{{character} Paths of local files to upload. Place a file with
 \verb{[label](attachment:path)} or \verb{![alt](attachment:path)}, using the path
@@ -35,7 +35,10 @@ exactly as given here; files that are not referenced are appended. Default:
 \description{
 Posts to \code{POST /pull-request-comments} with \code{requestId}, \code{content} and
 \code{userId}. Without an author OneDev answers HTTP 500 (verified live, as for
-issue comments), so the current user is sent by default.
+issue comments), so the current user is sent by default. If the current
+user cannot be determined, the comment is posted through
+\verb{/~api/tod/add-pull-request-comment}, where the server takes the author
+from the token.
 }
 \details{
 With \code{attachments} the request goes to \verb{/~api/tod/*} instead of the REST
