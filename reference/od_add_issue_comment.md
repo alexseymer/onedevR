@@ -36,8 +36,9 @@ od_add_issue_comment(
   sent as `userId`. Default: `NULL`, which uses the current user (id
   from `GET /users/me`, else the login name from
   [`od_whoami()`](https://alexseymer.github.io/onedevR/reference/od_whoami.md)).
-  If the current user cannot be determined, no `userId` is sent. A
-  `user` that is given but cannot be resolved is an error.
+  If the current user cannot be determined, the tod operation is used
+  (see Details). A `user` that is given but cannot be resolved is an
+  error.
 
 - attachments:
 
@@ -59,8 +60,10 @@ authenticated user. A request without `userId` returned HTTP 500 on a
 live instance, so by default the current user from
 [`od_whoami()`](https://alexseymer.github.io/onedevR/reference/od_whoami.md)
 is sent. If the current user cannot be determined (for example a token
-without an identity), no `userId` is sent. Pass `user` to name the
-author explicitly.
+that may not call `GET /users/me` and no `ONEDEV_USERNAME`), the comment
+is posted through `/~api/tod/add-issue-comment` instead, where the
+server takes the author from the token. Pass `user` to name the author
+explicitly.
 
 Before retrying after an error, check with
 [`od_get_issue_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_issue_comments.md)

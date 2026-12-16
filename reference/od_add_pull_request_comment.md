@@ -2,7 +2,10 @@
 
 Posts to `POST /pull-request-comments` with `requestId`, `content` and
 `userId`. Without an author OneDev answers HTTP 500 (verified live, as
-for issue comments), so the current user is sent by default.
+for issue comments), so the current user is sent by default. If the
+current user cannot be determined, the comment is posted through
+`/~api/tod/add-pull-request-comment`, where the server takes the author
+from the token.
 
 ## Usage
 
@@ -34,8 +37,8 @@ od_add_pull_request_comment(
 
   character\|numeric Optional author: login name or numeric user id,
   sent as `userId`. Default: `NULL`, which uses the current user. If the
-  current user cannot be determined, no `userId` is sent. A `user` that
-  is given but cannot be resolved is an error.
+  current user cannot be determined, the tod operation is used (see
+  Details). A `user` that is given but cannot be resolved is an error.
 
 - attachments:
 
