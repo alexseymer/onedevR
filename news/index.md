@@ -1,6 +1,6 @@
 # Changelog
 
-## onedevr (development version)
+## onedevr 0.10.1
 
 ### Bug fixes
 

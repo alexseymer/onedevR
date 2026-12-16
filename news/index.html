@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,9 +52,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="onedevr-development-version">onedevr (development version)<a class="anchor" aria-label="anchor" href="#onedevr-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.10.1" id="onedevr-0101">onedevr 0.10.1<a class="anchor" aria-label="anchor" href="#onedevr-0101"></a></h2>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<h3 id="bug-fixes-0-10-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-10-1"></a></h3>
 <ul><li>
 <code><a href="../reference/od_add_issue_comment.html">od_add_issue_comment()</a></code> and <code><a href="../reference/od_add_pull_request_comment.html">od_add_pull_request_comment()</a></code> no longer fail with HTTP 500 when the current user cannot be determined (a token that may not call <code>GET /users/me</code> and no <code>ONEDEV_USERNAME</code>). The REST call was then sent without <code>userId</code>, which OneDev answers with HTTP 500. Such a comment now goes through the tod operation (<code>/~api/tod/add-issue-comment</code>, <code>/~api/tod/add-pull-request-comment</code>), where the server takes the author from the token (<a href="https://github.com/alexseymer/onedevR/issues/114" class="external-link">#114</a>).</li>
 </ul></div>

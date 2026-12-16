@@ -177,6 +177,9 @@ Six tod parity gaps closed (v0.9.0, 2026-12-10, \#105-#109, \#111)
 Estimates in hours, pull request label setter (v0.10.0, 2026-12-11,
 \#104, \#110)
 
+Comments without a known current user go through tod (v0.10.1,
+2026-12-16, \#114)
+
 Playground smoke harness (v0.7.8, 2026-12-08):
 `scripts/seed-playground.R`, `scripts/smoke-exports.R`, npm seed helper,
 and Cursor skill; artifact root listing unwraps directory `children`
