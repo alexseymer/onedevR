@@ -1,6 +1,6 @@
 # onedevr — Plan für ein R-Paket (OneDev REST API Client)
 
-**Stand:** 2026-12-11 (Paketversion 0.10.0)  
+**Stand:** 2026-12-16 (Paketversion 0.10.1)  
 **Status:** Phasen 0–4 abgeschlossen, Paket auf GitHub veröffentlicht. Dieses Dokument ist die **Spezifikation** (Ziel, Konventionen, bekannte API-Quirks). **Maßgeblich für den Ist-Stand sind** `R/*.R`, `NAMESPACE`, `DESCRIPTION`, `NEWS.md` und `ROADMAP.md`; Test- und CI-Beispiele in §13–§14 sind Entwurfsvorlagen und können abweichen.  
 **Ziel:** Eigenständiges R-Paket `onedevr` (Display-Name: **onedevR**), analog zu [gitlabr](https://thinkr-open.github.io/gitlabr/), das die OneDev-REST-API kapselt.
 
@@ -180,6 +180,7 @@ Verstöße, die gefunden und behoben wurden: Der Streaming-Fortschritt schrieb m
 | 0.8.0 | tod-Funktionsumfang (ohne `tod stack`); Nummern nur im Projekt der Verbindung; gehärteter URL-Aufbau, maskierte Zugangsdaten, https als Vorgabe |
 | 0.9.0 | PR aus Fork zielt auf das Elternprojekt; Assignees/Labels lesen; auf Builds warten; Anhänge ergänzen statt ersetzen; aktueller Branch; tod-Konfiguration |
 | 0.10.0 | Zeitschätzung in Stunden (an die API in Minuten); PR-Labels als Satz setzen |
+| 0.10.1 | Kommentare ohne bekannten Benutzer über tod statt HTTP 500 |
 
 Zusätzlich vorhanden: Batch-Operationen, Parallel/Concurrent-Helfer, Streaming (Build-Logs, Query-Resultate) und optionaler Response-Cache (`R/batch.R`, `R/concurrent.R`, `R/streaming.R`, `R/cache.R`).
 

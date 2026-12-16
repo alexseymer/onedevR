@@ -39,7 +39,9 @@ If your constraint is "I have R, I have Git, I need OneDev", `onedevr` is for yo
 
 ## Status
 
-**v0.10.0** — current release. 0.10.0 takes time estimates in hours, as `tod`
+**v0.10.1** — current release. 0.10.1 posts issue and pull request comments
+through `tod` when the current user cannot be determined (they failed with
+HTTP 500 before). 0.10.0 takes time estimates in hours, as `tod`
 does (they were recorded as minutes before), and sets pull request labels.
 0.9.0 targets the parent project for pull requests
 from a fork (as `tod` does), reads assignees and labels, waits for builds
