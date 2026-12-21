@@ -67,14 +67,14 @@ OneDev server **17.2.11**.
 | `get-patch` `--for-code-review` | [`od_get_pull_request_patch()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_patch.md) | full | hand |  |
 | `create` `--source-branch --target-branch --source-project --target-project --description --assignee --reviewer --label --merge-strategy --attach` | [`od_create_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_create_pull_request.md) | differs | partly | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md). Fork target, reviewers, labels and attachments not checked |
 | `get-title-and-description-requirement` | [`od_get_pull_request_description_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md) | differs | hand | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md) |
-| `get-commit-message-requirement` | [`od_get_pull_request_commit_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md) | differs | no | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md) |
+| `get-commit-message-requirement` | [`od_get_pull_request_commit_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_description_requirement.md) | differs | hand | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md) |
 | `edit` `--title --description --assignee --add-reviewer --remove-reviewer --label --merge-strategy --auto-merge --auto-merge-commit-message --attach` | [`od_pull_request_set_title()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_title.md), [`od_pull_request_set_description()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_description.md), [`od_pull_request_set_assignees()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_assignees.md), [`od_pull_request_add_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md), [`od_pull_request_remove_reviewer()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_assignee.md), [`od_pull_request_set_labels()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_labels.md), [`od_pull_request_add_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md), [`od_pull_request_remove_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md), [`od_pull_request_set_merge_strategy()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_merge_strategy.md), [`od_pull_request_set_auto_merge()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_set_auto_merge.md) | full | partly | reviewers, a non-empty label set and auto-merge not checked |
 | `approve` `--summary --attach` | [`od_approve_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_approve_pull_request.md) | full | no | only the refusal for a non-reviewer was seen; needs a second user |
 | `request-changes` `--summary --attach` | [`od_request_pull_request_changes()`](https://alexseymer.github.io/onedevR/reference/od_request_pull_request_changes.md) | full | no | needs a second user |
 | `merge` `--commit-message` | [`od_merge_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_merge_pull_request.md) | full | no | in `scripts/smoke-exports.R`; result not rechecked |
 | `discard` `--comment` | [`od_discard_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_discard_pull_request.md) | full | hand |  |
 | `add-comment` `--attach` | [`od_add_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_comment.md) | full | hand |  |
-| `edit-comment` `--attach` | [`od_edit_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_pull_request_comment.md) | full | no |  |
+| `edit-comment` `--attach` | [`od_edit_pull_request_comment()`](https://alexseymer.github.io/onedevR/reference/od_edit_pull_request_comment.md) | full | hand |  |
 | `add-code-comment` `--on-file --from-line --to-line --attach` | [`od_add_pull_request_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_code_comment.md) | full | hand |  |
 | `checkout` `--for-write` | [`od_checkout_pull_request()`](https://alexseymer.github.io/onedevR/reference/od_checkout_pull_request.md) | full | partly | `for_write = TRUE` not checked |
 | `current-reference` | [`od_get_current_pull_request_number()`](https://alexseymer.github.io/onedevR/reference/od_get_current_pull_request_number.md) | full | hand |  |
@@ -118,11 +118,11 @@ OneDev server **17.2.11**.
 | tod | onedevr | Parity | Checked | Notes |
 |----|----|----|----|----|
 | `config set, get, path` | [`od_connection()`](https://alexseymer.github.io/onedevR/reference/od_connection.md), [`od_get_config()`](https://alexseymer.github.io/onedevR/reference/od_get_config.md) | differs | auto | tod’s variables and config file are fallbacks and only read, never written; a token is never combined with a server from another source |
-| `get-login-name` `--user` | [`od_whoami()`](https://alexseymer.github.io/onedevR/reference/od_whoami.md), [`od_get_user()`](https://alexseymer.github.io/onedevR/reference/od_get_user.md) | full | partly | `--user` not checked |
+| `get-login-name` `--user` | [`od_whoami()`](https://alexseymer.github.io/onedevR/reference/od_whoami.md), [`od_get_user()`](https://alexseymer.github.io/onedevR/reference/od_get_user.md) | full | hand |  |
 | `get-unix-timestamp` | [`od_get_unix_timestamp()`](https://alexseymer.github.io/onedevR/reference/od_get_unix_timestamp.md) | full | hand |  |
 | `get-valid-labels` | [`od_get_valid_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_valid_labels.md) | full | partly | only an empty result seen |
 | `get-commit-message-requirement` `--branch` | [`od_get_commit_message_requirement()`](https://alexseymer.github.io/onedevR/reference/od_get_commit_message_requirement.md) | differs | hand | branch via [`od_get_current_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_current_branch.md) |
-| `download` | [`od_download()`](https://alexseymer.github.io/onedevR/reference/od_download.md) | full | no | in `scripts/smoke-exports.R`; result not rechecked |
+| `download` | [`od_download()`](https://alexseymer.github.io/onedevR/reference/od_download.md) | full | hand | an issue attachment saved and read back |
 | `remote` | [`od_get_git_remote()`](https://alexseymer.github.io/onedevR/reference/od_get_git_remote.md) | full | hand |  |
 | `version` | `packageVersion("onedevr")`, [`od_get_server_version()`](https://alexseymer.github.io/onedevR/reference/od_get_server_version.md) | full | hand |  |
 | `stack` | — | excluded | — | maintainer decision 2026-12-10 |
@@ -132,9 +132,9 @@ OneDev server **17.2.11**.
 | Parity   | Rows |     | Checked | Rows |
 |----------|------|-----|---------|------|
 | full     | 49   |     | auto    | 11   |
-| differs  | 13   |     | hand    | 26   |
-| partial  | 0    |     | partly  | 14   |
-| excluded | 1    |     | no      | 11   |
+| differs  | 13   |     | hand    | 30   |
+| partial  | 0    |     | partly  | 13   |
+| excluded | 1    |     | no      | 8    |
 
 ## Open gaps
 
@@ -164,7 +164,15 @@ configuration
   test reports, changes since success.
 - **Needs a OneDev subscription:** estimates and work log.
 - **Can be done now:** merge, cancel and run a job, `checkout` with
-  `for_write`, attachments on comment edits and replies.
+  `for_write`, attachments on code comment replies and
+  resolve/unresolve. Checked by hand on 2026-12-19: comment edits with
+  attachments, download, `get-login-name --user`, the commit message
+  requirement.
+- **Token permissions:** `add-comment` failed with a token that cannot
+  call `GET /users/me` although it was checked `hand` with an admin
+  token ([\#114](https://github.com/alexseymer/onedevR/issues/114)).
+  Checks are tracked in
+  [\#117](https://github.com/alexseymer/onedevR/issues/117).
 - **Automated live tests** for the functions that are only checked
   `hand`.
 

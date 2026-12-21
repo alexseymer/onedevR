@@ -48,7 +48,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>tod parity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.10.1/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
     </div>
 
 <div id="tod-parity" class="section level1">
@@ -265,7 +265,7 @@
 </tr><tr><td><code>get-commit-message-requirement</code></td>
 <td><code><a href="reference/od_get_pull_request_description_requirement.html">od_get_pull_request_commit_requirement()</a></code></td>
 <td>differs</td>
-<td>no</td>
+<td>hand</td>
 <td>branch via <code><a href="reference/od_get_current_branch.html">od_get_current_branch()</a></code>
 </td>
 </tr><tr><td>
@@ -317,7 +317,7 @@
 </td>
 <td><code><a href="reference/od_edit_pull_request_comment.html">od_edit_pull_request_comment()</a></code></td>
 <td>full</td>
-<td>no</td>
+<td>hand</td>
 <td></td>
 </tr><tr><td>
 <code>add-code-comment</code> <code>--on-file --from-line --to-line --attach</code>
@@ -504,9 +504,8 @@
 <code><a href="reference/od_whoami.html">od_whoami()</a></code>, <code><a href="reference/od_get_user.html">od_get_user()</a></code>
 </td>
 <td>full</td>
-<td>partly</td>
-<td>
-<code>--user</code> not checked</td>
+<td>hand</td>
+<td></td>
 </tr><tr><td><code>get-unix-timestamp</code></td>
 <td><code><a href="reference/od_get_unix_timestamp.html">od_get_unix_timestamp()</a></code></td>
 <td>full</td>
@@ -528,8 +527,8 @@
 </tr><tr><td><code>download</code></td>
 <td><code><a href="reference/od_download.html">od_download()</a></code></td>
 <td>full</td>
-<td>no</td>
-<td>in <code>scripts/smoke-exports.R</code>; result not rechecked</td>
+<td>hand</td>
+<td>an issue attachment saved and read back</td>
 </tr><tr><td><code>remote</code></td>
 <td><code><a href="reference/od_get_git_remote.html">od_get_git_remote()</a></code></td>
 <td>full</td>
@@ -565,17 +564,17 @@
 <td>13</td>
 <td></td>
 <td>hand</td>
-<td>26</td>
+<td>30</td>
 </tr><tr><td>partial</td>
 <td>0</td>
 <td></td>
 <td>partly</td>
-<td>14</td>
+<td>13</td>
 </tr><tr><td>excluded</td>
 <td>1</td>
 <td></td>
 <td>no</td>
-<td>11</td>
+<td>8</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="open-gaps">Open gaps<a class="anchor" aria-label="anchor" href="#open-gaps"></a></h2>
@@ -591,7 +590,9 @@
 <li>
 <strong>Needs a OneDev subscription:</strong> estimates and work log.</li>
 <li>
-<strong>Can be done now:</strong> merge, cancel and run a job, <code>checkout</code> with <code>for_write</code>, attachments on comment edits and replies.</li>
+<strong>Can be done now:</strong> merge, cancel and run a job, <code>checkout</code> with <code>for_write</code>, attachments on code comment replies and resolve/unresolve. Checked by hand on 2026-12-19: comment edits with attachments, download, <code>get-login-name --user</code>, the commit message requirement.</li>
+<li>
+<strong>Token permissions:</strong> <code>add-comment</code> failed with a token that cannot call <code>GET /users/me</code> although it was checked <code>hand</code> with an admin token (<a href="https://github.com/alexseymer/onedevR/issues/114" class="external-link">#114</a>). Checks are tracked in <a href="https://github.com/alexseymer/onedevR/issues/117" class="external-link">#117</a>.</li>
 <li>
 <strong>Automated live tests</strong> for the functions that are only checked <code>hand</code>.</li>
 </ul></div>
