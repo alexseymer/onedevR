@@ -1,9 +1,12 @@
-# Set iterations on an existing issue
+# Add iterations to an issue
 
-Calls `POST /issues/{id}/iterations` with the iteration ids as a JSON
-array. OneDev replaces the issue's iterations with this list. The object
-form `{iterationIds: [...]}` is rejected with HTTP 400 (verified live,
-see `project_plan.md` sec 10).
+Adds the iterations to those the issue already has; none is removed. The
+endpoint `POST /issues/{id}/iterations` itself replaces the whole list,
+so this reads `GET /issues/{id}/iterations` first and posts the union
+(the ones already there, then the new ones, without duplicates). Use
+[`od_issue_set_iterations()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_iterations.md)
+to replace the iterations. The object form `{iterationIds: [...]}` is
+rejected with HTTP 400 (verified live, see `project_plan.md` sec 10).
 
 ## Usage
 
@@ -29,6 +32,11 @@ od_add_issue_iterations(issue_number, iteration_ids, conn = NULL)
 ## Value
 
 Parsed API response.
+
+## Details
+
+Two calls are not atomic: an iteration added by someone else between the
+read and the write is lost.
 
 ## See also
 

@@ -41,7 +41,7 @@ are experimental and not verified live.
 - [`od_add_issue_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_comment.md)
   : Add a comment to an issue
 - [`od_add_issue_iterations()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_iterations.md)
-  : Set iterations on an existing issue
+  : Add iterations to an issue
 - [`od_issue_set_confidential()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_confidential.md)
   : Make an issue confidential or public
 - [`od_issue_set_description()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_description.md)

@@ -2,7 +2,7 @@
 
 Replaces all iterations of the issue;
 [`od_add_issue_iterations()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_iterations.md)
-is the older function for the same endpoint.
+keeps the ones the issue has and adds to them.
 
 ## Usage
 
