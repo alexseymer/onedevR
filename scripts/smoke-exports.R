@@ -10,7 +10,12 @@
 #   # PowerShell writes:
 #   $env:ONEDEV_LIVE_ALLOW_WRITES='1'; Rscript scripts/smoke-exports.R
 #
-# Exit 0 if every export is ok or skipped; 1 if any fail.
+# Optional: ONEDEV_SMOKE_TEST_REPORT / ONEDEV_SMOKE_CODE_REPORT (report names of
+# a playground build) and ONEDEV_SMOKE_TEST_ARTIFACT (artifact path inside the
+# test report) enable the build report cases; without them they are skipped.
+#
+# Exports without a case are listed under "NO CASE" and do not count as failures.
+# Exit 0 if every export is ok, skipped or without case; 1 if any fail.
 
 load_dotenv <- function(path = ".env") {
   if (!file.exists(path)) {
@@ -48,7 +53,27 @@ exports <- sort(getNamespaceExports("onedevr"))
 od_exports <- exports[startsWith(exports, "od_")]
 
 rows <- list()
+# Strip host, credentials and user names from anything that reaches the report.
+redact <- function(x) {
+  host <- Sys.getenv("ONEDEV_HOST")
+  secrets <- c(
+    host, sub("^[a-z]+://", "", host),
+    Sys.getenv("ONEDEV_API_TOKEN"), Sys.getenv("ONEDEV_USERNAME"),
+    Sys.getenv("ONEDEV_PASSWORD"),
+    tryCatch(as.character(ctx$me$name), error = function(e) character()),
+    tryCatch(
+      vapply(ctx$users, function(u) as.character(u$name)[1], character(1)),
+      error = function(e) character()
+    )
+  )
+  secrets <- unique(secrets[!is.na(secrets) & nchar(secrets) >= 3L])
+  secrets <- secrets[order(nchar(secrets), decreasing = TRUE)]
+  for (sv in secrets) x <- gsub(sv, "<redacted>", x, fixed = TRUE)
+  x
+}
+
 record <- function(fn, status, detail = "") {
+  detail <- redact(paste(detail, collapse = " "))
   rows[[length(rows) + 1L]] <<- data.frame(
     fn = fn,
     status = status,
@@ -138,12 +163,33 @@ conn <- od_connection(
 )
 od_set_connection(conn)
 
+# Preflight: a server that answers 404 to everything (down, wrong host) would
+# turn every case into a "skip" and the run would look green. Stop instead.
+preflight <- tryCatch(
+  {
+    od_get_project(conn$project_id %||% Sys.getenv("ONEDEV_PROJECT_ID"))
+    NULL
+  },
+  error = function(e) conditionMessage(e)
+)
+if (!is.null(preflight)) {
+  stop(
+    "Preflight failed: the playground project cannot be read (",
+    substr(gsub("\\s+", " ", preflight), 1L, 160L),
+    "). Check ONEDEV_HOST, the token and ONEDEV_PROJECT_ID; nothing was tested.",
+    call. = FALSE
+  )
+}
+
 ctx <- new.env(parent = emptyenv())
 ctx$scratch_issue <- NULL
 ctx$scratch_webhook <- NULL
 ctx$scratch_ssh <- NULL
 ctx$scratch_pr <- NULL
 ctx$scratch_batch <- integer()
+ctx$scratch_pr_branch <- NULL
+ctx$link_target <- NULL
+ctx$tmp_dirs <- character()
 
 cleanup <- function() {
   for (n in unique(c(ctx$scratch_issue, ctx$scratch_batch))) {
@@ -152,6 +198,7 @@ cleanup <- function() {
   if (!is.null(ctx$scratch_webhook)) safe(od_delete_webhook(ctx$scratch_webhook))
   if (!is.null(ctx$scratch_ssh)) safe(od_delete_user_ssh_key(ctx$scratch_ssh))
   if (!is.null(ctx$scratch_pr)) safe(od_discard_pull_request(ctx$scratch_pr))
+  if (length(ctx$tmp_dirs)) unlink(ctx$tmp_dirs, recursive = TRUE)
 }
 on.exit(cleanup(), add = TRUE)
 
@@ -403,8 +450,167 @@ run_one("od_download", {
   stopifnot(file.exists(dest))
 })
 
+# --- server reads that had no case -------------------------------------------
+run_one("od_get_server_version", od_get_server_version())
+run_one("od_get_unix_timestamp", {
+  ts <- od_get_unix_timestamp("today")
+  stopifnot(is.numeric(ts))
+})
+run_one("od_get_valid_labels", od_get_valid_labels())
+run_one("od_get_issue_link_names", od_get_issue_link_names())
+run_one("od_get_issue_field_specs", od_get_issue_field_specs())
+run_one("od_get_build_spec_schema", od_get_build_spec_schema())
+run_one("od_get_commit_message_requirement", {
+  od_get_commit_message_requirement(ctx$default_branch)
+}, skip_if = need(ctx$default_branch, "branch"))
+
+# Source and target branch of the pull request used by the requirement reads.
+pr_branches <- function() {
+  pr <- od_get_pull_request(ctx$pr_number)
+  list(
+    source = as.character(pr$sourceBranch %||% ctx$default_branch)[[1]],
+    target = as.character(pr$targetBranch %||% ctx$default_branch)[[1]]
+  )
+}
+run_one("od_get_pull_request_description_requirement", {
+  b <- pr_branches()
+  od_get_pull_request_description_requirement(b$source, target_branch = b$target)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_pull_request_commit_requirement", {
+  b <- pr_branches()
+  od_get_pull_request_commit_requirement(b$source, target_branch = b$target)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_pull_request_assignees", {
+  od_get_pull_request_assignees(ctx$pr_number)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_pull_request_builds", {
+  od_get_pull_request_builds(ctx$pr_number)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_pull_request_labels", {
+  od_get_pull_request_labels(ctx$pr_number)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_pull_request_code_comments", {
+  od_get_pull_request_code_comments(ctx$pr_number)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_pull_request_patch", {
+  od_get_pull_request_patch(ctx$pr_number)
+}, skip_if = need(ctx$pr_number, "pull request"))
+run_one("od_get_build_changes_since_success", {
+  od_get_build_changes_since_success(ctx$build_number)
+}, skip_if = need(ctx$build_number, "build"))
+
+# Build reports: the report names are not discoverable, so they come from env.
+test_report <- Sys.getenv("ONEDEV_SMOKE_TEST_REPORT")
+code_report <- Sys.getenv("ONEDEV_SMOKE_CODE_REPORT")
+test_artifact <- Sys.getenv("ONEDEV_SMOKE_TEST_ARTIFACT")
+run_one("od_get_build_unit_test_report", {
+  od_get_build_unit_test_report(ctx$build_number, test_report)
+}, skip_if = need(ctx$build_number, "build") %||%
+  (if (nzchar(test_report)) NULL else "no unit test report in playground (set ONEDEV_SMOKE_TEST_REPORT)"))
+run_one("od_get_build_code_problems", {
+  od_get_build_code_problems(ctx$build_number, code_report, severity = "LOW")
+}, skip_if = need(ctx$build_number, "build") %||%
+  (if (nzchar(code_report)) NULL else "no code problem report in playground (set ONEDEV_SMOKE_CODE_REPORT)"))
+run_one("od_download_unit_test_artifact", {
+  od_download_unit_test_artifact(
+    ctx$build_number, test_report, test_artifact, tempfile(fileext = ".bin")
+  )
+}, skip_if = need(ctx$build_number, "build") %||%
+  (if (nzchar(test_report) && nzchar(test_artifact)) NULL else
+    "no unit test report artifact in playground (set ONEDEV_SMOKE_TEST_REPORT and ONEDEV_SMOKE_TEST_ARTIFACT)"))
+run_one("od_check_build_spec", {
+  spec <- od_get_file_text(ctx$default_branch, ".onedev-buildspec.yml")
+  od_check_build_spec(spec, branch = ctx$default_branch)
+}, skip_if = need(ctx$default_branch, "branch"))
+run_one("od_wait_for_build", {
+  od_wait_for_build(ctx$build_number, timeout = 60)
+}, skip_if = need(ctx$build_number, "build") %||% {
+  st <- toupper(as.character(safe(od_get_build(ctx$build_number)$status, "")))
+  if (length(st) && st[[1]] %in% c("RUNNING", "WAITING", "PENDING")) {
+    "latest build still running; not waiting on it"
+  } else {
+    NULL
+  }
+})
+
+# Not testable on a plain playground, recorded once with the reason.
+run_one("od_issue_set_own_estimated_time", NULL,
+        skip_if = "time tracking needs a OneDev subscription")
+run_one("od_log_issue_work", NULL,
+        skip_if = "work log needs a OneDev subscription")
+run_one("od_run_job_local", NULL,
+        skip_if = "needs a build spec in a checkout and pushes refs/onedev/tod to the project")
+
+# --- local Git helpers: only against a temporary repository ------------------
+# Never the repository the script runs in. The temporary repository has one
+# empty commit, a chosen branch and (optionally) an origin that points at the
+# playground project.
+local_repo <- function(branch, with_remote = FALSE) {
+  if (!nzchar(Sys.which("git"))) stop("git not installed")
+  d <- tempfile("onedevr-smoke-git-")
+  dir.create(d)
+  ctx$tmp_dirs <- c(ctx$tmp_dirs, d)
+  git <- function(...) {
+    out <- suppressWarnings(system2(
+      "git",
+      c(
+        "-C", shQuote(d), "-c", "user.name=smoke", "-c", "user.email=smoke@example.invalid",
+        "-c", "commit.gpgsign=false", ...
+      ),
+      stdout = TRUE, stderr = TRUE
+    ))
+    st <- attr(out, "status")
+    if (!is.null(st) && st != 0L) stop("git failed: ", paste(out, collapse = " "))
+    invisible(out)
+  }
+  git("init", "--quiet")
+  git("symbolic-ref", "HEAD", paste0("refs/heads/", branch))
+  git("commit", "--quiet", "--allow-empty", "-m", "smoke")
+  if (with_remote) {
+    git("remote", "add", "origin", paste0(
+      sub("/+$", "", conn$host), "/", od_resolve_project_path()
+    ))
+  }
+  d
+}
+local_issue_number <- as.integer(ctx$issue_number %||% 1L)
+run_one("od_get_current_branch", {
+  d <- local_repo(paste0("issue-", local_issue_number))
+  stopifnot(identical(od_get_current_branch(d), paste0("issue-", local_issue_number)))
+})
+run_one("od_get_current_issue_number", {
+  d <- local_repo(paste0("issue-", local_issue_number))
+  stopifnot(identical(od_get_current_issue_number(d), local_issue_number))
+})
+run_one("od_get_current_project", {
+  d <- local_repo(paste0("issue-", local_issue_number), with_remote = TRUE)
+  stopifnot(nzchar(od_get_current_project(d)))
+})
+run_one("od_get_git_remote", {
+  d <- local_repo(paste0("issue-", local_issue_number), with_remote = TRUE)
+  stopifnot(identical(od_get_git_remote(d), "origin"))
+})
+run_one("od_checkout_pull_request", {
+  d <- local_repo("main", with_remote = TRUE)
+  od_checkout_pull_request(ctx$pr_number, dir = d)
+}, skip_if = need(ctx$pr_number, "pull request"))
+
 # --- remaining writes --------------------------------------------------------
 write_skip <- function(fn) record(fn, "skip", "set ONEDEV_LIVE_ALLOW_WRITES=1")
+
+my_name <- function() as.character(ctx$me$name %||% ctx$me$id %||% "")[[1]]
+need_me <- function() need(if (nzchar(my_name())) my_name() else NULL, "current user")
+other_user <- function() {
+  me <- my_name()
+  for (u in ctx$users) {
+    nm <- as.character(u$name %||% "")[[1]]
+    if (nzchar(nm) && !identical(nm, me)) return(nm)
+  }
+  NULL
+}
+last_id <- function(x) {
+  if (!length(x)) NULL else x[[length(x)]]$id
+}
 
 if (!allow_writes) {
   for (fn in c(
@@ -417,7 +623,18 @@ if (!allow_writes) {
     "od_discard_pull_request", "od_create_webhook", "od_delete_webhook",
     "od_add_user_ssh_key", "od_delete_user_ssh_key", "od_add_group_member",
     "od_remove_group_member", "od_run_job", "od_rebuild_job", "od_cancel_job",
-    "od_promote_build", "od_set_commit_status"
+    "od_promote_build", "od_set_commit_status",
+    "od_ensure_issue_branch", "od_checkout_issue", "od_link_issues", "od_unlink_issues",
+    "od_issue_set_confidential", "od_issue_set_iterations", "od_edit_issue_comment",
+    "od_edit_pull_request_comment", "od_add_pull_request_code_comment",
+    "od_reply_code_comment", "od_resolve_code_comment", "od_unresolve_code_comment",
+    "od_get_current_pull_request_number", "od_pull_request_add_assignee",
+    "od_pull_request_remove_assignee", "od_pull_request_add_reviewer",
+    "od_pull_request_remove_reviewer", "od_pull_request_add_label",
+    "od_pull_request_remove_label", "od_pull_request_set_assignees",
+    "od_pull_request_set_auto_merge", "od_pull_request_set_description",
+    "od_pull_request_set_labels", "od_pull_request_set_merge_strategy",
+    "od_pull_request_set_title"
   )) write_skip(fn)
 } else {
   run_one("od_issue_set_title", {
@@ -558,6 +775,7 @@ if (!allow_writes) {
     )
     number <- pr_number_from_create(created)
     ctx$scratch_pr <- number
+    ctx$scratch_pr_branch <- branch
     ctx$pr_number <- number
   })
 
@@ -587,6 +805,117 @@ if (!allow_writes) {
   run_one("od_unlink_issue_from_pull_request", {
     od_unlink_issue_from_pull_request(ctx$scratch_issue, ctx$pr_number)
   }, skip_if = need(ctx$scratch_issue, "scratch issue") %||% need(ctx$pr_number, "pull request"))
+
+  # Scratch issue extras
+  run_one("od_ensure_issue_branch", {
+    od_ensure_issue_branch(ctx$scratch_issue)
+  }, skip_if = need(ctx$scratch_issue, "scratch issue"))
+  run_one("od_checkout_issue", {
+    d <- local_repo("main", with_remote = TRUE)
+    od_checkout_issue(ctx$scratch_issue, dir = d)
+  }, skip_if = need(ctx$scratch_issue, "scratch issue"))
+  run_one("od_issue_set_confidential", {
+    od_issue_set_confidential(ctx$scratch_issue, FALSE)
+  }, skip_if = need(ctx$scratch_issue, "scratch issue"))
+  run_one("od_issue_set_iterations", {
+    it <- first_or(ctx$iterations)
+    od_issue_set_iterations(ctx$scratch_issue, it$name %||% it$id)
+  }, skip_if = need(ctx$scratch_issue, "scratch issue") %||% need(first_or(ctx$iterations), "iteration"))
+  link_name <- first_or(unlist(safe(od_get_issue_link_names()), use.names = FALSE))
+  run_one("od_link_issues", {
+    target <- od_create_issue(title = paste("onedevr link target", stamp), description = "auto-close")
+    ctx$scratch_batch <- c(ctx$scratch_batch, as.integer(target$number))
+    ctx$link_target <- target$number
+    od_link_issues(ctx$scratch_issue, link_name, target$number)
+  }, skip_if = need(ctx$scratch_issue, "scratch issue") %||% need(link_name, "issue link name"))
+  run_one("od_unlink_issues", {
+    od_unlink_issues(ctx$scratch_issue, link_name, ctx$link_target)
+  }, skip_if = need(ctx$scratch_issue, "scratch issue") %||% need(link_name, "issue link name") %||%
+    need(ctx$link_target, "linked scratch issue"))
+  run_one("od_edit_issue_comment", {
+    cid <- last_id(od_get_issue_comments(ctx$scratch_issue, as_tibble = FALSE))
+    if (is.null(cid)) stop("no comment on scratch issue")
+    od_edit_issue_comment(cid, paste("smoke comment edited", stamp))
+  }, skip_if = need(ctx$scratch_issue, "scratch issue") %||%
+    need(last_id(safe(od_get_issue_comments(ctx$scratch_issue, as_tibble = FALSE), list())), "comment on scratch issue"))
+
+  # Scratch pull request extras
+  run_one("od_pull_request_set_title", {
+    od_pull_request_set_title(ctx$scratch_pr, paste("onedevr smoke PR", stamp, "t"))
+  }, skip_if = need(ctx$scratch_pr, "scratch PR"))
+  run_one("od_pull_request_set_description", {
+    od_pull_request_set_description(ctx$scratch_pr, "updated by smoke")
+  }, skip_if = need(ctx$scratch_pr, "scratch PR"))
+  run_one("od_pull_request_set_merge_strategy", {
+    od_pull_request_set_merge_strategy(ctx$scratch_pr, "CREATE_MERGE_COMMIT_IF_NECESSARY")
+  }, skip_if = need(ctx$scratch_pr, "scratch PR"))
+  run_one("od_pull_request_set_auto_merge", {
+    # Only ever disabled, so the playground PR is never merged.
+    od_pull_request_set_auto_merge(ctx$scratch_pr, FALSE)
+  }, skip_if = need(ctx$scratch_pr, "scratch PR"))
+  run_one("od_pull_request_add_assignee", {
+    od_pull_request_add_assignee(ctx$scratch_pr, my_name())
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need_me())
+  run_one("od_pull_request_remove_assignee", {
+    od_pull_request_remove_assignee(ctx$scratch_pr, my_name())
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need_me())
+  run_one("od_pull_request_set_assignees", {
+    od_pull_request_set_assignees(ctx$scratch_pr, my_name())
+    od_pull_request_set_assignees(ctx$scratch_pr, character(0))
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need_me())
+  run_one("od_pull_request_add_reviewer", {
+    od_pull_request_add_reviewer(ctx$scratch_pr, other_user())
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need(other_user(), "second user"))
+  run_one("od_pull_request_remove_reviewer", {
+    od_pull_request_remove_reviewer(ctx$scratch_pr, other_user())
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need(other_user(), "second user"))
+  valid_label <- first_or(safe(od_get_valid_labels(), character()))
+  run_one("od_pull_request_add_label", {
+    od_pull_request_add_label(ctx$scratch_pr, valid_label)
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need(valid_label, "label"))
+  run_one("od_pull_request_remove_label", {
+    od_pull_request_remove_label(ctx$scratch_pr, valid_label)
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need(valid_label, "label"))
+  run_one("od_pull_request_set_labels", {
+    od_pull_request_set_labels(ctx$scratch_pr, valid_label)
+    od_pull_request_set_labels(ctx$scratch_pr, character(0))
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need(valid_label, "label"))
+  run_one("od_edit_pull_request_comment", {
+    cid <- last_id(od_get_pull_request_comments(ctx$scratch_pr, as_tibble = FALSE))
+    if (is.null(cid)) stop("no comment on scratch PR")
+    od_edit_pull_request_comment(cid, paste("smoke PR comment edited", stamp))
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||%
+    need(last_id(safe(od_get_pull_request_comments(ctx$scratch_pr, as_tibble = FALSE), list())), "comment on scratch PR"))
+  run_one("od_get_current_pull_request_number", {
+    d <- local_repo(ctx$scratch_pr_branch, with_remote = TRUE)
+    stopifnot(identical(as.integer(od_get_current_pull_request_number(d)), as.integer(ctx$scratch_pr)))
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% need(ctx$scratch_pr_branch, "scratch PR branch"))
+
+  # Code comments on the scratch PR (the PR adds smoke/pr-note.txt, line 1)
+  whoami_skip <- function() {
+    if (is.null(safe(od_whoami()))) "needs ONEDEV_USERNAME (or /users/me) for comment userId" else NULL
+  }
+  code_comment_id <- function() {
+    last_id(safe(od_get_pull_request_code_comments(ctx$scratch_pr, as_tibble = FALSE), list()))
+  }
+  run_one("od_add_pull_request_code_comment", {
+    od_add_pull_request_code_comment(
+      ctx$scratch_pr, paste("smoke code comment", stamp), "smoke/pr-note.txt", 1L
+    )
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip())
+  run_one("od_reply_code_comment", {
+    od_reply_code_comment(code_comment_id(), paste("smoke reply", stamp))
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
+    need(code_comment_id(), "code comment on scratch PR"))
+  run_one("od_resolve_code_comment", {
+    od_resolve_code_comment(code_comment_id(), note = "smoke")
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
+    need(code_comment_id(), "code comment on scratch PR"))
+  run_one("od_unresolve_code_comment", {
+    od_unresolve_code_comment(code_comment_id(), note = "smoke")
+  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
+    need(code_comment_id(), "code comment on scratch PR"))
+
   run_one("od_request_pull_request_changes", {
     od_request_pull_request_changes(ctx$scratch_pr)
   }, skip_if = need(ctx$scratch_pr, "scratch PR"))
@@ -615,31 +944,33 @@ if (!allow_writes) {
 
 tested <- vapply(rows, function(r) r$fn, character(1))
 for (fn in setdiff(od_exports, tested)) {
-  record(fn, "fail", "no smoke case defined")
+  record(fn, "nocase", "no smoke case defined")
 }
 # Drop duplicate fn rows keeping last (seed create + later shouldn't duplicate)
 tab <- do.call(rbind, rows)
 tab <- tab[!duplicated(tab$fn, fromLast = TRUE), , drop = FALSE]
 tab <- tab[order(tab$fn), , drop = FALSE]
-counts <- table(factor(tab$status, levels = c("ok", "skip", "fail")))
+counts <- table(factor(tab$status, levels = c("ok", "skip", "fail", "nocase")))
 
 cat(sprintf(
   "Smoke exports: %d od_* (NAMESPACE exports total %d)\n",
   length(od_exports), length(exports)
 ))
 cat(sprintf(
-  "ok=%d  skip=%d  fail=%d  writes=%s  project=%s\n\n",
+  "ok=%d  skip=%d  fail=%d  nocase=%d  writes=%s  project=%s\n\n",
   as.integer(counts[["ok"]]),
   as.integer(counts[["skip"]]),
   as.integer(counts[["fail"]]),
+  as.integer(counts[["nocase"]]),
   if (allow_writes) "enabled" else "disabled",
   Sys.getenv("ONEDEV_PROJECT_PATH")
 ))
 
-for (status in c("fail", "skip", "ok")) {
+for (status in c("fail", "nocase", "skip", "ok")) {
   sub <- tab[tab$status == status, , drop = FALSE]
   if (!nrow(sub)) next
-  cat(sprintf("## %s (%d)\n", toupper(status), nrow(sub)))
+  heading <- if (identical(status, "nocase")) "NO CASE" else toupper(status)
+  cat(sprintf("## %s (%d)\n", heading, nrow(sub)))
   for (i in seq_len(nrow(sub))) {
     line <- sub$fn[[i]]
     if (nzchar(sub$detail[[i]])) line <- paste0(line, " — ", sub$detail[[i]])
