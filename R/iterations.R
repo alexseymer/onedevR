@@ -99,17 +99,25 @@ od_get_iteration <- function(
   items[[idx[[1]]]]
 }
 
-#' Set iterations on an existing issue
+#' Add iterations to an issue
 #'
-#' Calls `POST /issues/{id}/iterations` with the iteration ids as a JSON array.
-#' OneDev replaces the issue's iterations with this list. The object form
+#' Adds the iterations to those the issue already has; none is removed. The
+#' endpoint `POST /issues/{id}/iterations` itself replaces the whole list, so
+#' this reads `GET /issues/{id}/iterations` first and posts the union (the
+#' ones already there, then the new ones, without duplicates). Use
+#' [od_issue_set_iterations()] to replace the iterations. The object form
 #' `{iterationIds: [...]}` is rejected with HTTP 400 (verified live, see
 #' `project_plan.md` sec 10).
+#'
+#' Two calls are not atomic: an iteration added by someone else between the
+#' read and the write is lost.
 #'
 #' @param issue_number UI number (`145` or `"#145"`).
 #' @param iteration_ids Iteration ids or names (see [od_resolve_iteration_ids()]).
 #' @param conn Connection list.
 #' @return Parsed API response.
+#' @endpoint GET /issues/{issueId}/iterations
+#' @endpoint POST /issues/{issueId}/iterations
 #' @family issues
 #' @examples
 #' \dontrun{
@@ -139,6 +147,11 @@ od_add_issue_iterations <- function(issue_number, iteration_ids, conn = NULL) {
   } else {
     od_resolve_iteration_ids(iteration_ids, project = project, conn = conn)
   })
+
+  # The endpoint replaces the list, so send what the issue has plus the new ids.
+  current <- od_request("GET", paste0("/issues/", issue_id, "/iterations"), conn = conn)
+  current_ids <- as.integer(vapply(current %||% list(), function(x) x$id, numeric(1)))
+  ids <- as.list(unique(c(current_ids, as.integer(unlist(ids)))))
 
   od_request(
     method = "POST",

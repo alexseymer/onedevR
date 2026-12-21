@@ -18,26 +18,40 @@ test_that("od_list_iterations GETs project iterations with paging", {
   expect_equal(result$id, 17L)
 })
 
-test_that("od_add_issue_iterations posts the ids as a JSON array", {
-  skip_if_not_installed("mockery")
-  mockery::stub(od_add_issue_iterations, "od_resolve_issue_id", function(...) "283")
-  sent <- NULL
-  mockery::stub(
-    od_add_issue_iterations,
-    "od_request",
-    function(method, endpoint, body = NULL, conn = NULL, ...) {
-      expect_equal(method, "POST")
-      expect_equal(endpoint, "/issues/283/iterations")
-      sent <<- body
-      list(ok = TRUE)
+# A stubbed copy of od_add_issue_iterations: GET answers with `current` ids,
+# the POST body is kept in `$sent`.
+.iteration_stubs <- function(current = integer(0)) {
+  env <- new.env(parent = emptyenv())
+  env$sent <- NULL
+  env$methods <- character()
+  f <- od_add_issue_iterations
+  mockery::stub(f, "od_resolve_issue_id", function(...) "283")
+  mockery::stub(f, "od_request", function(method, endpoint, body = NULL, conn = NULL, ...) {
+    expect_equal(endpoint, "/issues/283/iterations")
+    env$methods <- c(env$methods, method)
+    if (method == "GET") {
+      return(lapply(current, function(id) list(id = id, name = paste("it", id))))
     }
-  )
+    env$sent <- body
+    list(ok = TRUE)
+  })
+  env$f <- f
+  env
+}
 
-  expect_equal(od_add_issue_iterations(145, c(17L, 18L), conn = list())$ok, TRUE)
-  expect_equal(sent, list(17L, 18L))
-  # A single id must stay an array, not become a bare number.
-  od_add_issue_iterations(145, 17L, conn = list())
-  expect_equal(as.character(jsonlite::toJSON(sent, auto_unbox = TRUE)), "[17]")
+test_that("od_add_issue_iterations keeps the iterations the issue has", {
+  skip_if_not_installed("mockery")
+  env <- .iteration_stubs(current = c(5L, 17L))
+  expect_equal(env$f(145, c(17L, 18L), conn = list())$ok, TRUE)
+  expect_equal(env$methods, c("GET", "POST"))
+  expect_equal(env$sent, list(5L, 17L, 18L))
+})
+
+test_that("od_add_issue_iterations posts a single id as an array", {
+  skip_if_not_installed("mockery")
+  env <- .iteration_stubs()
+  env$f(145, 17L, conn = list())
+  expect_equal(as.character(jsonlite::toJSON(env$sent, auto_unbox = TRUE)), "[17]")
 })
 
 test_that("od_add_issue_iterations reports the one request error without variant noise", {

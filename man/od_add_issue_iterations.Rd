@@ -2,7 +2,7 @@
 % Please edit documentation in R/iterations.R
 \name{od_add_issue_iterations}
 \alias{od_add_issue_iterations}
-\title{Set iterations on an existing issue}
+\title{Add iterations to an issue}
 \usage{
 od_add_issue_iterations(issue_number, iteration_ids, conn = NULL)
 }
@@ -17,10 +17,17 @@ od_add_issue_iterations(issue_number, iteration_ids, conn = NULL)
 Parsed API response.
 }
 \description{
-Calls \code{POST /issues/{id}/iterations} with the iteration ids as a JSON array.
-OneDev replaces the issue's iterations with this list. The object form
+Adds the iterations to those the issue already has; none is removed. The
+endpoint \code{POST /issues/{id}/iterations} itself replaces the whole list, so
+this reads \code{GET /issues/{id}/iterations} first and posts the union (the
+ones already there, then the new ones, without duplicates). Use
+\code{\link[=od_issue_set_iterations]{od_issue_set_iterations()}} to replace the iterations. The object form
 \verb{\{iterationIds: [...]\}} is rejected with HTTP 400 (verified live, see
 \code{project_plan.md} sec 10).
+}
+\details{
+Two calls are not atomic: an iteration added by someone else between the
+read and the write is lost.
 }
 \examples{
 \dontrun{
