@@ -738,8 +738,8 @@ od_issue_set_own_estimated_time <- function(issue_number, own_estimated_time, co
 
 #' Set the iterations of an issue
 #'
-#' Replaces all iterations of the issue; [od_add_issue_iterations()] is the
-#' older function for the same endpoint.
+#' Replaces all iterations of the issue; [od_add_issue_iterations()] keeps the
+#' ones the issue has and adds to them.
 #'
 #' @param issue_number {character|numeric} UI number (`145` or `"#145"`).
 #' @param iteration_ids {numeric|character} Iteration ids or names (see

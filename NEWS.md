@@ -1,3 +1,13 @@
+# onedevr (development)
+
+## Bug fixes
+
+* `od_add_issue_iterations()` now adds to the iterations an issue already has.
+  It posted only the new ids to an endpoint that replaces the whole list, so
+  it removed the existing iterations despite its name. It reads the current
+  list first and posts the union; `od_issue_set_iterations()` still replaces
+  (#119).
+
 # onedevr 0.10.1
 
 ## Bug fixes

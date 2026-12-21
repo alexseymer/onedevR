@@ -19,8 +19,8 @@ issue. \code{integer(0)} removes the issue from all iterations.}
 {list} Parsed API response (\code{NULL} for an empty reply).
 }
 \description{
-Replaces all iterations of the issue; \code{\link[=od_add_issue_iterations]{od_add_issue_iterations()}} is the
-older function for the same endpoint.
+Replaces all iterations of the issue; \code{\link[=od_add_issue_iterations]{od_add_issue_iterations()}} keeps the
+ones the issue has and adds to them.
 }
 \examples{
 \dontrun{
