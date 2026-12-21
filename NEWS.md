@@ -8,6 +8,11 @@
   list first and posts the union; `od_issue_set_iterations()` still replaces
   (#119).
 
+## Improvements
+
+* The hint on HTTP 404/405 for endpoints that the verification server does not
+  list now names the OneDev version it was verified against (17.2.11) (#121).
+
 # onedevr 0.10.1
 
 ## Bug fixes

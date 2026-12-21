@@ -151,6 +151,10 @@
   )
 }
 
+#' OneDev version the REST endpoints of this package were checked against
+#' @noRd
+.od_verified_server_version <- "17.2.11"
+
 #' Request an endpoint that not every OneDev version offers
 #'
 #' Calls `request` (`od_request` by default). If OneDev answers HTTP 404 or 405,
@@ -170,8 +174,9 @@
         paste0(
           conditionMessage(e),
           " (hint: ", toupper(method), " ", endpoint, " is not in the REST API",
-          " description of the OneDev instance this package was verified against,",
-          " so your OneDev version may not offer it; check /~api/help on your server)"
+          " description of the OneDev instance this package was verified against",
+          " (OneDev ", .od_verified_server_version, "), so your OneDev version may",
+          " not offer it; check /~api/help on your server)"
         ),
         class = "od_http_error",
         status = e$status,
