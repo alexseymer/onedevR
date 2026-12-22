@@ -4,8 +4,8 @@
 #       `issue` or `pull_request`; the verb comes from a fixed list.
 #   R2  the first word of the Rd title agrees with the verb of the name.
 #   R3  the HTTP method agrees with the verb (reads only read, deletes delete).
-#   R4  `resolve`/`unresolve` never change state (except the two listed ones,
-#       which are renamed in 0.11.0).
+#   R4  `resolve`/`unresolve` never change state.
+#   Deprecated aliases (renames, see CONTRIBUTING.md) are skipped by R1-R4.
 #
 # Every exception is data with a reason. A stale exception (the function no
 # longer exists, or no longer needs it) fails the test, so exceptions leave
@@ -109,16 +109,30 @@
 
 # R3/R4: functions that legitimately break the method-versus-verb rule.
 .naming_method_exceptions <- data.frame(
-  name = c("od_resolve_code_comment", "od_unresolve_code_comment"),
-  reason = rep("renamed in 0.11.0, see #121", 2),
+  name = character(),
+  reason = character(),
   stringsAsFactors = FALSE
+)
+
+# Deprecated aliases keep their old name for two minor versions (see
+# CONTRIBUTING.md). They are skipped by R1-R4 and must be exactly this set.
+.naming_deprecated_aliases <- c(
+  "od_get_pack", "od_get_pack_blobs", "od_get_pack_labels",
+  "od_resolve_code_comment", "od_unresolve_code_comment"
 )
 
 # ---- helpers ---------------------------------------------------------------
 
+.naming_is_deprecated <- function(name) {
+  fn <- get(name, envir = asNamespace("onedevr"))
+  is.function(fn) && ".od_deprecated" %in% all.names(body(fn))
+}
+
+# Exported od_* functions that follow the rules (deprecated aliases excluded).
 .naming_exports <- function() {
   ex <- sort(getNamespaceExports("onedevr"))
-  ex[grepl("^od_", ex)]
+  ex <- ex[grepl("^od_", ex)]
+  ex[!vapply(ex, .naming_is_deprecated, logical(1))]
 }
 
 # Split a name into form and verb. `ok` is FALSE for names outside both forms.
@@ -347,25 +361,23 @@ test_that("R3: the method exceptions are real, necessary and explained", {
 
 # ---- R4: resolve never changes state ---------------------------------------
 
-test_that("R4: no resolve/unresolve export changes state, except the listed renames", {
+test_that("R4: no resolve/unresolve export changes state", {
   ns <- .naming_ns()
   writers <- .naming_internal_writers(ns)
   ex <- .naming_exports()
   verbs <- vapply(ex, .naming_verb_of, character(1))
   resolvers <- ex[!is.na(verbs) & verbs %in% c("resolve", "unresolve")]
-  expect_gt(length(resolvers), 0L)
   changing <- resolvers[vapply(resolvers, function(n) {
     .naming_http(get(n, envir = ns), writers)$writes
   }, logical(1))]
-  expect_setequal(changing, .naming_method_exceptions$name)
+  expect_equal(changing, character(0))
 })
 
-test_that("R4: the listed exceptions exist and say why", {
-  tab <- .naming_method_exceptions
-  expect_setequal(
-    tab$name, c("od_resolve_code_comment", "od_unresolve_code_comment")
-  )
-  expect_true(all(tab$reason == "renamed in 0.11.0, see #121"))
-  # fails once a rename removes the old function: delete the row together
-  expect_equal(setdiff(tab$name, .naming_exports()), character(0))
+# ---- deprecated aliases ----------------------------------------------------
+
+test_that("the deprecated aliases are exactly the documented renames", {
+  all_ex <- getNamespaceExports("onedevr")
+  all_ex <- all_ex[grepl("^od_", all_ex)]
+  found <- sort(all_ex[vapply(all_ex, .naming_is_deprecated, logical(1))])
+  expect_equal(found, sort(.naming_deprecated_aliases))
 })

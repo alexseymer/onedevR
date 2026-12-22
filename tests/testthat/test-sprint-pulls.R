@@ -133,8 +133,8 @@ test_that("invalid code comments are not sent", {
 test_that("code comments are replied to, resolved and unresolved", {
   server <- local_fake_server()
   od_reply_code_comment(100000, "done", conn = list())
-  od_resolve_code_comment(7, conn = list())
-  od_unresolve_code_comment("7", "still open", conn = list())
+  od_set_code_comment_resolved(7, conn = list())
+  od_set_code_comment_resolved("7", FALSE, "still open", conn = list())
   expect_equal(
     paths(server),
     c("/code-comment-replies", "/code-comments/7/resolve", "/code-comments/7/unresolve")
@@ -142,7 +142,7 @@ test_that("code comments are replied to, resolved and unresolved", {
   expect_equal(server$calls[[1]]$body, list(commentId = 100000, content = "done"))
   expect_null(server$calls[[2]]$body)
   expect_identical(body_text(server$calls[[3]]), "still open")
-  expect_error(od_resolve_code_comment("7/../8", conn = list()), "comment_id")
+  expect_error(od_set_code_comment_resolved("7/../8", conn = list()), "comment_id")
   expect_error(od_reply_code_comment(NA, "x", conn = list()), "comment_id")
   expect_length(server$calls, 3L)
 })

@@ -1,5 +1,30 @@
 # onedevr (development)
 
+## Upgrading
+
+* `od_resolve_code_comment()` and `od_unresolve_code_comment()` are deprecated.
+  Use `od_set_code_comment_resolved(comment_id, resolved = TRUE)` and
+  `od_set_code_comment_resolved(comment_id, resolved = FALSE)`. The old names
+  were verbs for looking up ids elsewhere in the package, but these two change
+  state.
+* `od_get_pack()`, `od_get_pack_blobs()` and `od_get_pack_labels()` are
+  deprecated. Use `od_get_package()`, `od_get_package_blobs()` and
+  `od_get_package_labels()` (argument `package_id` instead of `pack_id`).
+* The old names still work and give a deprecation warning. They will be removed
+  in onedevr 0.13.0 (#121).
+
+## New functions
+
+* `od_set_code_comment_resolved()`, `od_get_package()`, `od_get_package_blobs()`,
+  `od_get_package_labels()` (see "Upgrading").
+
+## Naming rules
+
+* The naming rules are now in `CONTRIBUTING.md` and checked by a test: verb
+  first, the Rd title agrees with the verb, `get`/`list`/`query`/`resolve` never
+  write. Setters on issues and pull requests keep the object-first form
+  `od_issue_set_<field>()` (#121).
+
 ## Bug fixes
 
 * `od_add_user_ssh_key()` failed with HTTP 500 on every call. It now uses

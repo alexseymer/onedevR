@@ -82,8 +82,7 @@ reference:
       - starts_with("od_pull_request_remove")
       - od_edit_pull_request_comment
       - od_reply_code_comment
-      - od_resolve_code_comment
-      - od_unresolve_code_comment
+      - od_set_code_comment_resolved
       - od_resolve_pull_request_id
   - title: Local Git checkouts
     desc: Infer the OneDev project, issue or pull request from a checkout, check out branches, and run a job against local changes.
@@ -117,9 +116,14 @@ reference:
   - title: Packages
     contents:
       - od_query_packages
+      - od_get_package
+      - od_get_package_blobs
+      - od_get_package_labels
+  - title: Deprecated
+    desc: Old names that still work and will be removed in 0.13.0. See the NEWS entry "Upgrading".
+    contents:
       - od_get_pack
-      - od_get_pack_blobs
-      - od_get_pack_labels
+      - od_resolve_code_comment
   - title: Repository
     desc: Branches, tags, commits, and file contents.
     contents:
