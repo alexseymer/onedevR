@@ -60,18 +60,31 @@ test_that("od_list_user_ssh_keys retrieves SSH keys", {
   expect_equal(keys$name[[1]], "Laptop")
 })
 
-test_that("od_add_user_ssh_key sends key content and optional name", {
+test_that("od_add_user_ssh_key posts content and ownerId to /ssh-keys", {
   skip_if_not_installed("mockery")
   mockery::stub(od_add_user_ssh_key, "od_get_me", function(...) list(id = "1"))
   mockery::stub(od_add_user_ssh_key, "od_request", function(method, endpoint, body = NULL, ...) {
     expect_equal(method, "POST")
-    expect_equal(endpoint, "/users/1/ssh-keys")
-    expect_equal(body$content, "ssh-rsa AAAA...")
-    expect_equal(body$name, "Laptop")
-    list(id = 1, name = "Laptop", fingerprint = "SHA256:abc123")
+    expect_equal(endpoint, "/ssh-keys")
+    expect_named(body, c("content", "ownerId"))
+    expect_equal(body$content, "ssh-ed25519 AAAA...")
+    expect_identical(body$ownerId, 1L)
+    14L
   })
-  key <- od_add_user_ssh_key("ssh-rsa AAAA...", name = "Laptop", conn = list())
-  expect_equal(key$id, 1)
+  expect_equal(od_add_user_ssh_key("ssh-ed25519 AAAA...", conn = list()), 14L)
+})
+
+test_that("od_add_user_ssh_key warns that a name is not sent", {
+  skip_if_not_installed("mockery")
+  mockery::stub(od_add_user_ssh_key, "od_get_me", function(...) list(id = "1"))
+  mockery::stub(od_add_user_ssh_key, "od_request", function(method, endpoint, body = NULL, ...) {
+    expect_null(body$name)
+    1L
+  })
+  expect_warning(
+    od_add_user_ssh_key("ssh-ed25519 AAAA...", name = "Laptop", conn = list()),
+    "not supported"
+  )
 })
 
 test_that("od_delete_user_ssh_key deletes the key by its global id", {

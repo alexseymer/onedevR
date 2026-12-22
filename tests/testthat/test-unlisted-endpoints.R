@@ -24,6 +24,7 @@ test_that(".od_request_unlisted adds a hint to HTTP 404 and 405 and keeps the cl
     expect_match(conditionMessage(err), sprintf("[HTTP %d]", status), fixed = TRUE)
     expect_match(conditionMessage(err), "POST /x/y is not in the REST API description", fixed = TRUE)
     expect_match(conditionMessage(err), "/~api/help", fixed = TRUE)
+    expect_match(conditionMessage(err), "(OneDev 17.2.11)", fixed = TRUE)
     expect_equal(err$status, status)
   }
 })
