@@ -1,7 +1,11 @@
 # Add an SSH key to a user account
 
-**Experimental:** not yet verified against a live OneDev server; the
-interface and behaviour may change.
+Registers a new SSH public key for the authenticated or specified user
+with `POST /ssh-keys` (`content` and `ownerId`; verified live on OneDev
+17.2.11). The user-scoped `POST /users/{userId}/ssh-keys` answers HTTP
+500 there, and the object `{content, name}` is rejected with HTTP 400
+(unrecognized field `name`). OneDev takes the name of the key from its
+comment.
 
 ## Usage
 
@@ -18,8 +22,8 @@ od_add_user_ssh_key(content, name = NULL, user = NULL, conn = NULL)
 
 - name:
 
-  character Optional name/description for the key (e.g., "My Laptop").
-  Default: `NULL`.
+  character Not supported by the server: a value gives a warning and is
+  not sent. Put the name in the comment of the key. Default: `NULL`.
 
 - user:
 
@@ -36,11 +40,8 @@ od_add_user_ssh_key(content, name = NULL, user = NULL, conn = NULL)
 
 ## Value
 
-list Parsed SSH key object with ID and fingerprint.
-
-## Details
-
-Registers a new SSH public key for the authenticated or specified user.
+integer Id of the new key (use it with
+[`od_delete_user_ssh_key()`](https://alexseymer.github.io/onedevR/reference/od_delete_user_ssh_key.md)).
 
 ## See also
 
@@ -63,6 +64,6 @@ Other users:
 
 ``` r
 if (FALSE) { # \dontrun{
-od_add_user_ssh_key("ssh-rsa AAAA...", name = "Laptop")
+od_add_user_ssh_key("ssh-ed25519 AAAA... laptop")
 } # }
 ```
