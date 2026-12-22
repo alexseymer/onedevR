@@ -202,27 +202,57 @@
   unique(gsub('"', "", hits))
 }
 
-.naming_internal_writers <- function(ns) {
-  nm <- setdiff(ls(ns, all.names = TRUE), getNamespaceExports("onedevr"))
-  keep <- vapply(nm, function(n) {
-    f <- get(n, envir = ns)
-    is.function(f) && (length(.naming_literals(f)) > 0L ||
-      grepl("changes_data = TRUE", .naming_body_text(f), fixed = TRUE))
-  }, logical(1))
-  nm[keep]
+# Exported functions that are generic transports: calling them says nothing
+# about the method, because the method is an argument.
+.naming_transport <- c("od_request", "od_paginate", "od_download")
+
+# Direct facts per function: write-method literals and data-changing tod GETs.
+.naming_direct <- function(fn) {
+  list(
+    literals = .naming_literals(fn),
+    tod_write = grepl("changes_data = TRUE", .naming_body_text(fn), fixed = TRUE),
+    calls = unique(all.names(body(fn)))
+  )
 }
 
-# What a function does over HTTP: the write methods named in its body, plus
-# whether it calls a writing helper or a data-changing tod GET.
-.naming_http <- function(fn, internal_writers) {
-  lits <- .naming_literals(fn)
-  calls <- intersect(all.names(body(fn)), internal_writers)
-  tod_write <- grepl("changes_data = TRUE", .naming_body_text(fn), fixed = TRUE)
+# For every function in the namespace: the methods it can use, following calls
+# to other package functions to any depth (transitive closure).
+.naming_internal_writers <- function(ns) {
+  nm <- setdiff(ls(ns, all.names = TRUE), .naming_transport)
+  fns <- Filter(is.function, mget(nm, envir = ns))
+  direct <- lapply(fns, .naming_direct)
+  methods <- lapply(direct, function(d) {
+    c(d$literals, if (d$tod_write) "GET-write")
+  })
+  repeat {
+    changed <- FALSE
+    for (n in names(direct)) {
+      callees <- intersect(direct[[n]]$calls, names(direct))
+      callees <- setdiff(callees, n)
+      new <- unique(c(methods[[n]], unlist(methods[callees], use.names = FALSE)))
+      if (length(new) != length(methods[[n]])) {
+        methods[[n]] <- new
+        changed <- TRUE
+      }
+    }
+    if (!changed) break
+  }
+  methods
+}
+
+# What a function does over HTTP, including what its helpers do. `closure` is
+# the result of `.naming_internal_writers()`.
+.naming_http <- function(fn, closure) {
+  d <- .naming_direct(fn)
+  callees <- intersect(d$calls, names(closure))
+  methods <- unique(c(
+    d$literals, if (d$tod_write) "GET-write",
+    unlist(closure[callees], use.names = FALSE)
+  ))
   list(
-    literals = lits,
-    writer_calls = calls,
-    writes = length(lits) > 0L || length(calls) > 0L || tod_write,
-    methods = unique(c(lits, if (length(calls)) "POST", if (tod_write) "GET-write"))
+    literals = d$literals,
+    writes = length(methods) > 0L,
+    methods = methods
   )
 }
 
@@ -233,7 +263,7 @@
     return(paste0(verb, " must only GET but uses ", paste(http$methods, collapse = "/")))
   }
   if (verb %in% c("delete", "remove", "unlink")) {
-    if (any(c("PUT", "PATCH") %in% http$literals)) {
+    if (any(c("PUT", "PATCH") %in% http$methods)) {
       return(paste0(verb, " may only use DELETE or POST but uses ",
                     paste(http$methods, collapse = "/")))
     }
@@ -342,6 +372,26 @@ test_that("R3: the method check catches a writing read and a read-only delete", 
   expect_length(.naming_method_problem("delete", http_put), 1L)
   expect_length(.naming_method_problem("delete", http_post), 0L)
   expect_length(.naming_method_problem("add", http_post), 0L)
+})
+
+test_that("R3: the closure follows helpers of helpers and reports their real methods", {
+  ns <- new.env()
+  assign(".c", function() "x", ns)
+  assign(".b", function() .c(), ns)
+  assign(".leaf", function() httr2::req_method(req, "PUT"), ns)
+  assign(".mid", function() .leaf(), ns)
+  assign(".top", function() .mid(), ns)
+  cl <- .naming_internal_writers(ns)
+  expect_equal(cl[[".top"]], "PUT")
+  expect_equal(cl[[".b"]], character())
+  fn_del <- function() .top()
+  http <- .naming_http(fn_del, cl)
+  expect_equal(http$methods, "PUT")
+  expect_length(.naming_method_problem("delete", http), 1L)
+  fn_get <- function() .top()
+  expect_length(.naming_method_problem("get", .naming_http(fn_get, cl)), 1L)
+  fn_ok <- function() .b()
+  expect_length(.naming_method_problem("get", .naming_http(fn_ok, cl)), 0L)
 })
 
 test_that("R3: the method exceptions are real, necessary and explained", {
