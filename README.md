@@ -39,7 +39,11 @@ If your constraint is "I have R, I have Git, I need OneDev", `onedevr` is for yo
 
 ## Status
 
-**v0.10.1** — current release. 0.10.1 posts issue and pull request comments
+**v0.11.0** — current release. 0.11.0 renames `od_resolve_code_comment()` and
+`od_unresolve_code_comment()` to `od_set_code_comment_resolved()` and `od_get_pack*()` to
+`od_get_package*()` (the old names still work and warn until 0.13.0), fixes
+`od_add_user_ssh_key()` and `od_add_issue_iterations()`, and checks function names with a test.
+0.10.1 posts issue and pull request comments
 through `tod` when the current user cannot be determined (they failed with
 HTTP 500 before). 0.10.0 takes time estimates in hours, as `tod`
 does (they were recorded as minutes before), and sets pull request labels.

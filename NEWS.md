@@ -1,4 +1,4 @@
-# onedevr (development)
+# onedevr 0.11.0
 
 ## Upgrading
 
