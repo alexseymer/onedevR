@@ -10,7 +10,8 @@
 #   # PowerShell writes:
 #   $env:ONEDEV_LIVE_ALLOW_WRITES='1'; Rscript scripts/smoke-exports.R
 #
-# Optional: ONEDEV_SMOKE_TEST_REPORT / ONEDEV_SMOKE_CODE_REPORT (report names of
+# Optional: ONEDEV_SMOKE_SSH_PUBKEY (a throwaway public key for the ssh key case),
+# ONEDEV_SMOKE_TEST_REPORT / ONEDEV_SMOKE_CODE_REPORT (report names of
 # a playground build) and ONEDEV_SMOKE_TEST_ARTIFACT (artifact path inside the
 # test report) enable the build report cases; without them they are skipped.
 #
@@ -97,6 +98,9 @@ classify_err <- function(msg) {
   }
   if (grepl("not in the REST API description|HTTP 404", msg)) {
     return(list(status = "skip", detail = paste("unavailable on instance:", msg)))
+  }
+  if (grepl("not an active reviewer|needs code read permission", msg, ignore.case = TRUE)) {
+    return(list(status = "skip", detail = paste("needs a second user with access:", msg)))
   }
   if (grepl("HTTP 406.*(closed|discarded|already opened)", msg, ignore.case = TRUE)) {
     return(list(status = "skip", detail = paste("PR state:", msg)))
@@ -713,15 +717,27 @@ if (!allow_writes) {
     ctx$scratch_webhook <- NULL
   }, skip_if = need(ctx$scratch_webhook, "scratch webhook"))
 
+  # The server rejects key material that is not a real key (HTTP 500). Use
+  # ONEDEV_SMOKE_SSH_PUBKEY (a throwaway public key) if set, else make one with
+  # ssh-keygen, else skip.
+  smoke_pubkey <- Sys.getenv("ONEDEV_SMOKE_SSH_PUBKEY")
   run_one("od_add_user_ssh_key", {
-    pub <- paste(
-      "ssh-ed25519",
-      "AAAAC3NzaC1lZDI1NTE5AAAAISmokeTestKeyMaterialNotReal0000000000000",
-      paste0("onedevr-smoke-", stamp)
-    )
+    pub <- smoke_pubkey
+    if (!nzchar(pub)) {
+      key_file <- tempfile("smoke-key")
+      status <- system2(
+        Sys.which("ssh-keygen"),
+        c("-q", "-t", "ed25519", "-N", shQuote(""), "-C", paste0("onedevr-smoke-", stamp), "-f", shQuote(key_file)),
+        stdout = FALSE, stderr = FALSE
+      )
+      if (!identical(as.integer(status), 0L)) stop("ssh-keygen failed")
+      pub <- trimws(readLines(paste0(key_file, ".pub"), warn = FALSE)[1])
+      unlink(c(key_file, paste0(key_file, ".pub")))
+    }
     key <- od_add_user_ssh_key(pub, name = paste0("smoke-", stamp))
     ctx$scratch_ssh <- key$id %||% key
-  })
+  }, skip_if = if (nzchar(smoke_pubkey) || nzchar(Sys.which("ssh-keygen"))) NULL else
+    "no throwaway key: set ONEDEV_SMOKE_SSH_PUBKEY or install ssh-keygen")
   run_one("od_delete_user_ssh_key", {
     od_delete_user_ssh_key(ctx$scratch_ssh)
     ctx$scratch_ssh <- NULL
