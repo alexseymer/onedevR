@@ -48,7 +48,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>tod parity</h1>
-      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/v0.11.0/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/alexseymer/onedevR/blob/main/TOD-PARITY.md" class="external-link"><code>TOD-PARITY.md</code></a></small>
     </div>
 
 <div id="tod-parity" class="section level1">
@@ -420,7 +420,7 @@
 </td>
 <td>full</td>
 <td>hand</td>
-<td>two calls: queue, then follow the log</td>
+<td>two calls: queue, then follow the log; checked again 2026-12-22. On a commit that already has a build, OneDev re-runs that build and returns its id</td>
 </tr><tr><td>
 <code>run</code> <code>--local</code>
 </td>
@@ -433,8 +433,8 @@
 </tr><tr><td><code>cancel</code></td>
 <td><code><a href="reference/od_cancel_job.html">od_cancel_job()</a></code></td>
 <td>full</td>
-<td>no</td>
-<td></td>
+<td>partly</td>
+<td>request accepted (2026-12-22); the job finished too fast to show the effect</td>
 </tr><tr><td><code>get-spec-schema</code></td>
 <td><code><a href="reference/od_get_build_spec_schema.html">od_get_build_spec_schema()</a></code></td>
 <td>full</td>
@@ -567,12 +567,12 @@
 <td>0</td>
 <td></td>
 <td>partly</td>
-<td>13</td>
+<td>14</td>
 </tr><tr><td>excluded</td>
 <td>1</td>
 <td></td>
 <td>no</td>
-<td>8</td>
+<td>7</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="open-gaps">Open gaps<a class="anchor" aria-label="anchor" href="#open-gaps"></a></h2>
@@ -588,7 +588,7 @@
 <li>
 <strong>Needs a OneDev subscription:</strong> estimates and work log.</li>
 <li>
-<strong>Can be done now:</strong> merge, cancel and run a job, <code>checkout</code> with <code>for_write</code>, attachments on code comment replies and resolve/unresolve. Checked by hand on 2026-12-19: comment edits with attachments, download, <code>get-login-name --user</code>, the commit message requirement.</li>
+<strong>Can be done now:</strong> merge, an effect of <code>cancel</code> on a running build, <code>run --local</code> with waiting, <code>checkout</code> with <code>for_write</code>, attachments on code comment replies and resolve/unresolve. Checked by hand on 2026-12-19: comment edits with attachments, download, <code>get-login-name --user</code>, the commit message requirement. Smoke run of 2026-12-22 (all exports, sandbox project): 139 ok, 23 skipped, 0 failed; the skips are functions whose endpoint OneDev 17.2.11 lacks, features that need a subscription or data, and merge.</li>
 <li>
 <strong>Token permissions:</strong> <code>add-comment</code> failed with a token that cannot call <code>GET /users/me</code> although it was checked <code>hand</code> with an admin token (<a href="https://github.com/alexseymer/onedevR/issues/114" class="external-link">#114</a>). Checks are tracked in <a href="https://github.com/alexseymer/onedevR/issues/117" class="external-link">#117</a>.</li>
 <li>
