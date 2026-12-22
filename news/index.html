@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">onedevr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,35 @@
       <small>Source: <a href="https://github.com/alexseymer/onedevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.0" id="onedevr-0110">onedevr 0.11.0<a class="anchor" aria-label="anchor" href="#onedevr-0110"></a></h2>
+<div class="section level3">
+<h3 id="upgrading-0-11-0">Upgrading<a class="anchor" aria-label="anchor" href="#upgrading-0-11-0"></a></h3>
+<ul><li>
+<code><a href="../reference/od_resolve_code_comment.html">od_resolve_code_comment()</a></code> and <code><a href="../reference/od_resolve_code_comment.html">od_unresolve_code_comment()</a></code> are deprecated. Use <code>od_set_code_comment_resolved(comment_id, resolved = TRUE)</code> and <code>od_set_code_comment_resolved(comment_id, resolved = FALSE)</code>. The old names were verbs for looking up ids elsewhere in the package, but these two change state.</li>
+<li>
+<code><a href="../reference/od_get_pack.html">od_get_pack()</a></code>, <code><a href="../reference/od_get_pack.html">od_get_pack_blobs()</a></code> and <code><a href="../reference/od_get_pack.html">od_get_pack_labels()</a></code> are deprecated. Use <code><a href="../reference/od_get_package.html">od_get_package()</a></code>, <code><a href="../reference/od_get_package_blobs.html">od_get_package_blobs()</a></code> and <code><a href="../reference/od_get_package_labels.html">od_get_package_labels()</a></code> (argument <code>package_id</code> instead of <code>pack_id</code>).</li>
+<li>The old names still work and give a deprecation warning. They will be removed in onedevr 0.13.0 (<a href="https://github.com/alexseymer/onedevR/issues/121" class="external-link">#121</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-functions-0-11-0">New functions<a class="anchor" aria-label="anchor" href="#new-functions-0-11-0"></a></h3>
+<ul><li>
+<code><a href="../reference/od_set_code_comment_resolved.html">od_set_code_comment_resolved()</a></code>, <code><a href="../reference/od_get_package.html">od_get_package()</a></code>, <code><a href="../reference/od_get_package_blobs.html">od_get_package_blobs()</a></code>, <code><a href="../reference/od_get_package_labels.html">od_get_package_labels()</a></code> (see “Upgrading”).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="naming-rules-0-11-0">Naming rules<a class="anchor" aria-label="anchor" href="#naming-rules-0-11-0"></a></h3>
+<ul><li>The naming rules are now in <code>CONTRIBUTING.md</code> and checked by a test: verb first, the Rd title agrees with the verb, <code>get</code>/<code>list</code>/<code>query</code>/<code>resolve</code> never write. Setters on issues and pull requests keep the object-first form <code>od_issue_set_&lt;field&gt;()</code> (<a href="https://github.com/alexseymer/onedevR/issues/121" class="external-link">#121</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-11-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-11-0"></a></h3>
+<ul><li><p><code><a href="../reference/od_add_user_ssh_key.html">od_add_user_ssh_key()</a></code> failed with HTTP 500 on every call. It now uses <code>POST /ssh-keys</code> with <code>content</code> and <code>ownerId</code>, which OneDev 17.2.11 accepts. The <code>name</code> argument cannot be sent (the server rejects the field, the key takes its name from its comment); it now gives a warning. The function was marked experimental because it had never run against a server (<a href="https://github.com/alexseymer/onedevR/issues/122" class="external-link">#122</a>).</p></li>
+<li><p><code><a href="../reference/od_add_issue_iterations.html">od_add_issue_iterations()</a></code> now adds to the iterations an issue already has. It posted only the new ids to an endpoint that replaces the whole list, so it removed the existing iterations despite its name. It reads the current list first and posts the union; <code><a href="../reference/od_issue_set_iterations.html">od_issue_set_iterations()</a></code> still replaces (<a href="https://github.com/alexseymer/onedevR/issues/119" class="external-link">#119</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-0-11-0">Improvements<a class="anchor" aria-label="anchor" href="#improvements-0-11-0"></a></h3>
+<ul><li>The hint on HTTP 404/405 for endpoints that the verification server does not list now names the OneDev version it was verified against (17.2.11) (<a href="https://github.com/alexseymer/onedevR/issues/121" class="external-link">#121</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.1" id="onedevr-0101">onedevr 0.10.1<a class="anchor" aria-label="anchor" href="#onedevr-0101"></a></h2>
 <div class="section level3">

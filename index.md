@@ -56,15 +56,26 @@ is for you.
 
 ## Status
 
-**v0.10.1** — current release. 0.10.1 posts issue and pull request
-comments through `tod` when the current user cannot be determined (they
-failed with HTTP 500 before). 0.10.0 takes time estimates in hours, as
-`tod` does (they were recorded as minutes before), and sets pull request
-labels. 0.9.0 targets the parent project for pull requests from a fork
-(as `tod` does), reads assignees and labels, waits for builds
-(experimental), appends attachments on edit and reads `tod`’s
-configuration. Covers the features of the OneDev CLI `tod` except
-`tod stack`: issues, pull requests and code comments, builds,
+**v0.11.0** — current release. 0.11.0 renames
+[`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+and
+[`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+to
+[`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md)
+and `od_get_pack*()` to `od_get_package*()` (the old names still work
+and warn until 0.13.0), fixes
+[`od_add_user_ssh_key()`](https://alexseymer.github.io/onedevR/reference/od_add_user_ssh_key.md)
+and
+[`od_add_issue_iterations()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_iterations.md),
+and checks function names with a test. 0.10.1 posts issue and pull
+request comments through `tod` when the current user cannot be
+determined (they failed with HTTP 500 before). 0.10.0 takes time
+estimates in hours, as `tod` does (they were recorded as minutes
+before), and sets pull request labels. 0.9.0 targets the parent project
+for pull requests from a fork (as `tod` does), reads assignees and
+labels, waits for builds (experimental), appends attachments on edit and
+reads `tod`’s configuration. Covers the features of the OneDev CLI `tod`
+except `tod stack`: issues, pull requests and code comments, builds,
 attachments and local Git checkouts. **Update from any earlier
 version:** older releases could hit another project’s item by number and
 could expose the access token. See

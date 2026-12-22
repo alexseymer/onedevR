@@ -1,5 +1,72 @@
 # Changelog
 
+## onedevr 0.11.0
+
+### Upgrading
+
+- [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  and
+  [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  are deprecated. Use
+  `od_set_code_comment_resolved(comment_id, resolved = TRUE)` and
+  `od_set_code_comment_resolved(comment_id, resolved = FALSE)`. The old
+  names were verbs for looking up ids elsewhere in the package, but
+  these two change state.
+- [`od_get_pack()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md),
+  [`od_get_pack_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md)
+  and
+  [`od_get_pack_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md)
+  are deprecated. Use
+  [`od_get_package()`](https://alexseymer.github.io/onedevR/reference/od_get_package.md),
+  [`od_get_package_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_package_blobs.md)
+  and
+  [`od_get_package_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_package_labels.md)
+  (argument `package_id` instead of `pack_id`).
+- The old names still work and give a deprecation warning. They will be
+  removed in onedevr 0.13.0
+  ([\#121](https://github.com/alexseymer/onedevR/issues/121)).
+
+### New functions
+
+- [`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md),
+  [`od_get_package()`](https://alexseymer.github.io/onedevR/reference/od_get_package.md),
+  [`od_get_package_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_package_blobs.md),
+  [`od_get_package_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_package_labels.md)
+  (see “Upgrading”).
+
+### Naming rules
+
+- The naming rules are now in `CONTRIBUTING.md` and checked by a test:
+  verb first, the Rd title agrees with the verb,
+  `get`/`list`/`query`/`resolve` never write. Setters on issues and pull
+  requests keep the object-first form `od_issue_set_<field>()`
+  ([\#121](https://github.com/alexseymer/onedevR/issues/121)).
+
+### Bug fixes
+
+- [`od_add_user_ssh_key()`](https://alexseymer.github.io/onedevR/reference/od_add_user_ssh_key.md)
+  failed with HTTP 500 on every call. It now uses `POST /ssh-keys` with
+  `content` and `ownerId`, which OneDev 17.2.11 accepts. The `name`
+  argument cannot be sent (the server rejects the field, the key takes
+  its name from its comment); it now gives a warning. The function was
+  marked experimental because it had never run against a server
+  ([\#122](https://github.com/alexseymer/onedevR/issues/122)).
+
+- [`od_add_issue_iterations()`](https://alexseymer.github.io/onedevR/reference/od_add_issue_iterations.md)
+  now adds to the iterations an issue already has. It posted only the
+  new ids to an endpoint that replaces the whole list, so it removed the
+  existing iterations despite its name. It reads the current list first
+  and posts the union;
+  [`od_issue_set_iterations()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_iterations.md)
+  still replaces
+  ([\#119](https://github.com/alexseymer/onedevR/issues/119)).
+
+### Improvements
+
+- The hint on HTTP 404/405 for endpoints that the verification server
+  does not list now names the OneDev version it was verified against
+  (17.2.11) ([\#121](https://github.com/alexseymer/onedevR/issues/121)).
+
 ## onedevr 0.10.1
 
 ### Bug fixes
