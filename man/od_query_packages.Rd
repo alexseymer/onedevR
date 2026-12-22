@@ -44,7 +44,8 @@ od_query_packages(count = 20L)
 \seealso{
 Other packages:
 \code{\link[=od_get_pack]{od_get_pack()}},
-\code{\link[=od_get_pack_blobs]{od_get_pack_blobs()}},
-\code{\link[=od_get_pack_labels]{od_get_pack_labels()}}
+\code{\link[=od_get_package]{od_get_package()}},
+\code{\link[=od_get_package_blobs]{od_get_package_blobs()}},
+\code{\link[=od_get_package_labels]{od_get_package_labels()}}
 }
 \concept{packages}

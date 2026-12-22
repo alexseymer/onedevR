@@ -179,7 +179,7 @@ preflight <- tryCatch(
 if (!is.null(preflight)) {
   stop(
     "Preflight failed: the playground project cannot be read (",
-    substr(gsub("\\s+", " ", preflight), 1L, 160L),
+    substr(redact(gsub("\\s+", " ", preflight)), 1L, 160L),
     "). Check ONEDEV_HOST, the token and ONEDEV_PROJECT_ID; nothing was tested.",
     call. = FALSE
   )
@@ -423,9 +423,9 @@ run_one("od_get_file_text", {
 
 # --- packages / streaming / concurrent ---------------------------------------
 run_one("od_query_packages", od_query_packages(count = 5L))
-run_one("od_get_pack", od_get_pack(first_or(ctx$packs)$id), skip_if = need(first_or(ctx$packs), "package"))
-run_one("od_get_pack_blobs", od_get_pack_blobs(first_or(ctx$packs)$id), skip_if = need(first_or(ctx$packs), "package"))
-run_one("od_get_pack_labels", od_get_pack_labels(first_or(ctx$packs)$id), skip_if = need(first_or(ctx$packs), "package"))
+run_one("od_get_package", od_get_package(first_or(ctx$packs)$id), skip_if = need(first_or(ctx$packs), "package"))
+run_one("od_get_package_blobs", od_get_package_blobs(first_or(ctx$packs)$id), skip_if = need(first_or(ctx$packs), "package"))
+run_one("od_get_package_labels", od_get_package_labels(first_or(ctx$packs)$id), skip_if = need(first_or(ctx$packs), "package"))
 run_one("od_stream_query_results", {
   od_stream_query_results(od_query_issues, callback = function(...) NULL, chunk_size = 5L)
 })
@@ -631,7 +631,7 @@ if (!allow_writes) {
     "od_ensure_issue_branch", "od_checkout_issue", "od_link_issues", "od_unlink_issues",
     "od_issue_set_confidential", "od_issue_set_iterations", "od_edit_issue_comment",
     "od_edit_pull_request_comment", "od_add_pull_request_code_comment",
-    "od_reply_code_comment", "od_resolve_code_comment", "od_unresolve_code_comment",
+    "od_reply_code_comment", "od_set_code_comment_resolved",
     "od_get_current_pull_request_number", "od_pull_request_add_assignee",
     "od_pull_request_remove_assignee", "od_pull_request_add_reviewer",
     "od_pull_request_remove_reviewer", "od_pull_request_add_label",
@@ -923,12 +923,9 @@ if (!allow_writes) {
     od_reply_code_comment(code_comment_id(), paste("smoke reply", stamp))
   }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
     need(code_comment_id(), "code comment on scratch PR"))
-  run_one("od_resolve_code_comment", {
-    od_resolve_code_comment(code_comment_id(), note = "smoke")
-  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
-    need(code_comment_id(), "code comment on scratch PR"))
-  run_one("od_unresolve_code_comment", {
-    od_unresolve_code_comment(code_comment_id(), note = "smoke")
+  run_one("od_set_code_comment_resolved", {
+    od_set_code_comment_resolved(code_comment_id(), note = "smoke")
+    od_set_code_comment_resolved(code_comment_id(), resolved = FALSE, note = "smoke")
   }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
     need(code_comment_id(), "code comment on scratch PR"))
 

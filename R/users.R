@@ -306,7 +306,7 @@ od_add_user_ssh_key <- function(content, name = NULL, user = NULL, conn = NULL) 
     stop("Could not determine user id for SSH key registration.", call. = FALSE)
   }
 
-  if (!is.null(name) && nzchar(as.character(name)[1])) {
+  if (!is.null(name) && !is.na(name[1]) && nzchar(as.character(name)[1])) {
     warning(
       "`name` is not supported by OneDev and is not sent; put the name in the ",
       "comment of the key.",

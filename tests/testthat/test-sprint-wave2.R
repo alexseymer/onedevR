@@ -260,8 +260,8 @@ test_that("descriptions, edits and code comments use their tod operations", {
   od_edit_pull_request_comment(8, "c", conn = conn, attachments = file)
   od_add_pull_request_code_comment(6, "c", "R/a.R", 2, conn = conn, attachments = file)
   od_reply_code_comment(9, "c", conn = conn, attachments = file)
-  od_resolve_code_comment(9, conn = conn, attachments = file)
-  od_unresolve_code_comment(9, "why", conn = conn, attachments = file)
+  od_set_code_comment_resolved(9, conn = conn, attachments = file)
+  od_set_code_comment_resolved(9, FALSE, "why", conn = conn, attachments = file)
 
   paths <- vapply(log$requests, function(r) sub("^.*/tod/", "", r$url), "")
   expect_identical(paths, c(
@@ -336,7 +336,7 @@ test_that("a missing attachment fails before any request", {
   expect_error(od_create_issue("T", conn = list(), attachments = missing), "no such file")
   expect_error(od_create_pull_request("T", "f", conn = list(), attachments = missing), "no such file")
   expect_error(od_approve_pull_request(6, conn = list(), attachments = missing), "no such file")
-  expect_error(od_resolve_code_comment(9, conn = list(), attachments = missing), "no such file")
+  expect_error(od_set_code_comment_resolved(9, conn = list(), attachments = missing), "no such file")
   expect_length(server$calls, 0L)
   expect_length(log$requests, 0L)
 })

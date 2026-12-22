@@ -110,9 +110,9 @@ test_that("ids cannot walk to another endpoint", {
   expect_error(od_delete_user_ssh_key("../issues/283", conn = review_conn), "numeric")
   expect_error(od_delete_webhook(bad, conn = review_conn), "numeric")
   expect_error(od_get_webhook(bad, conn = review_conn), "numeric")
-  expect_error(od_get_pack(bad, conn = review_conn), "numeric")
-  expect_error(od_get_pack_blobs(bad, conn = review_conn), "numeric")
-  expect_error(od_get_pack_labels(bad, conn = review_conn), "numeric")
+  expect_error(od_get_package(bad, conn = review_conn), "numeric")
+  expect_error(od_get_package_blobs(bad, conn = review_conn), "numeric")
+  expect_error(od_get_package_labels(bad, conn = review_conn), "numeric")
   expect_equal(log$sent, character())
 })
 

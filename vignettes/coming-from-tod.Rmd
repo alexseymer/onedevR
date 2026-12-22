@@ -111,8 +111,8 @@ Take the ids from `od_get_pull_request_code_comments()`.
 | `tod code-comment ...` | Main flags | onedevr |
 |---|---|---|
 | `add-reply <comment-id>` | content, `--attach` | `od_reply_code_comment(id, text, attachments = files)` |
-| `resolve <comment-id>` | `--note --attach` | `od_resolve_code_comment(id, note = text, attachments = files)` |
-| `unresolve <comment-id>` | `--note --attach` | `od_unresolve_code_comment(id, note = text, attachments = files)` |
+| `resolve <comment-id>` | `--note --attach` | `od_set_code_comment_resolved(id, note = text, attachments = files)` |
+| `unresolve <comment-id>` | `--note --attach` | `od_set_code_comment_resolved(id, resolved = FALSE, note = text, attachments = files)` |
 
 ## `tod build`
 

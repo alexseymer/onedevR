@@ -30,29 +30,29 @@ test_that("od_get_default_branch returns the branch name or NULL", {
   expect_null(od_get_default_branch(conn = list()))
 })
 
-test_that("od_get_pack_blobs and od_get_pack_labels hit package sub-resources", {
+test_that("od_get_package_blobs and od_get_package_labels hit package sub-resources", {
   skip_if_not_installed("mockery")
 
-  mockery::stub(od_get_pack_blobs, "od_request", function(method, endpoint, ...) {
+  mockery::stub(od_get_package_blobs, "od_request", function(method, endpoint, ...) {
     expect_equal(endpoint, "/packages/9/blobs")
     list(list(name = "a.tar.gz"))
   })
-  blobs <- od_get_pack_blobs(9, conn = list())
+  blobs <- od_get_package_blobs(9, conn = list())
   expect_s3_class(blobs, "tbl_df")
   expect_equal(blobs$name, "a.tar.gz")
 
-  mockery::stub(od_get_pack_labels, "od_request", function(method, endpoint, ...) {
+  mockery::stub(od_get_package_labels, "od_request", function(method, endpoint, ...) {
     expect_equal(endpoint, "/packages/9/labels")
     list(list(name = "latest"))
   })
-  labels <- od_get_pack_labels(9, as_tibble = FALSE, conn = list())
+  labels <- od_get_package_labels(9, as_tibble = FALSE, conn = list())
   expect_type(labels, "list")
   expect_equal(labels[[1]]$name, "latest")
 })
 
-test_that("od_get_pack_blobs and od_get_pack_labels require a package id", {
-  expect_error(od_get_pack_blobs("", conn = list()), "pack_id")
-  expect_error(od_get_pack_labels("", conn = list()), "pack_id")
+test_that("od_get_package_blobs and od_get_package_labels require a package id", {
+  expect_error(od_get_package_blobs("", conn = list()), "package_id")
+  expect_error(od_get_package_labels("", conn = list()), "package_id")
 })
 
 test_that("od_get_tag URL-encodes the tag name", {

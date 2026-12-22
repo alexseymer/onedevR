@@ -84,7 +84,7 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 | tod | onedevr | Parity | Checked | Notes |
 |---|---|---|---|---|
 | `add-reply` `--attach` | `od_reply_code_comment()` | full | partly | attachments not checked |
-| `resolve, unresolve` `--note --attach` | `od_resolve_code_comment()`, `od_unresolve_code_comment()` | full | partly | attachments not checked |
+| `resolve, unresolve` `--note --attach` | `od_set_code_comment_resolved()` | full | partly | attachments not checked |
 
 ### `tod build`
 

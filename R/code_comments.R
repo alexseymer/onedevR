@@ -183,12 +183,14 @@ od_reply_code_comment <- function(comment_id, content, conn = NULL, attachments 
   od_request("POST", paste0("/code-comments/", id, "/", action), body = body, conn = conn)
 }
 
-#' Resolve or unresolve a code comment
+#' Set a code comment as resolved or unresolved
 #'
 #' With `attachments` the request goes to the `/~api/tod/*` operation of the
 #' same name.
 #'
 #' @inheritParams od_reply_code_comment
+#' @param resolved {logical} `TRUE` (default) marks the comment resolved,
+#'   `FALSE` reopens it.
 #' @param note {character} Optional note explaining the change (Markdown).
 #'   Default: `NULL`.
 #' @param attachments {character} Paths of local files to upload. Place a file with
@@ -197,22 +199,45 @@ od_reply_code_comment <- function(comment_id, content, conn = NULL, attachments 
 #'   `NULL`.
 #' @return {list} Parsed API response (may be `NULL`).
 #' @endpoint POST /code-comments/{commentId}/resolve
+#' @endpoint POST /code-comments/{commentId}/unresolve
 #' @endpoint POST /tod/resolve-code-comment
+#' @endpoint POST /tod/unresolve-code-comment
 #' @family code comments
 #' @examples
 #' \dontrun{
-#' od_resolve_code_comment(7, note = "Fixed in the last commit.")
-#' od_unresolve_code_comment(7)
+#' od_set_code_comment_resolved(7, note = "Fixed in the last commit.")
+#' od_set_code_comment_resolved(7, resolved = FALSE)
 #' }
 #' @export
+od_set_code_comment_resolved <- function(comment_id, resolved = TRUE, note = NULL,
+                                         conn = NULL, attachments = NULL) {
+  if (!is.logical(resolved) || length(resolved) != 1L || is.na(resolved)) {
+    stop("`resolved` must be TRUE or FALSE.", call. = FALSE)
+  }
+  .od_set_code_comment_state(
+    comment_id, if (resolved) "resolve" else "unresolve", note, conn, attachments
+  )
+}
+
+#' Deprecated code comment functions
+#'
+#' `od_resolve_code_comment()` and `od_unresolve_code_comment()` are deprecated
+#' since onedevr 0.11.0 and will be removed in 0.13.0. Use
+#' [od_set_code_comment_resolved()] (`resolved = TRUE` / `FALSE`).
+#'
+#' @inheritParams od_set_code_comment_resolved
+#' @return {list} Parsed API response (may be `NULL`).
+#' @name od_resolve_code_comment
+#' @family code comments
+#' @export
 od_resolve_code_comment <- function(comment_id, note = NULL, conn = NULL, attachments = NULL) {
-  .od_set_code_comment_state(comment_id, "resolve", note, conn, attachments)
+  .od_deprecated("od_resolve_code_comment", "od_set_code_comment_resolved")
+  od_set_code_comment_resolved(comment_id, TRUE, note = note, conn = conn, attachments = attachments)
 }
 
 #' @rdname od_resolve_code_comment
-#' @endpoint POST /code-comments/{commentId}/unresolve
-#' @endpoint POST /tod/unresolve-code-comment
 #' @export
 od_unresolve_code_comment <- function(comment_id, note = NULL, conn = NULL, attachments = NULL) {
-  .od_set_code_comment_state(comment_id, "unresolve", note, conn, attachments)
+  .od_deprecated("od_unresolve_code_comment", "od_set_code_comment_resolved")
+  od_set_code_comment_resolved(comment_id, FALSE, note = note, conn = conn, attachments = attachments)
 }

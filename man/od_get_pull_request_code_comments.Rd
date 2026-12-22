@@ -37,6 +37,7 @@ od_get_pull_request_code_comments(42)
 Other code comments:
 \code{\link[=od_add_pull_request_code_comment]{od_add_pull_request_code_comment()}},
 \code{\link[=od_reply_code_comment]{od_reply_code_comment()}},
-\code{\link[=od_resolve_code_comment]{od_resolve_code_comment()}}
+\code{\link[=od_resolve_code_comment]{od_resolve_code_comment()}},
+\code{\link[=od_set_code_comment_resolved]{od_set_code_comment_resolved()}}
 }
 \concept{code comments}

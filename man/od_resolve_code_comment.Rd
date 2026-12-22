@@ -3,7 +3,7 @@
 \name{od_resolve_code_comment}
 \alias{od_resolve_code_comment}
 \alias{od_unresolve_code_comment}
-\title{Resolve or unresolve a code comment}
+\title{Deprecated code comment functions}
 \usage{
 od_resolve_code_comment(
   comment_id,
@@ -37,19 +37,15 @@ exactly as given here; files that are not referenced are appended. Default:
 {list} Parsed API response (may be \code{NULL}).
 }
 \description{
-With \code{attachments} the request goes to the \verb{/~api/tod/*} operation of the
-same name.
-}
-\examples{
-\dontrun{
-od_resolve_code_comment(7, note = "Fixed in the last commit.")
-od_unresolve_code_comment(7)
-}
+\code{od_resolve_code_comment()} and \code{od_unresolve_code_comment()} are deprecated
+since onedevr 0.11.0 and will be removed in 0.13.0. Use
+\code{\link[=od_set_code_comment_resolved]{od_set_code_comment_resolved()}} (\code{resolved = TRUE} / \code{FALSE}).
 }
 \seealso{
 Other code comments:
 \code{\link[=od_add_pull_request_code_comment]{od_add_pull_request_code_comment()}},
 \code{\link[=od_get_pull_request_code_comments]{od_get_pull_request_code_comments()}},
-\code{\link[=od_reply_code_comment]{od_reply_code_comment()}}
+\code{\link[=od_reply_code_comment]{od_reply_code_comment()}},
+\code{\link[=od_set_code_comment_resolved]{od_set_code_comment_resolved()}}
 }
 \concept{code comments}

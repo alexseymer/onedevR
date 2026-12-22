@@ -2,30 +2,36 @@
 % Please edit documentation in R/packages.R
 \name{od_get_pack}
 \alias{od_get_pack}
-\title{Get a package by id}
+\alias{od_get_pack_blobs}
+\alias{od_get_pack_labels}
+\title{Deprecated package functions}
 \usage{
 od_get_pack(pack_id, conn = NULL)
+
+od_get_pack_blobs(pack_id, as_tibble = NULL, conn = NULL)
+
+od_get_pack_labels(pack_id, as_tibble = NULL, conn = NULL)
 }
 \arguments{
 \item{pack_id}{Package id.}
 
 \item{conn}{Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}.}
+
+\item{as_tibble}{See \code{\link[=od_get_package_blobs]{od_get_package_blobs()}}.}
 }
 \value{
-Parsed package object (list).
+See the replacement functions.
 }
 \description{
-Get a package by id
-}
-\examples{
-\dontrun{
-od_get_pack(1)
-}
+\code{od_get_pack()}, \code{od_get_pack_blobs()} and \code{od_get_pack_labels()} are
+deprecated since onedevr 0.11.0 and will be removed in 0.13.0. Use
+\code{\link[=od_get_package]{od_get_package()}}, \code{\link[=od_get_package_blobs]{od_get_package_blobs()}} and \code{\link[=od_get_package_labels]{od_get_package_labels()}}.
 }
 \seealso{
 Other packages:
-\code{\link[=od_get_pack_blobs]{od_get_pack_blobs()}},
-\code{\link[=od_get_pack_labels]{od_get_pack_labels()}},
+\code{\link[=od_get_package]{od_get_package()}},
+\code{\link[=od_get_package_blobs]{od_get_package_blobs()}},
+\code{\link[=od_get_package_labels]{od_get_package_labels()}},
 \code{\link[=od_query_packages]{od_query_packages()}}
 }
 \concept{packages}

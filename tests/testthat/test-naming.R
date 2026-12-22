@@ -4,8 +4,8 @@
 #       `issue` or `pull_request`; the verb comes from a fixed list.
 #   R2  the first word of the Rd title agrees with the verb of the name.
 #   R3  the HTTP method agrees with the verb (reads only read, deletes delete).
-#   R4  `resolve`/`unresolve` never change state (except the two listed ones,
-#       which are renamed in 0.11.0).
+#   R4  `resolve`/`unresolve` never change state.
+#   Deprecated aliases (renames, see CONTRIBUTING.md) are skipped by R1-R4.
 #
 # Every exception is data with a reason. A stale exception (the function no
 # longer exists, or no longer needs it) fails the test, so exceptions leave
@@ -109,16 +109,30 @@
 
 # R3/R4: functions that legitimately break the method-versus-verb rule.
 .naming_method_exceptions <- data.frame(
-  name = c("od_resolve_code_comment", "od_unresolve_code_comment"),
-  reason = rep("renamed in 0.11.0, see #121", 2),
+  name = character(),
+  reason = character(),
   stringsAsFactors = FALSE
+)
+
+# Deprecated aliases keep their old name for two minor versions (see
+# CONTRIBUTING.md). They are skipped by R1-R4 and must be exactly this set.
+.naming_deprecated_aliases <- c(
+  "od_get_pack", "od_get_pack_blobs", "od_get_pack_labels",
+  "od_resolve_code_comment", "od_unresolve_code_comment"
 )
 
 # ---- helpers ---------------------------------------------------------------
 
+.naming_is_deprecated <- function(name) {
+  fn <- get(name, envir = asNamespace("onedevr"))
+  is.function(fn) && ".od_deprecated" %in% all.names(body(fn))
+}
+
+# Exported od_* functions that follow the rules (deprecated aliases excluded).
 .naming_exports <- function() {
   ex <- sort(getNamespaceExports("onedevr"))
-  ex[grepl("^od_", ex)]
+  ex <- ex[grepl("^od_", ex)]
+  ex[!vapply(ex, .naming_is_deprecated, logical(1))]
 }
 
 # Split a name into form and verb. `ok` is FALSE for names outside both forms.
@@ -188,27 +202,57 @@
   unique(gsub('"', "", hits))
 }
 
-.naming_internal_writers <- function(ns) {
-  nm <- setdiff(ls(ns, all.names = TRUE), getNamespaceExports("onedevr"))
-  keep <- vapply(nm, function(n) {
-    f <- get(n, envir = ns)
-    is.function(f) && (length(.naming_literals(f)) > 0L ||
-      grepl("changes_data = TRUE", .naming_body_text(f), fixed = TRUE))
-  }, logical(1))
-  nm[keep]
+# Exported functions that are generic transports: calling them says nothing
+# about the method, because the method is an argument.
+.naming_transport <- c("od_request", "od_paginate", "od_download")
+
+# Direct facts per function: write-method literals and data-changing tod GETs.
+.naming_direct <- function(fn) {
+  list(
+    literals = .naming_literals(fn),
+    tod_write = grepl("changes_data = TRUE", .naming_body_text(fn), fixed = TRUE),
+    calls = unique(all.names(body(fn)))
+  )
 }
 
-# What a function does over HTTP: the write methods named in its body, plus
-# whether it calls a writing helper or a data-changing tod GET.
-.naming_http <- function(fn, internal_writers) {
-  lits <- .naming_literals(fn)
-  calls <- intersect(all.names(body(fn)), internal_writers)
-  tod_write <- grepl("changes_data = TRUE", .naming_body_text(fn), fixed = TRUE)
+# For every function in the namespace: the methods it can use, following calls
+# to other package functions to any depth (transitive closure).
+.naming_internal_writers <- function(ns) {
+  nm <- setdiff(ls(ns, all.names = TRUE), .naming_transport)
+  fns <- Filter(is.function, mget(nm, envir = ns))
+  direct <- lapply(fns, .naming_direct)
+  methods <- lapply(direct, function(d) {
+    c(d$literals, if (d$tod_write) "GET-write")
+  })
+  repeat {
+    changed <- FALSE
+    for (n in names(direct)) {
+      callees <- intersect(direct[[n]]$calls, names(direct))
+      callees <- setdiff(callees, n)
+      new <- unique(c(methods[[n]], unlist(methods[callees], use.names = FALSE)))
+      if (length(new) != length(methods[[n]])) {
+        methods[[n]] <- new
+        changed <- TRUE
+      }
+    }
+    if (!changed) break
+  }
+  methods
+}
+
+# What a function does over HTTP, including what its helpers do. `closure` is
+# the result of `.naming_internal_writers()`.
+.naming_http <- function(fn, closure) {
+  d <- .naming_direct(fn)
+  callees <- intersect(d$calls, names(closure))
+  methods <- unique(c(
+    d$literals, if (d$tod_write) "GET-write",
+    unlist(closure[callees], use.names = FALSE)
+  ))
   list(
-    literals = lits,
-    writer_calls = calls,
-    writes = length(lits) > 0L || length(calls) > 0L || tod_write,
-    methods = unique(c(lits, if (length(calls)) "POST", if (tod_write) "GET-write"))
+    literals = d$literals,
+    writes = length(methods) > 0L,
+    methods = methods
   )
 }
 
@@ -219,7 +263,7 @@
     return(paste0(verb, " must only GET but uses ", paste(http$methods, collapse = "/")))
   }
   if (verb %in% c("delete", "remove", "unlink")) {
-    if (any(c("PUT", "PATCH") %in% http$literals)) {
+    if (any(c("PUT", "PATCH") %in% http$methods)) {
       return(paste0(verb, " may only use DELETE or POST but uses ",
                     paste(http$methods, collapse = "/")))
     }
@@ -330,6 +374,26 @@ test_that("R3: the method check catches a writing read and a read-only delete", 
   expect_length(.naming_method_problem("add", http_post), 0L)
 })
 
+test_that("R3: the closure follows helpers of helpers and reports their real methods", {
+  ns <- new.env()
+  assign(".c", function() "x", ns)
+  assign(".b", function() .c(), ns)
+  assign(".leaf", function() httr2::req_method(req, "PUT"), ns)
+  assign(".mid", function() .leaf(), ns)
+  assign(".top", function() .mid(), ns)
+  cl <- .naming_internal_writers(ns)
+  expect_equal(cl[[".top"]], "PUT")
+  expect_equal(cl[[".b"]], character())
+  fn_del <- function() .top()
+  http <- .naming_http(fn_del, cl)
+  expect_equal(http$methods, "PUT")
+  expect_length(.naming_method_problem("delete", http), 1L)
+  fn_get <- function() .top()
+  expect_length(.naming_method_problem("get", .naming_http(fn_get, cl)), 1L)
+  fn_ok <- function() .b()
+  expect_length(.naming_method_problem("get", .naming_http(fn_ok, cl)), 0L)
+})
+
 test_that("R3: the method exceptions are real, necessary and explained", {
   ns <- .naming_ns()
   writers <- .naming_internal_writers(ns)
@@ -347,25 +411,23 @@ test_that("R3: the method exceptions are real, necessary and explained", {
 
 # ---- R4: resolve never changes state ---------------------------------------
 
-test_that("R4: no resolve/unresolve export changes state, except the listed renames", {
+test_that("R4: no resolve/unresolve export changes state", {
   ns <- .naming_ns()
   writers <- .naming_internal_writers(ns)
   ex <- .naming_exports()
   verbs <- vapply(ex, .naming_verb_of, character(1))
   resolvers <- ex[!is.na(verbs) & verbs %in% c("resolve", "unresolve")]
-  expect_gt(length(resolvers), 0L)
   changing <- resolvers[vapply(resolvers, function(n) {
     .naming_http(get(n, envir = ns), writers)$writes
   }, logical(1))]
-  expect_setequal(changing, .naming_method_exceptions$name)
+  expect_equal(changing, character(0))
 })
 
-test_that("R4: the listed exceptions exist and say why", {
-  tab <- .naming_method_exceptions
-  expect_setequal(
-    tab$name, c("od_resolve_code_comment", "od_unresolve_code_comment")
-  )
-  expect_true(all(tab$reason == "renamed in 0.11.0, see #121"))
-  # fails once a rename removes the old function: delete the row together
-  expect_equal(setdiff(tab$name, .naming_exports()), character(0))
+# ---- deprecated aliases ----------------------------------------------------
+
+test_that("the deprecated aliases are exactly the documented renames", {
+  all_ex <- getNamespaceExports("onedevr")
+  all_ex <- all_ex[grepl("^od_", all_ex)]
+  found <- sort(all_ex[vapply(all_ex, .naming_is_deprecated, logical(1))])
+  expect_equal(found, sort(.naming_deprecated_aliases))
 })

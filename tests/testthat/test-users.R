@@ -98,3 +98,9 @@ test_that("od_delete_user_ssh_key deletes the key by its global id", {
   expect_null(result)
   expect_error(od_delete_user_ssh_key("", conn = list()), "ssh_key_id")
 })
+
+test_that("od_add_user_ssh_key does not warn about name = NA", {
+  mockery::stub(od_add_user_ssh_key, ".od_user_id_or_me", "5")
+  mockery::stub(od_add_user_ssh_key, "od_request", function(...) 11L)
+  expect_no_warning(od_add_user_ssh_key("ssh-ed25519 AAAA x", name = NA_character_, conn = list()))
+})
