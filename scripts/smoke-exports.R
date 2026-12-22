@@ -179,7 +179,7 @@ preflight <- tryCatch(
 if (!is.null(preflight)) {
   stop(
     "Preflight failed: the playground project cannot be read (",
-    substr(gsub("\\s+", " ", preflight), 1L, 160L),
+    substr(redact(gsub("\\s+", " ", preflight)), 1L, 160L),
     "). Check ONEDEV_HOST, the token and ONEDEV_PROJECT_ID; nothing was tested.",
     call. = FALSE
   )
@@ -925,9 +925,6 @@ if (!allow_writes) {
     need(code_comment_id(), "code comment on scratch PR"))
   run_one("od_set_code_comment_resolved", {
     od_set_code_comment_resolved(code_comment_id(), note = "smoke")
-  }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
-    need(code_comment_id(), "code comment on scratch PR"))
-  run_one("od_set_code_comment_resolved (unresolve)", {
     od_set_code_comment_resolved(code_comment_id(), resolved = FALSE, note = "smoke")
   }, skip_if = need(ctx$scratch_pr, "scratch PR") %||% whoami_skip() %||%
     need(code_comment_id(), "code comment on scratch PR"))
