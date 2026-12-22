@@ -108,6 +108,7 @@ https://github.com/alexseymer/onedevR/issues/97
 - [x] Six tod parity gaps closed (v0.9.0, 2026-12-10, #105-#109, #111)
 - [x] Estimates in hours, pull request label setter (v0.10.0, 2026-12-11, #104, #110)
 - [x] Comments without a known current user go through tod (v0.10.1, 2026-12-16, #114)
+- [x] Naming and parity audit: renames with deprecated aliases, naming test, ssh key and iterations fixes (v0.11.0, 2026-12-22, #121, #119, #122)
 - [x] Playground smoke harness (v0.7.8, 2026-12-08): `scripts/seed-playground.R`,
   `scripts/smoke-exports.R`, npm seed helper, and Cursor skill; artifact root
   listing unwraps directory `children`
