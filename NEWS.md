@@ -2,6 +2,12 @@
 
 ## Bug fixes
 
+* `od_add_user_ssh_key()` failed with HTTP 500 on every call. It now uses
+  `POST /ssh-keys` with `content` and `ownerId`, which OneDev 17.2.11 accepts.
+  The `name` argument cannot be sent (the server rejects the field, the key
+  takes its name from its comment); it now gives a warning. The function was
+  marked experimental because it had never run against a server (#122).
+
 * `od_add_issue_iterations()` now adds to the iterations an issue already has.
   It posted only the new ids to an endpoint that replaces the whole list, so
   it removed the existing iterations despite its name. It reads the current

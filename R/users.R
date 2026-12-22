@@ -277,21 +277,23 @@ od_list_user_ssh_keys <- function(user = NULL, as_tibble = NULL, conn = NULL) {
 
 #' Add an SSH key to a user account
 #'
-#' **Experimental:** not yet verified against a live OneDev server; the
-#' interface and behaviour may change.
-#'
-#' Registers a new SSH public key for the authenticated or specified user.
+#' Registers a new SSH public key for the authenticated or specified user with
+#' `POST /ssh-keys` (`content` and `ownerId`; verified live on OneDev 17.2.11).
+#' The user-scoped `POST /users/{userId}/ssh-keys` answers HTTP 500 there, and
+#' the object `{content, name}` is rejected with HTTP 400 (unrecognized field
+#' `name`). OneDev takes the name of the key from its comment.
 #'
 #' @param content {character} SSH public key content (starting with `ssh-rsa`, `ssh-ed25519`, etc.).
-#' @param name {character} Optional name/description for the key (e.g., "My Laptop"). Default: `NULL`.
+#' @param name {character} Not supported by the server: a value gives a
+#'   warning and is not sent. Put the name in the comment of the key. Default: `NULL`.
 #' @param user {character|numeric} Login name or numeric user id. Defaults to the authenticated user. Default: `NULL`.
 #' @param conn {list} Connection list from [od_get_config()] / [od_connection()]. Default: `NULL`.
-#' @return {list} Parsed SSH key object with ID and fingerprint.
-#' @endpoint POST /users/{userId}/ssh-keys
+#' @return {integer} Id of the new key (use it with [od_delete_user_ssh_key()]).
+#' @endpoint POST /ssh-keys
 #' @family users
 #' @examples
 #' \dontrun{
-#' od_add_user_ssh_key("ssh-rsa AAAA...", name = "Laptop")
+#' od_add_user_ssh_key("ssh-ed25519 AAAA... laptop")
 #' }
 #' @export
 od_add_user_ssh_key <- function(content, name = NULL, user = NULL, conn = NULL) {
@@ -304,15 +306,18 @@ od_add_user_ssh_key <- function(content, name = NULL, user = NULL, conn = NULL) 
     stop("Could not determine user id for SSH key registration.", call. = FALSE)
   }
 
-  body <- list(content = content)
   if (!is.null(name) && nzchar(as.character(name)[1])) {
-    body$name <- as.character(name)[1]
+    warning(
+      "`name` is not supported by OneDev and is not sent; put the name in the ",
+      "comment of the key.",
+      call. = FALSE
+    )
   }
 
   od_request(
     method = "POST",
-    endpoint = paste0("/users/", user_id, "/ssh-keys"),
-    body = body,
+    endpoint = "/ssh-keys",
+    body = list(content = content, ownerId = as.integer(user_id)),
     conn = conn
   )
 }

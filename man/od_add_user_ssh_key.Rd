@@ -9,25 +9,26 @@ od_add_user_ssh_key(content, name = NULL, user = NULL, conn = NULL)
 \arguments{
 \item{content}{{character} SSH public key content (starting with \code{ssh-rsa}, \code{ssh-ed25519}, etc.).}
 
-\item{name}{{character} Optional name/description for the key (e.g., "My Laptop"). Default: \code{NULL}.}
+\item{name}{{character} Not supported by the server: a value gives a
+warning and is not sent. Put the name in the comment of the key. Default: \code{NULL}.}
 
 \item{user}{{character|numeric} Login name or numeric user id. Defaults to the authenticated user. Default: \code{NULL}.}
 
 \item{conn}{{list} Connection list from \code{\link[=od_get_config]{od_get_config()}} / \code{\link[=od_connection]{od_connection()}}. Default: \code{NULL}.}
 }
 \value{
-{list} Parsed SSH key object with ID and fingerprint.
+{integer} Id of the new key (use it with \code{\link[=od_delete_user_ssh_key]{od_delete_user_ssh_key()}}).
 }
 \description{
-\strong{Experimental:} not yet verified against a live OneDev server; the
-interface and behaviour may change.
-}
-\details{
-Registers a new SSH public key for the authenticated or specified user.
+Registers a new SSH public key for the authenticated or specified user with
+\code{POST /ssh-keys} (\code{content} and \code{ownerId}; verified live on OneDev 17.2.11).
+The user-scoped \code{POST /users/{userId}/ssh-keys} answers HTTP 500 there, and
+the object \verb{\{content, name\}} is rejected with HTTP 400 (unrecognized field
+\code{name}). OneDev takes the name of the key from its comment.
 }
 \examples{
 \dontrun{
-od_add_user_ssh_key("ssh-rsa AAAA...", name = "Laptop")
+od_add_user_ssh_key("ssh-ed25519 AAAA... laptop")
 }
 }
 \seealso{
