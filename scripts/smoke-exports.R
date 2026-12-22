@@ -734,8 +734,8 @@ if (!allow_writes) {
       pub <- trimws(readLines(paste0(key_file, ".pub"), warn = FALSE)[1])
       unlink(c(key_file, paste0(key_file, ".pub")))
     }
-    key <- od_add_user_ssh_key(pub, name = paste0("smoke-", stamp))
-    ctx$scratch_ssh <- key$id %||% key
+    key <- od_add_user_ssh_key(pub)
+    ctx$scratch_ssh <- if (is.list(key)) key$id else key
   }, skip_if = if (nzchar(smoke_pubkey) || nzchar(Sys.which("ssh-keygen"))) NULL else
     "no throwaway key: set ONEDEV_SMOKE_SSH_PUBKEY or install ssh-keygen")
   run_one("od_delete_user_ssh_key", {
