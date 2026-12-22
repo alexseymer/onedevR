@@ -96,9 +96,9 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 | `get-code-problems` | `od_get_build_code_problems()` | full | no | no report in the scratch project |
 | `get-unit-test-report` `--artifact` | `od_get_build_unit_test_report()`, `od_download_unit_test_artifact()` | full | no | no report in the scratch project |
 | `get-changes-since-success` | `od_get_build_changes_since_success()` | full | no | no earlier successful build |
-| `run` `--branch --tag --project -p` | `od_run_job()`, `od_wait_for_build()` | full | hand | two calls: queue, then follow the log |
+| `run` `--branch --tag --project -p` | `od_run_job()`, `od_wait_for_build()` | full | hand | two calls: queue, then follow the log; checked again 2026-12-22. On a commit that already has a build, OneDev re-runs that build and returns its id |
 | `run` `--local` | `od_run_job_local()`, `od_wait_for_build()` | full | partly | waiting on a local run not checked |
-| `cancel` | `od_cancel_job()` | full | no |  |
+| `cancel` | `od_cancel_job()` | full | partly | request accepted (2026-12-22); the job finished too fast to show the effect |
 | `get-spec-schema` | `od_get_build_spec_schema()` | full | hand |  |
 | `check-spec` | `od_check_build_spec()` | differs | hand | takes the text and the branch, returns the upgraded text; tod reads and rewrites the file |
 | `get-query-description` | `od_get_query_description()` | full | auto |  |
@@ -132,8 +132,8 @@ sources: tod **v4.6.1** (commit `959a554`, still the latest), OneDev server
 |---|---|---|---|---|
 | full | 49 | | auto | 11 |
 | differs | 13 | | hand | 30 |
-| partial | 0 | | partly | 13 |
-| excluded | 1 | | no | 8 |
+| partial | 0 | | partly | 14 |
+| excluded | 1 | | no | 7 |
 
 ## Open gaps
 
@@ -153,10 +153,14 @@ attachments ([#108](https://github.com/alexseymer/onedevR/issues/108)), current 
 - **Needs data in the scratch project:** labels, code problem and unit test
   reports, changes since success.
 - **Needs a OneDev subscription:** estimates and work log.
-- **Can be done now:** merge, cancel and run a job, `checkout` with
-  `for_write`, attachments on code comment replies and resolve/unresolve.
+- **Can be done now:** merge, an effect of `cancel` on a running build, `run --local`
+  with waiting, `checkout` with `for_write`, attachments on code comment replies
+  and resolve/unresolve.
   Checked by hand on 2026-12-19: comment edits with attachments, download,
-  `get-login-name --user`, the commit message requirement.
+  `get-login-name --user`, the commit message requirement. Smoke run of 2026-12-22
+  (all exports, sandbox project): 139 ok, 23 skipped, 0 failed; the skips are
+  functions whose endpoint OneDev 17.2.11 lacks, features that need a subscription
+  or data, and merge.
 - **Token permissions:** `add-comment` failed with a token that cannot call
   `GET /users/me` although it was checked `hand` with an admin token
   ([#114](https://github.com/alexseymer/onedevR/issues/114)). Checks are
