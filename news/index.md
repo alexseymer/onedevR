@@ -1020,8 +1020,8 @@ Fixes and a small helper from field use against a real OneDev instance.
 - Packages:
   [`od_query_packages()`](https://alexseymer.github.io/onedevR/reference/od_query_packages.md),
   [`od_get_pack()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md),
-  [`od_get_pack_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_pack_blobs.md),
-  [`od_get_pack_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pack_labels.md).
+  [`od_get_pack_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md),
+  [`od_get_pack_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md).
 - Repository:
   [`od_list_branches()`](https://alexseymer.github.io/onedevR/reference/od_list_branches.md),
   [`od_get_branch()`](https://alexseymer.github.io/onedevR/reference/od_get_branch.md),

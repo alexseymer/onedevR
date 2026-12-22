@@ -1,7 +1,9 @@
-# Resolve or unresolve a code comment
+# Deprecated code comment functions
 
-With `attachments` the request goes to the `/~api/tod/*` operation of
-the same name.
+`od_resolve_code_comment()` and `od_unresolve_code_comment()` are
+deprecated since onedevr 0.11.0 and will be removed in 0.13.0. Use
+[`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md)
+(`resolved = TRUE` / `FALSE`).
 
 ## Usage
 
@@ -53,13 +55,5 @@ list Parsed API response (may be `NULL`).
 Other code comments:
 [`od_add_pull_request_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_add_pull_request_code_comment.md),
 [`od_get_pull_request_code_comments()`](https://alexseymer.github.io/onedevR/reference/od_get_pull_request_code_comments.md),
-[`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md)
-
-## Examples
-
-``` r
-if (FALSE) { # \dontrun{
-od_resolve_code_comment(7, note = "Fixed in the last commit.")
-od_unresolve_code_comment(7)
-} # }
-```
+[`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md),
+[`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md)

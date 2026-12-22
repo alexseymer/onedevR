@@ -169,9 +169,32 @@ documentation), but do not weaken the test silently.
 
 ### Naming Conventions
 
-- **Function names:** `od_action_noun()` (e.g.,
+- **Function names:** `od_<verb>_<noun>()` (e.g.,
   [`od_get_issue()`](https://alexseymer.github.io/onedevR/reference/od_get_issue.md),
-  [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md))
+  [`od_create_issue()`](https://alexseymer.github.io/onedevR/reference/od_create_issue.md)).
+  The verb comes first and the first word of the Rd title agrees with it
+  (`get` → “Get …”, `add` → “Add …”). Verbs and what they mean:
+  - `get`: read one object or a plain value. `list`/`query`: read
+    several objects (`query` takes filters). Neither writes.
+  - `create`, `add`, `set`, `delete`, `remove`, `link`, `unlink`,
+    `edit`: write. `delete`, `remove` and `unlink` only delete (or post
+    a removal).
+  - `resolve`: turn a name or number into an id. It never changes state;
+    to mark a code comment resolved use
+    [`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md).
+  - **Setters on issues and pull requests** use the object-first form
+    `od_issue_set_<field>()` / `od_pull_request_add_<field>()` /
+    `od_pull_request_remove_<field>()` (e.g.,
+    [`od_issue_set_confidential()`](https://alexseymer.github.io/onedevR/reference/od_issue_set_confidential.md),
+    [`od_pull_request_add_label()`](https://alexseymer.github.io/onedevR/reference/od_pull_request_add_label.md)).
+    Other objects use `od_set_<noun>()`.
+  - Use the full word `package`, not `pack`.
+  - Enforced by `tests/testthat/test-naming.R`. Exceptions are listed
+    there with a reason.
+- **Renaming an exported function:** keep the old name as a wrapper that
+  calls `.od_deprecated(old, new)` (base R `.Deprecated`), list it in
+  `NEWS.md` under “Upgrading”, and remove it two minor versions later.
+  Add it to `.naming_deprecated_aliases` in `test-naming.R`.
 - **Internal functions:** Prefix with `.od_` (not exported)
 - **Variables:** `snake_case`
 - **Constants:** `UPPER_SNAKE_CASE`

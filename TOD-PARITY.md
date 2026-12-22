@@ -85,7 +85,7 @@ OneDev server **17.2.11**.
 | tod | onedevr | Parity | Checked | Notes |
 |----|----|----|----|----|
 | `add-reply` `--attach` | [`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md) | full | partly | attachments not checked |
-| `resolve, unresolve` `--note --attach` | [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md), [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md) | full | partly | attachments not checked |
+| `resolve, unresolve` `--note --attach` | [`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md) | full | partly | attachments not checked |
 
 ### `tod build`
 

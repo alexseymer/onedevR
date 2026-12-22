@@ -529,15 +529,15 @@ Package functions access package/release artifacts.
 
 ### Get/Retrieve Functions
 
-- **od_get_pack()** — Get package details
-  - `pack_id`: Package ID
+- **od_get_package()** — Get package details
+  - `package_id`: Package ID
   - Returns: Package object
-- **od_get_pack_blobs()** — List package files
-  - `pack_id`: Package ID
+- **od_get_package_blobs()** — List package files
+  - `package_id`: Package ID
   - `as_tibble`: Return format
   - Returns: tibble/list of blobs/files
-- **od_get_pack_labels()** — List package labels
-  - `pack_id`: Package ID
+- **od_get_package_labels()** — List package labels
+  - `package_id`: Package ID
   - `as_tibble`: Return format
   - Returns: tibble/list of labels
 

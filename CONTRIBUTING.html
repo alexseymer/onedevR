@@ -188,7 +188,20 @@
 <div class="section level3">
 <h3 id="naming-conventions">Naming Conventions<a class="anchor" aria-label="anchor" href="#naming-conventions"></a></h3>
 <ul><li>
-<strong>Function names:</strong> <code>od_action_noun()</code> (e.g., <code><a href="reference/od_get_issue.html">od_get_issue()</a></code>, <code><a href="reference/od_create_issue.html">od_create_issue()</a></code>)</li>
+<strong>Function names:</strong> <code>od_&lt;verb&gt;_&lt;noun&gt;()</code> (e.g., <code><a href="reference/od_get_issue.html">od_get_issue()</a></code>, <code><a href="reference/od_create_issue.html">od_create_issue()</a></code>). The verb comes first and the first word of the Rd title agrees with it (<code>get</code> → “Get …”, <code>add</code> → “Add …”). Verbs and what they mean:
+<ul><li>
+<code>get</code>: read one object or a plain value. <code>list</code>/<code>query</code>: read several objects (<code>query</code> takes filters). Neither writes.</li>
+<li>
+<code>create</code>, <code>add</code>, <code>set</code>, <code>delete</code>, <code>remove</code>, <code>link</code>, <code>unlink</code>, <code>edit</code>: write. <code>delete</code>, <code>remove</code> and <code>unlink</code> only delete (or post a removal).</li>
+<li>
+<code>resolve</code>: turn a name or number into an id. It never changes state; to mark a code comment resolved use <code><a href="reference/od_set_code_comment_resolved.html">od_set_code_comment_resolved()</a></code>.</li>
+<li>
+<strong>Setters on issues and pull requests</strong> use the object-first form <code>od_issue_set_&lt;field&gt;()</code> / <code>od_pull_request_add_&lt;field&gt;()</code> / <code>od_pull_request_remove_&lt;field&gt;()</code> (e.g., <code><a href="reference/od_issue_set_confidential.html">od_issue_set_confidential()</a></code>, <code><a href="reference/od_pull_request_add_label.html">od_pull_request_add_label()</a></code>). Other objects use <code>od_set_&lt;noun&gt;()</code>.</li>
+<li>Use the full word <code>package</code>, not <code>pack</code>.</li>
+<li>Enforced by <code>tests/testthat/test-naming.R</code>. Exceptions are listed there with a reason.</li>
+</ul></li>
+<li>
+<strong>Renaming an exported function:</strong> keep the old name as a wrapper that calls <code>.od_deprecated(old, new)</code> (base R <code>.Deprecated</code>), list it in <code>NEWS.md</code> under “Upgrading”, and remove it two minor versions later. Add it to <code>.naming_deprecated_aliases</code> in <code>test-naming.R</code>.</li>
 <li>
 <strong>Internal functions:</strong> Prefix with <code>.od_</code> (not exported)</li>
 <li>

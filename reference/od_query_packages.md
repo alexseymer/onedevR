@@ -56,8 +56,9 @@ packages of the whole instance. To scope it to one project, add
 
 Other packages:
 [`od_get_pack()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md),
-[`od_get_pack_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_pack_blobs.md),
-[`od_get_pack_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pack_labels.md)
+[`od_get_package()`](https://alexseymer.github.io/onedevR/reference/od_get_package.md),
+[`od_get_package_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_package_blobs.md),
+[`od_get_package_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_package_labels.md)
 
 ## Examples
 

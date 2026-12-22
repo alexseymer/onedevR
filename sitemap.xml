@@ -92,8 +92,9 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_iteration.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_me.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pack.html</loc></url>
-<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pack_blobs.html</loc></url>
-<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_pack_labels.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_package.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_package_blobs.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_get_package_labels.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_project.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_project_clone_url.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_get_project_setting.html</loc></url>
@@ -170,6 +171,7 @@
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_resolve_user_id.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_run_job.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_run_job_local.html</loc></url>
+<url><loc>https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_set_commit_status.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_set_connection.html</loc></url>
 <url><loc>https://alexseymer.github.io/onedevR/reference/od_stream_build_log.html</loc></url>

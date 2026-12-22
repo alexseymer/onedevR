@@ -187,9 +187,8 @@ comments are experimental and not verified live.
   : Edit a pull request comment
 - [`od_reply_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_reply_code_comment.md)
   : Reply to a code comment
-- [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
-  [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
-  : Resolve or unresolve a code comment
+- [`od_set_code_comment_resolved()`](https://alexseymer.github.io/onedevR/reference/od_set_code_comment_resolved.md)
+  : Set a code comment as resolved or unresolved
 - [`od_resolve_pull_request_id()`](https://alexseymer.github.io/onedevR/reference/od_resolve_pull_request_id.md)
   : Resolve a UI pull request number to the internal REST id
 
@@ -259,12 +258,25 @@ Resolve and inspect OneDev projects.
 
 - [`od_query_packages()`](https://alexseymer.github.io/onedevR/reference/od_query_packages.md)
   : Query OneDev packages
-- [`od_get_pack()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md)
+- [`od_get_package()`](https://alexseymer.github.io/onedevR/reference/od_get_package.md)
   : Get a package by id
-- [`od_get_pack_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_pack_blobs.md)
+- [`od_get_package_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_package_blobs.md)
   : Get blobs for a package
-- [`od_get_pack_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pack_labels.md)
+- [`od_get_package_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_package_labels.md)
   : Get labels for a package
+
+## Deprecated
+
+Old names that still work and will be removed in 0.13.0. See the NEWS
+entry “Upgrading”.
+
+- [`od_get_pack()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md)
+  [`od_get_pack_blobs()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md)
+  [`od_get_pack_labels()`](https://alexseymer.github.io/onedevR/reference/od_get_pack.md)
+  : Deprecated package functions
+- [`od_resolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  [`od_unresolve_code_comment()`](https://alexseymer.github.io/onedevR/reference/od_resolve_code_comment.md)
+  : Deprecated code comment functions
 
 ## Repository
 
