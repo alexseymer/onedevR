@@ -78,7 +78,8 @@ same names. Comment debugging: `scripts/diagnose-comments.R`.
 `.agents/personas/agy-reviewer.md` overrides the global persona (`ask-agy`
 looks in the repo first): coverage checklist, before/after scenario per
 changed function, self-check with quoted lines, and the onedevr-specific
-checks. Cursor: roxygen docs, offline tests, mechanical refactors. agy: review
+checks. Grok Build (`ask-grok`): roxygen docs, offline tests, mechanical
+refactors; Cursor only on explicit request. agy: review
 before a release and of API-shape decisions that are not backed by `tod` or
 the OneDev REST help.
 
